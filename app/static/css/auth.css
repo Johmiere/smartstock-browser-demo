@@ -294,22 +294,63 @@ body.auth-workspace {
   body.auth-workspace { align-items: start; }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .auth-intro::before {
-    animation: auth-line-swell-top 12s ease-in-out infinite;
-  }
+body.auth-workspace .auth-intro {
+  --auth-wave-line: #71ddffb8;
+  --auth-wave-glow: #32bdff66;
+  background:
+    radial-gradient(ellipse closest-side, #1a96dd63, transparent 100%) 0% 5% / 160% 160% no-repeat,
+    linear-gradient(145deg, #091526, #102b47 64%, #124c71);
+}
 
-  .auth-intro::after {
-    animation: auth-line-swell-bottom 15s ease-in-out -4s infinite;
-  }
+html[data-theme="dark"] body.auth-workspace .auth-intro {
+  --auth-panel-text: #f6f9ff;
+  --auth-wave-line: #85e5ffd6;
+  --auth-wave-glow: #31c3ff80;
+  background:
+    radial-gradient(ellipse closest-side, #147ad76e, transparent 100%) 0% 5% / 160% 160% no-repeat,
+    linear-gradient(145deg, #0b1522, #10304a 64%, #135479);
+}
+
+.auth-workspace .auth-intro::before,
+.auth-workspace .auth-intro::after {
+  border: clamp(4px, .65vw, 10px) solid var(--auth-wave-line);
+  box-shadow:
+    0 0 22px var(--auth-wave-glow),
+    inset 0 0 16px var(--auth-wave-glow),
+    0 0 0 12px #5ebeff20;
+}
+
+.auth-intro-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.auth-workspace .auth-intro-title {
+  text-shadow: 0 2px 20px #071629e0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body.auth-workspace .auth-intro { animation: auth-blue-drift 7s ease-in-out infinite; }
+  .auth-workspace .auth-intro::before { animation: auth-line-swell-top 5.8s ease-in-out infinite; }
+  .auth-workspace .auth-intro::after { animation: auth-line-swell-bottom 6.8s ease-in-out -2s infinite; }
 }
 
 @keyframes auth-line-swell-top {
   0%, 100% { transform: translate(0, 0) rotate(-26deg); border-radius: 38%; }
-  50% { transform: translate(16px, 12px) rotate(-17deg); border-radius: 48% 33% 41% 44%; }
+  50% { transform: translate(clamp(22px, 5vw, 64px), 34px) rotate(-9deg) scale(1.08); border-radius: 58% 29% 48% 35%; }
 }
 
 @keyframes auth-line-swell-bottom {
   0%, 100% { transform: translate(0, 0) rotate(-26deg); border-radius: 35%; }
-  50% { transform: translate(-15px, -13px) rotate(-35deg); border-radius: 40% 47% 35% 43%; }
+  50% { transform: translate(clamp(-62px, -5vw, -22px), -37px) rotate(-46deg) scale(1.13); border-radius: 34% 56% 29% 47%; }
+}
+
+@keyframes auth-blue-drift {
+  0%, 100% { background-position: 0% 5%, 0 0; }
+  50% { background-position: 90% 75%, 0 0; }
+}
+
+@media (max-width: 670px) {
+  .auth-workspace .auth-intro::before { inset: -9.5rem auto auto -6.5rem; }
+  .auth-workspace .auth-intro::after { inset: auto -2.8rem -4.75rem auto; }
 }
