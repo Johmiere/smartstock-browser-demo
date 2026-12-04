@@ -1,5 +1,6 @@
 """Thresholds for the optional inventory movers tracker."""
 SALES_DAYS = 30
+DEADSTOCK_REVIEW_DAYS = 60
 TREND_DAYS = 7
 NEW_DAYS = 14
 FAST_SHARE = 0.20

@@ -1,10 +1,10 @@
 """Calculate mover metrics and rank comparable items within a category."""
 from collections import defaultdict
-from datetime import date
+from datetime import date, timedelta
 from math import ceil
 
 from app.services import movers_config as config
-from app.services.classification import product_season
+from app.services.classification import is_in_season, product_season
 
 
 def classify(rows, today: date):
@@ -14,6 +14,20 @@ def classify(rows, today: date):
         added = row["added"]
         age = (today - date.fromisoformat(str(added)[:10])).days if added else None
         sold, stock = row["sold"], row["stock"]
+        start, end = row["season_start"], row["season_end"]
+        season = product_season(start, end, today.month)
+        selling_quarters = [
+            quarter for quarter in range(1, 5)
+            if any(is_in_season(start, end, month) for month in range(quarter * 3 - 2, quarter * 3 + 1))
+        ]
+        review_days = config.DEADSTOCK_REVIEW_DAYS
+        review_sold = row.get("review_sold")
+        completed_in_season = 0
+        if season == "in_season":
+            for days_ago in range(1, review_days + 1):
+                if not is_in_season(start, end, (today - timedelta(days=days_ago)).month):
+                    break
+                completed_in_season += 1
         item = {
             "id": row["id"], "name": row["name"], "category": row["category"] or "Other",
             "velocity": round(sold / config.SALES_DAYS, 2),
@@ -21,21 +35,28 @@ def classify(rows, today: date):
             "cover": round(stock * config.SALES_DAYS / sold, 1) if sold else None,
             "evidence": {
                 "sales_days": config.SALES_DAYS, "units_sold": int(sold), "stock": int(stock),
+                "review_days": review_days, "review_units": review_sold,
+                "completed_in_season": completed_in_season,
                 "recent_units": int(row["recent"]), "previous_units": int(row["previous"]),
                 "trend_days": config.TREND_DAYS, "fast_percent": round(config.FAST_SHARE * 100),
                 "slow_percent": round(config.SLOW_SHARE * 100), "cover_threshold": config.SLOW_COVER_DAYS,
             },
             "daily": [int(row.get(f"day_{index}", 0)) for index in range(config.TREND_DAYS)],
             "status": "unclassified",
+            "season": season,
+            "selling_quarters": selling_quarters,
         }
         items.append(item)
         if age is None or age < config.NEW_DAYS:
             item["status"] = "new" if age is not None else "unclassified"
-        elif product_season(row["season_start"], row["season_end"], today.month) == "off_season":
+        elif season == "off_season":
             item["status"] = "off_season"
         elif not sold and stock > 0:
-            item["status"] = "dead"
-        elif sold > 0:
+            eligible = age >= review_days and (season == "general" or completed_in_season >= review_days)
+            item["status"] = "dead" if eligible and review_sold == 0 else "no_recent_sales"
+        elif sold > 0 and age >= config.SALES_DAYS and (
+            season == "general" or completed_in_season >= config.SALES_DAYS
+        ):
             categories[item["category"].casefold()].append((sold, item))
     for category in categories.values():
         category.sort(key=lambda entry: -entry[0])

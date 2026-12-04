@@ -20,7 +20,7 @@ _lock = Lock()
 
 
 def mount_assets(markup):
-    assets = '<link rel="stylesheet" href="/assets/css/movers.css?v=modal-evidence-1"><script defer src="/assets/js/movers.js?v=modal-evidence-1"></script>'
+    assets = '<link rel="stylesheet" href="/assets/css/movers.css?v=modal-evidence-1"><script defer src="/assets/js/movers.js?v=seasonal-review-1"></script>'
     return markup.replace("</head>", assets + "</head>", 1)
 
 
@@ -35,7 +35,7 @@ def movers(request: Request, db: Session = Depends(get_db)):
             del _cache[expired]
         if key in _cache:
             return _cache[key][1]
-    end = today + timedelta(days=1)
+    end = today
     daily_dates = {f"day_{index}": end - timedelta(days=config.TREND_DAYS - index)
                    for index in range(config.TREND_DAYS)}
     daily_select = ", ".join(f"SUM(CASE WHEN DATE(sale_date)=:{key} THEN sale_quantity ELSE 0 END) AS {key}"
@@ -45,10 +45,11 @@ def movers(request: Request, db: Session = Depends(get_db)):
         SELECT p.product_id AS id, p.product_name AS name, p.product_category AS category,
                p.product_date_added AS added, COALESCE(p.product_quantity,0) AS stock,
                p.season_start_month AS season_start, p.season_end_month AS season_end,
-               COALESCE(s.sold,0) AS sold, COALESCE(s.recent,0) AS recent,
+               COALESCE(s.sold,0) AS sold, COALESCE(s.review_sold,0) AS review_sold, COALESCE(s.recent,0) AS recent,
                COALESCE(s.previous,0) AS previous, {daily_columns}
         FROM product p LEFT JOIN (
-            SELECT product_id, SUM(sale_quantity) AS sold,
+            SELECT product_id, SUM(CASE WHEN sale_date>=:velocity_start THEN sale_quantity ELSE 0 END) AS sold,
+                   SUM(sale_quantity) AS review_sold,
                    SUM(CASE WHEN sale_date>=:recent THEN sale_quantity ELSE 0 END) AS recent,
                    SUM(CASE WHEN sale_date>=:previous AND sale_date<:recent THEN sale_quantity ELSE 0 END) AS previous,
                    {daily_select}
@@ -56,7 +57,8 @@ def movers(request: Request, db: Session = Depends(get_db)):
             GROUP BY product_id
         ) s ON p.product_id=s.product_id
         WHERE p.store_id=:store ORDER BY p.product_id
-    """), {**daily_dates, "store": store, "start": end - timedelta(days=config.SALES_DAYS), "end": end,
+    """), {**daily_dates, "store": store, "start": end - timedelta(days=config.DEADSTOCK_REVIEW_DAYS), "end": end,
+           "velocity_start": end - timedelta(days=config.SALES_DAYS),
            "recent": end - timedelta(days=config.TREND_DAYS), "previous": end - timedelta(days=2*config.TREND_DAYS)})
     items = classify(result.mappings(), today)
     with _lock:
