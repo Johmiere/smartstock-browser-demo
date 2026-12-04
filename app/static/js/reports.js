@@ -202,10 +202,12 @@ async function loadReports() {
   const number = (value) => value == null ? "—" : count.format(value);
   const dates = (start, end) => start ? start + (end && end !== start ? " to " + end : "") : "—";
   const select = byId("report-product");
+  const evaluationProduct = byId("evaluation-product");
   const evaluate = byId("evaluation-run");
   const owner = currentUser.role === "owner";
   const renderTrend = createForecastTrend(byId("evaluation-trend-panel"), number);
   let selection = 0;
+  let evaluationSelection = 0;
   let previewed = null;
 
   function facts(target, entries) {
@@ -285,22 +287,28 @@ async function loadReports() {
   function changeSelection() {
     selection += 1;
     byId("decision-button").disabled = !select.value;
-    evaluate.disabled = !select.value;
     byId("decision-result").hidden = true;
-    byId("evaluation-results").hidden = true;
     showMessage(byId("decision-message"), "");
-    showMessage(byId("evaluation-message"), select.value ? "Ready to evaluate " + select.selectedOptions[0].textContent + "." : "Select a product above to begin.");
+  }
+
+  function changeEvaluationSelection() {
+    evaluationSelection += 1;
+    evaluate.disabled = !owner || !evaluationProduct.value;
+    byId("evaluation-results").hidden = true;
+    showMessage(byId("evaluation-message"), owner
+      ? "Choose a product with sales history, then run the comparison."
+      : "Only the store owner can run forecast evaluation.");
   }
 
   async function runEvaluation() {
-    if (!select.value) return;
-    const requested = selection;
+    if (!owner || !evaluationProduct.value) return;
+    const requested = evaluationSelection;
     evaluate.disabled = true;
     byId("evaluation-results").hidden = true;
     showMessage(byId("evaluation-message"), "Running earlier-to-later forecast comparisons…");
     try {
-      const data = await api("/api/ai/evaluation?product_id=" + encodeURIComponent(select.value));
-      if (requested !== selection) return;
+      const data = await api("/api/ai/evaluation?product_id=" + encodeURIComponent(evaluationProduct.value), {timeoutMs: 30000});
+      if (requested !== evaluationSelection) return;
       showMessage(byId("evaluation-message"), data.message);
       if (data.status !== "evaluated") return;
       const winner = data.results.find((row) => row.method === data.recommended_method);
@@ -368,9 +376,11 @@ async function loadReports() {
         method: row.method, label: row.label, best: row.method === winner?.method,
       })));
     } catch (error) {
-      if (selection === requested) showMessage(byId("evaluation-message"), error.message, "error");
+      if (evaluationSelection === requested) {
+        showMessage(byId("evaluation-message"), error.message + " Click Run model comparison to retry.", "error");
+      }
     } finally {
-      if (selection === requested) evaluate.disabled = false;
+      if (evaluationSelection === requested) evaluate.disabled = false;
     }
   }
 
@@ -481,6 +491,7 @@ async function loadReports() {
 
   byId("decision-form").addEventListener("submit", showDecision);
   select.addEventListener("change", changeSelection);
+  evaluationProduct.addEventListener("change", changeEvaluationSelection);
   evaluate.addEventListener("click", runEvaluation);
   byId("groq-test").addEventListener("click", async () => {
     const btn = byId("groq-test");
@@ -507,11 +518,24 @@ async function loadReports() {
   }
 
   const productList = api("/api/products").then((items) => {
-    items.forEach((item) => select.append(new Option(item.product_name + " · " + item.product_barcode, item.product_id)));
+    evaluationProduct.options[0].text = items.length ? "Select a product" : "No products available";
+    for (const item of items) {
+      const label = item.product_name + " · " + item.product_barcode;
+      select.append(new Option(label, item.product_id));
+      evaluationProduct.append(new Option(label, item.product_id));
+    }
+    evaluationProduct.disabled = !owner || !items.length;
     const initial = new URLSearchParams(location.search).get("product_id");
     if (initial && items.some((item) => String(item.product_id) === initial)) select.value = initial;
+    evaluationProduct.value = select.value;
     changeSelection();
+    changeEvaluationSelection();
+    if (owner && !items.length) showMessage(byId("evaluation-message"), "Add a product with sales history to run an evaluation.");
     if (select.value) void showDecision();
+  }).catch((error) => {
+    evaluationProduct.options[0].text = "Products unavailable";
+    showMessage(byId("evaluation-message"), "Could not load products. Refresh the page to retry.", "error");
+    throw error;
   });
   await Promise.all([productList, loadProviders(), loadSalesPerformance()]);
 }
