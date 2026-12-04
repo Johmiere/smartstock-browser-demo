@@ -227,3 +227,111 @@ body:is(.admin-body, .auth-workspace) .btn-primary:not(:disabled):hover {
   .admin-body :is(.compact-task, .priority-grid > a, .ss-settings-trigger,
                   .stock-alert-toggle, .menu-item) { transition: none; }
 }
+
+/* Shared workspace finish. Keep visual effects outside the controls and content. */
+body.admin-body {
+  --workspace-glow: #0b9ddc22;
+  --workspace-wave: #2194ca32;
+  --workspace-edge: #5cb7df70;
+  --workspace-shadow: 0 10px 26px #29496a12;
+  --workspace-header-start: #f9fdff;
+  --workspace-header-end: #e0f2fc;
+}
+[data-theme="dark"] body.admin-body {
+  --workspace-glow: #159feb32;
+  --workspace-wave: #65c7ff55;
+  --workspace-edge: #70cfff70;
+  --workspace-shadow: 0 10px 28px #0006;
+  --workspace-header-start: #101e2e;
+  --workspace-header-end: #18394f;
+}
+.admin-body .topbar {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 88% 10%, var(--workspace-glow), transparent 53%),
+    linear-gradient(116deg, var(--workspace-header-start), var(--workspace-header-end));
+  border-color: var(--line);
+  border-radius: 22px;
+  box-shadow: var(--workspace-shadow);
+}
+.admin-body .topbar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    radial-gradient(ellipse at 83% 135%, transparent 54%, var(--workspace-wave) 54.5%, transparent 56.5%),
+    radial-gradient(ellipse at 100% 112%, transparent 48%, var(--workspace-wave) 48.5%, transparent 51%);
+  mask-image: linear-gradient(90deg, transparent 33%, #000 77%);
+}
+.admin-body .topbar h2 {
+  letter-spacing: -.038em;
+  text-wrap: balance;
+}
+.admin-body .topbar p { color: var(--muted); }
+.admin-body :is(.metric-card, .digest-summary > article) {
+  border-top: 2px solid var(--workspace-edge);
+  background: linear-gradient(155deg, var(--surface) 46%, var(--accent-soft));
+  box-shadow: var(--workspace-shadow);
+}
+.admin-body :is(.metric-card h2, .digest-summary strong, .watch-stats dd, .pos-total) {
+  font-variant-numeric: tabular-nums;
+}
+.admin-body :is(.priority-panel, .digest-priorities, .inventory-overview) {
+  border-inline-start: 3px solid var(--brand-accent);
+  box-shadow: var(--workspace-shadow);
+}
+.admin-body :is(.compact-task, .mobile-pos-product, .priority-grid > a) {
+  border-radius: 16px;
+}
+.admin-body .mobile-pos-product:not(:disabled) .mobile-pos-product-price {
+  color: var(--link);
+}
+.admin-body .sidebar .menu-item {
+  min-height: 44px;
+  word-break: normal;
+}
+.admin-body .sidebar .menu-item.active {
+  box-shadow: inset 3px 0 var(--sidebar-indicator), 0 5px 15px var(--sidebar-glow);
+}
+.admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product, .btn):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.admin-body dialog[open]::backdrop {
+  background-color: #071725a8;
+}
+@media (hover: hover) {
+  .admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product:not(:disabled)):hover {
+    border-color: var(--brand-accent);
+    box-shadow: 0 6px 21px var(--workspace-glow), inset 0 0 0 1px var(--workspace-edge);
+  }
+  .admin-body .compact-task:hover::after {
+    color: var(--link);
+    background: var(--surface);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product) {
+    transition: border-color 160ms ease, box-shadow 160ms ease, transform 160ms ease, background-color 160ms ease;
+  }
+  .admin-body dialog[open]:is(.review-dialog, .movers-sheet, .mobile-cart-dialog) {
+    animation: workspace-dialog-reveal 220ms ease-out;
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product:not(:disabled)):hover {
+    transform: translateY(-2px);
+  }
+}
+@media (max-width: 670px) {
+  .admin-body .topbar { border-radius: 16px; }
+  .admin-body .topbar::before { opacity: .6; }
+}
+@keyframes workspace-dialog-reveal {
+  from { opacity: .55; scale: .985; }
+  to { opacity: 1; scale: 1; }
+}
