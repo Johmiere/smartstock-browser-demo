@@ -356,7 +356,24 @@ async function loadDashboard() {
     col.append(value, bar, label);
     chart.appendChild(col);
   });
-  const ai = await api("/api/ai/items");
+  let ai;
+  const alertStatus = document.getElementById("priority-status");
+  const decisions = document.getElementById("ai-table-wrap");
+  try {
+    ai = await api("/api/ai/items", {timeoutMs: 20000});
+  } catch (error) {
+    alertStatus.textContent = "Alert counts unavailable. Open Stock Alerts to refresh.";
+    decisions.textContent = error.message;
+    return;
+  }
+  const stockoutCount = ai.items.filter((item) => item.low_stock && Number(item.sellable_stock) <= 0).length;
+  const expiryCount = ai.items.filter((item) => ["expired", "watch"].includes(item.expiry_status)).length;
+  const reorderCount = ai.items.filter((item) => item.low_stock).length;
+  document.getElementById("priority-stockout").textContent = count.format(stockoutCount);
+  document.getElementById("priority-expiry").textContent = count.format(expiryCount);
+  document.getElementById("priority-reorder").textContent = count.format(reorderCount);
+  alertStatus.textContent = stockoutCount || expiryCount || reorderCount
+    ? "Review stockouts and expiry first." : "No stock or expiry alerts in this review.";
   const attention = (row) => row.expiry_status === "expired" ? 0 : row.expiry_status === "watch" ? 1 : row.low_stock ? 2 : 3;
   renderAiTable(document.getElementById("ai-table-wrap"), ai.items.sort((a, b) => attention(a) - attention(b)));
 }
@@ -1190,6 +1207,8 @@ function renderLowStock(data, alerts) {
     const seasonal = item.seasonal_evidence;
     const card = stockAlertNode("li", "stock-alert-card");
     card.dataset.priority = String(priority);
+    card.dataset.productId = String(item.product_id);
+    card.dataset.category = item.category || "Other";
     const header = stockAlertNode("div", "stock-alert-card-heading");
     const title = stockAlertNode("h4", "");
     title.append(stockAlertLink(item, item.product_name));

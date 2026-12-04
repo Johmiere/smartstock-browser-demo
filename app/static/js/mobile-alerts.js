@@ -10,15 +10,46 @@ document.addEventListener("smart-stock:ready", () => {
   const forecastMessage = byId("mobile-forecast-message");
   const reorderMessage = byId("page-message");
   const units = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2 });
-  let filter = "reorder";
+  const category = byId("alert-category");
+  const season = byId("alert-season");
+  const classificationNote = byId("alert-classification-note");
+  const urlFilter = new URLSearchParams(window.location.search).get("alert");
+  let filter = controls.some(button => button.dataset.alertFilter === urlFilter) ? urlFilter : "reorder";
+  const factsById = new Map();
   let facts;
   let pending;
+
+  function matchesClassification(item) {
+    if (category.value && (item.category || "Other") !== category.value) return false;
+    if (!season.value) return true;
+    const start = Number(item.season_start_month);
+    const end = Number(item.season_end_month);
+    if (!start || !end) return season.value === "general" && !item.missingSeason;
+    if (season.value === "general") return false;
+    const firstMonth = (Number(season.value) - 1) * 3 + 1;
+    return [firstMonth, firstMonth + 1, firstMonth + 2].some((month) =>
+      start <= end ? month >= start && month <= end : month >= start || month <= end);
+  }
+
+  function setCategories(items) {
+    const selected = category.value;
+    const labels = new Set(items.map(item => item.category || "Other"));
+    for (const row of reorderList.children) labels.add(row.dataset.category || "Other");
+    category.replaceChildren(new Option("All categories", ""),
+      ...[...labels].sort((a, b) => a.localeCompare(b)).map(label => new Option(label, label)));
+    category.value = labels.has(selected) ? selected : "";
+  }
 
   function filterReorders() {
     const stockoutsOnly = filter === "stockout";
     const rows = [...reorderList.children];
-    rows.forEach((row) => { row.hidden = stockoutsOnly && row.dataset.priority !== "0"; });
-    byId("mobile-alert-filter-empty").hidden = !stockoutsOnly || !rows.length || rows.some((row) => !row.hidden);
+    rows.forEach((row) => {
+      const item = factsById.get(row.dataset.productId) || {category: row.dataset.category, missingSeason: true};
+      row.hidden = (stockoutsOnly && row.dataset.priority !== "0") || !matchesClassification(item);
+    });
+    const empty = byId("mobile-alert-filter-empty");
+    empty.textContent = "No alerts match the selected filters.";
+    empty.hidden = !rows.length || rows.some((row) => !row.hidden);
     reorderMessage.hidden = stockoutsOnly && rows.length > 0 && !reorderMessage.classList.contains("error");
   }
 
@@ -64,6 +95,10 @@ document.addEventListener("smart-stock:ready", () => {
           return data.items;
         }).finally(() => { pending = null; });
         facts = await pending;
+        factsById.clear();
+        facts.forEach(item => factsById.set(String(item.product_id), item));
+        setCategories(facts);
+        filterReorders();
       } catch (error) {
         byId("model-label").textContent = "Forecast summary unavailable. Use Refresh alerts to retry.";
         if (filter === "expiry" || filter === "excess") {
@@ -74,34 +109,43 @@ document.addEventListener("smart-stock:ready", () => {
     }
     if (filter !== "expiry" && filter !== "excess") return;
     const expiryRisk = filter === "expiry";
-    const alerts = facts.filter((item) => expiryRisk
+    const alerts = facts.filter((item) => matchesClassification(item) && (expiryRisk
       ? item.expiry_status === "expired" || item.expiry_status === "watch"
-      : item.expiry_status !== "expired" && item.sale_season !== "off_season" && Number(item.unsold_at_expiry) > 0);
+      : item.expiry_status !== "expired" && item.sale_season !== "off_season" && Number(item.unsold_at_expiry) > 0));
     alerts.sort(expiryRisk
       ? (a, b) => Number(b.expiry_status === "expired") - Number(a.expiry_status === "expired")
         || String(a.nearest_expiry).localeCompare(String(b.nearest_expiry))
       : (a, b) => b.unsold_at_expiry - a.unsold_at_expiry);
     forecastList.replaceChildren(...alerts.map(createForecastCard));
-    showMessage(forecastMessage, alerts.length ? "" : (expiryRisk
+    showMessage(forecastMessage, alerts.length ? "" : category.value || season.value ? "No alerts match the selected filters." : (expiryRisk
       ? "No current batches have expired or are nearing expiry."
       : "No items with enough forecast data show a risk of excess stock."));
   }
 
-  controls.forEach((button) => button.addEventListener("click", () => {
-    filter = button.dataset.alertFilter;
-    controls.forEach((item) => item.setAttribute("aria-pressed", String(item === button)));
+  function selectFilter(next) {
+    filter = next;
+    controls.forEach((item) => item.setAttribute("aria-pressed", String(item.dataset.alertFilter === filter)));
     const reorder = filter === "reorder" || filter === "stockout";
     byId("mobile-reorder-feed").hidden = !reorder;
     byId("mobile-forecast-feed").hidden = reorder;
     if (reorder) filterReorders();
     else void showForecast();
-  }));
+  }
+  controls.forEach(button => button.addEventListener("click", () => selectFilter(button.dataset.alertFilter)));
+  for (const field of [category, season]) {
+    field.addEventListener("change", () => {
+      classificationNote.textContent = season.value === "general"
+        ? "General products have no configured selling window."
+        : "Products can belong to more than one season if their selling months overlap.";
+      selectFilter(filter);
+    });
+  }
   byId("low-stock-refresh").addEventListener("click", () => {
     facts = undefined;
     void showForecast();
   });
   new MutationObserver(filterReorders).observe(reorderList, { childList: true });
   filters.hidden = false;
-  filterReorders();
+  selectFilter(filter);
   void showForecast();
 }, { once: true });
