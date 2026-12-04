@@ -1085,7 +1085,9 @@ async function loadSalesPage() {
   await Promise.all([loadSalesHistory(), loadSalesOverview()]);
 }
 
+let salesOverviewRequest = 0;
 async function loadSalesOverview() {
+  const request = ++salesOverviewRequest;
   const modelLabel = document.getElementById("sales-model-label");
   const requestPanel = async (url, statusId, tableId, loading, unavailable, draw) => {
     const status = document.getElementById(statusId);
@@ -1095,9 +1097,11 @@ async function loadSalesOverview() {
     showMessage(status, loading);
     try {
       const data = await api(url, {timeoutMs: 20000});
+      if (request !== salesOverviewRequest) return;
       const message = draw(table, data);
       showMessage(status, message);
     } catch (_error) {
+      if (request !== salesOverviewRequest) return;
       showMessage(status, unavailable + " Select Retry to load it again.", "error");
       retry.hidden = false;
     }
