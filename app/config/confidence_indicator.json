@@ -1,0 +1,16 @@
+{
+  "forecast_days": 7,
+  "epsilon": 0.000001,
+  "thresholds": {
+    "high": {
+      "max_relative_width": 0.5,
+      "min_history_days": 90,
+      "max_zero_sales_share": 0.25
+    },
+    "medium": {
+      "max_relative_width": 1.0,
+      "min_history_days": 30,
+      "max_zero_sales_share": 0.5
+    }
+  }
+}
