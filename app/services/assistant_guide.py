@@ -23,7 +23,7 @@ TOPICS = (
     ("Product Movers", r"product movers|fast[ -]moving|slow[ -]moving|no recent sales|walang galaw", "Open Low Stock Alerts → Product Movers. Fast movers have high sales velocity within their category. Slow movers have low category velocity and more days of stock cover than the configured cutoff. No recent sales is listed separately. Open Why this classification? to see the counts and cutoffs."),
     ("Forecast evaluation", r"backtest|regression|forecast evaluation|forecast accuracy|evaluate forecasts?|rmse", "In Reports & AI, select a product and compare forecast methods on held-out sales history. Lower MAE and WAPE indicate smaller errors on that test period. An unavailable metric means the data or model could not support it."),
     ("Confidence review", r"low confidence|confidence badge|calibration", "Open a recommendation’s explanation to check the forecast range, history length, and zero-sales days. Low confidence requires a manual review in the purchase workflow."),
-    ("Account setup", r"sign up|new store|create.*owner account|register.*store", "From sign-in, choose Create account to register a new demo store and its Owner. An Owner can add staff to that store in User Management."),
+    ("Account setup", r"sign up|new store|create.*owner account|register.*store", "From sign-in, choose Create account to register a new demo store and its Owner. Public signup opens a separate store. Existing accounts are managed by an Owner in User Management."),
 )
 
 OVERVIEW = (
@@ -37,7 +37,7 @@ TOPIC_SOURCES = {
     "Suggested Purchase Orders": "orders", "Grocery Data": "reports", "Reports & AI": "reports",
     "Forecasts": "reports", "Seasonal Products": "products", "User Management": "users",
     "Expiry Tracker": "alerts", "Product Movers": "alerts", "Forecast evaluation": "reports",
-    "Confidence review": "orders",
+    "Confidence review": "orders", "Account setup": "dashboard",
 }
 
 
@@ -46,7 +46,7 @@ def workflow_guide(question: str, *, owner=False) -> dict | None:
     if re.search(r"\b(how many|how much|ilan|magkano|which products|aling produkto)\b", query):
         return None
     matches = [(title, answer) for title, pattern, answer in TOPICS if re.search(pattern, query)]
-    if not matches and not re.search(r"smart\s*stock|system overview|whole system|buong system|para saan|features|what can you|unique|different.*systems", query):
+    if not matches and not re.search(r"smart\s*stock|system overview|how the system works|how does the system work|whole system|buong system|para saan|features|what can you|unique|different.*systems", query):
         return None
     if re.search(r"\b(backtest|forecast evaluation|forecast accuracy|evaluate forecasts?|rmse)\b", query):
         matches.sort(key=lambda match: match[0] != "Forecast evaluation")
