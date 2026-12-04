@@ -139,6 +139,45 @@ body.admin-body {
 }
 .admin-body .brand h1 { color: var(--sidebar-ink); font-size: 17px; letter-spacing: -0.025em; margin: 0; }
 .admin-body .brand p { color: var(--sidebar-muted); font-size: 12px; margin: 0; }
+.admin-body .sidebar .brand-home {
+  position: relative;
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 8px;
+  margin-bottom: 24px;
+  padding: 8px 9px;
+  border: 1px solid var(--sidebar-line);
+  border-radius: 8px;
+  background: var(--sidebar-surface);
+  text-decoration: none;
+}
+
+.admin-body .sidebar .brand-home::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -1px;
+  inset-block: 12px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--sidebar-indicator);
+}
+
+.admin-body .sidebar .brand-home .brand-logo {
+  width: 33px;
+  height: 33px;
+  border-radius: 7px;
+  font-size: 15px;
+}
+
+.admin-body .sidebar .brand-home > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.admin-body .sidebar .brand-home h1 { font-size: 15px; }
+
+.admin-body .sidebar .brand-home:hover,
+.admin-body .sidebar .brand-home:focus-visible {
+  border-color: var(--sidebar-focus);
+  background: var(--sidebar-hover);
+}
+
 .admin-body .profile-card {
   padding: 10px;
   gap: 10px;
