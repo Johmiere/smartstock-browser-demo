@@ -2,21 +2,21 @@
   "use strict";
 
   const dictionary = new Map([
-    ["Settings", "Mga setting"], ["Appearance", "Itsura"], ["Language", "Wika"],
-    ["Light", "Maliwanag"], ["Dark", "Madilim"], ["Dark mode", "Madilim na mode"],
+    ["Settings", "Settings"], ["Appearance", "Theme"], ["Language", "Wika"],
+    ["Light", "Light"], ["Dark", "Dark"], ["Dark mode", "Madilim na mode"],
     ["Saved on this browser.", "Naka-save sa browser na ito."],
-    ["Dashboard", "Buod ng tindahan"], ["Store dashboard", "Buod ng tindahan"], ["Daily Digest", "Araw-araw na buod"],
-    ["Product Maintenance", "Pamamahala ng produkto"], ["Stock History", "Kasaysayan ng stock"],
-    ["Sales Transactions", "Mga transaksyon sa benta"], ["Low Stock Alerts", "Mga babala sa stock"],
-    ["Suggested Purchase Orders", "Mga mungkahing order"], ["Suggested purchase orders", "Mga mungkahing order"],
-    ["Reports & AI", "Mga ulat at AI"], ["User Management", "Mga account ng tindahan"],
+    ["Dashboard", "Buod ng tindahan"], ["Store dashboard", "Buod ng tindahan"], ["Daily Digest", "Buod ngayong araw"],
+    ["Product Maintenance", "Mga produkto"], ["Stock History", "Galaw ng stock"],
+    ["Sales Transactions", "Mga benta"], ["Low Stock Alerts", "Mga alert sa stock"],
+    ["Suggested Purchase Orders", "Mga suggested order"], ["Suggested purchase orders", "Mga suggested order"],
+    ["Reports & AI", "Reports at AI"], ["User Management", "Mga account"],
     ["Main navigation", "Pangunahing menu"], ["Home", "Simula"], ["More", "Higit pa"],
     ["Sign in", "Mag-sign in"], ["Create account", "Gumawa ng account"], ["Logout", "Mag-sign out"],
     ["Email", "Email"], ["Password", "Password"], ["Confirm password", "Ulitin ang password"], ["Store name", "Pangalan ng tindahan"],
     ["First name", "Pangalan"], ["Last name", "Apelyido"], ["Middle name", "Gitnang pangalan"],
     ["Show password", "Ipakita ang password"], ["Hide password", "Itago ang password"],
     ["Sales and inventory", "Benta at imbentaryo"], ["Access your store dashboard.", "Buksan ang buod ng tindahan mo."],
-    ["Needs attention", "Kailangang aksyunan"], ["What needs attention today?", "Ano ang dapat unahin ngayon?"],
+    ["Needs attention", "Dapat unahin"], ["What needs attention today?", "Ano ang dapat unahin ngayon?"],
     ["View all urgent tasks", "Tingnan lahat ng dapat unahin"], ["Urgent tasks", "Mga dapat unahin"],
     ["Start with the highest-priority inventory tasks.", "Unahin ang mga ito sa pag-check ng stock."],
     ["Checking inventory priorities…", "Tinitingnan ang mga dapat unahin…"],
@@ -25,7 +25,7 @@
     ["Review stockouts and expiry first.", "Unahin ang ubos na stock at malapit mag-expire."],
     ["No stock or expiry alerts in this review.", "Walang babala sa stock o expiry sa ngayon."],
     ["Open checkout", "Buksan ang checkout"], ["Start a sale", "Magsimula ng benta"],
-    ["Units sold", "Daming nabenta"], ["Sale lines", "Mga linya ng benta"], ["Units on hand", "Daming nasa stock"],
+    ["Units sold", "Daming nabenta"], ["Sale lines", "Mga linya ng benta"], ["Units on hand", "Stock na natitira"],
     ["Last 7 days", "Huling 7 araw"], ["Active catalog", "Aktibong listahan"], ["Across all batches", "Sa lahat ng batch"],
     ["Sales activity", "Galaw ng benta"], ["Sales activity · Last 7 days", "Galaw ng benta · Huling 7 araw"],
     ["7-day sales chart", "Grap ng benta sa 7 araw"], ["Units sold each day", "Daming nabenta kada araw"],
@@ -35,7 +35,7 @@
     ["Expiry alerts", "Mga babala sa expiry"], ["◷ Expiry alerts", "◷ Mga babala sa expiry"],
     ["Reorder review", "Suriin ang pag-order"], ["↓ Reorder review", "↓ Suriin ang pag-order"],
     ["For reorder review", "Mga dapat suriin bago umorder"], ["Off-season products", "Mga produktong wala sa season"],
-    ["Stock Alerts", "Mga babala sa stock"], ["Browse alerts", "Tingnan ang mga babala"],
+    ["Stock Alerts", "Mga alert sa stock"], ["Browse alerts", "Tingnan ang mga babala"],
     ["By category and selling season", "Ayon sa kategorya at panahon ng bentahan"],
     ["Inventory feed", "Listahan ng mga babala"], ["Refresh alerts", "I-refresh ang mga babala"],
     ["Reorder", "Umorder ulit"], ["Expiring", "Malapit mag-expire"], ["Expiring soon", "Malapit nang mag-expire"],
@@ -51,20 +51,20 @@
     ["Why this classification?", "Bakit ganito ang kategorya?"], ["Fast movers", "Mabilis mabenta"], ["Slow movers", "Mabagal mabenta"],
     ["Current stock", "Kasalukuyang stock"], ["Recorded changes", "Mga naitalang pagbabago"], ["Check quantities on hand", "Tingnan ang natitirang dami"],
     ["Filter stock additions and deductions", "Salain ang mga dagdag at bawas sa stock"],
-    ["Net sales", "Benta matapos ang diskwento"], ["Gross profit", "Tubong bruto"], ["After discounts · 28 days", "Matapos ang diskwento · 28 araw"],
+    ["Net sales", "Benta pagkatapos ng discount"], ["Gross profit", "Kita bago ibang gastos"], ["After discounts · 28 days", "Matapos ang diskwento · 28 araw"],
     ["Last 28 days", "Huling 28 araw"], ["Near expiry", "Malapit mag-expire"], ["Products to review", "Mga dapat suriing produkto"],
     ["Sales this week", "Benta ngayong linggo"], ["Units sold by day", "Daming nabenta kada araw"],
     ["Sales data profile", "Buod ng datos ng benta"], ["Sales data and ABC–XYZ profile", "Datos ng benta at ABC–XYZ"],
-    ["What-if simulator", "Pagsubok ng mga sitwasyon"], ["What-if and peso impact", "Pagsubok at tantiyang gastos"],
+    ["What-if simulator", "Subukan ang what-if"], ["What-if and peso impact", "Pagsubok at tantiyang gastos"],
     ["Peso impact", "Epekto sa gastos"], ["Modeled cost difference", "Tantiyang diperensya ng gastos"],
     ["Compare reorder rules and peso impact", "Ihambing ang paraan ng pag-order at tantiyang gastos"],
     ["View simulation", "Buksan ang pagsubok"], ["Run simulation", "Patakbuhin ang pagsubok"],
     ["Store walkthrough", "Gabay sa demo"], ["Demo steps for consultation", "Mga hakbang para sa consultation"],
     ["Welcome!", "Maligayang pagdating!"], ["Help", "Tulong"], ["ⓘ Help", "ⓘ Tulong"],
     ["Items", "Mga produkto"], ["Products", "Mga produkto"], ["Product", "Produkto"],
-    ["Add product", "Magdagdag ng produkto"], ["Save product", "I-save ang produkto"],
+    ["Add product", "Mag-add ng produkto"], ["Save product", "I-save ang produkto"],
     ["Adjust stock", "Ayusin ang stock"], ["Adjust Stock", "Ayusin ang stock"], ["Save product details", "I-save ang detalye ng produkto"],
-    ["Product name", "Pangalan ng produkto"], ["Category", "Kategorya"], ["Unit", "Yunit"], ["Quantity", "Dami"],
+    ["Product name", "Pangalan ng produkto"], ["Category", "Category"], ["Unit", "Unit"], ["Quantity", "Dami"],
     ["Starting quantity", "Panimulang dami"], ["New quantity", "Bagong dami"], ["Current selling price", "Kasalukuyang presyo"],
     ["Projected selling price (optional)", "Tantiyang presyo sa susunod (opsyonal)"],
     ["Purchase cost per unit (optional)", "Puhunan bawat piraso (opsyonal)"],
@@ -78,7 +78,7 @@
     ["Stock and forecast", "Stock at tantiya ng benta"], ["Stock and forecasts", "Stock at mga tantiya ng benta"],
     ["Bulk product import", "Maramihang pagdagdag ng produkto"],
     ["Preview and import a catalog CSV", "Silipin at i-import ang product CSV"],
-    ["Preview CSV", "Silipin ang CSV"], ["Preview file", "Silipin ang file"], ["Confirm import", "Kumpirmahin ang pag-import"],
+    ["Preview CSV", "Silipin ang CSV"], ["Preview file", "Silipin ang file"], ["Confirm import", "I-confirm ang import"],
     ["Retry", "Subukan ulit"], ["Search products", "Maghanap ng produkto"], ["Search by name or barcode", "Hanapin gamit ang pangalan o barcode"],
     ["Find an item", "Maghanap ng produkto"], ["Choose an item", "Pumili ng produkto"],
     ["Point of Sale", "Checkout"], ["Barcode / SKU", "Barcode / SKU"], ["Scan barcode", "I-scan ang barcode"],
@@ -95,7 +95,7 @@
     ["Stock added", "Nadagdag na stock"], ["Stock reduced / sale", "Nabawas na stock o benta"], ["Return", "Isinauli"],
     ["Apply filters", "Gamitin ang mga filter"], ["Clear filters", "Alisin ang mga filter"], ["Previous", "Nakaraan"], ["Next", "Susunod"],
     ["Plan your reorders", "Planuhin ang pag-order"], ["Create suggested drafts", "Gumawa ng mungkahing draft"],
-    ["Pending drafts", "Mga draft na naghihintay"], ["Review drafts", "Suriin ang mga draft"],
+    ["Pending drafts", "Mga draft na naghihintay"], ["Review drafts", "I-review ang mga draft"],
     ["Review or approve draft orders", "Suriin o aprubahan ang mga draft"],
     ["Look up a product or supplier", "Maghanap ng produkto o supplier"],
     ["Demand forecast", "Tantiyang benta"], ["Supplier settings", "Mga setting ng supplier"],
@@ -107,17 +107,17 @@
     ["Sales & gross profit", "Benta at tubong bruto"], ["Compare 28-day periods", "Ihambing ang tig-28 araw"],
     ["Review stock and seasonal evidence", "Suriin ang stock at datos ayon sa panahon"],
     ["Forecast evaluation", "Pagsusuri sa forecast"], ["Forecast accuracy trend", "Pagbabago sa katumpakan ng forecast"],
-    ["Compare model accuracy", "Ihambing ang katumpakan ng models"], ["Model benchmark", "Paghahambing ng models"],
+    ["Compare model accuracy", "I-compare ang accuracy ng models"], ["Model benchmark", "Paghahambing ng models"],
     ["Run model comparison", "Ihambing ang models"], ["Select a product", "Pumili ng produkto"],
     ["Weekly trend", "Galaw kada linggo"], ["Comparable selling seasons", "Mga panahong maaaring ikumpara"],
     ["Products sold at a gross loss", "Mga produktong nalugi sa benta"],
     ["Grocery data", "Datos ng tindahan"], ["Import and review historical sales", "I-import at suriin ang lumang benta"],
-    ["Data source", "Pinagmulan ng datos"], ["Source label", "Tawag sa pinagmulan"],
+    ["Data source", "Source ng data"], ["Source label", "Tawag sa pinagmulan"],
     ["Import history", "Kasaysayan ng mga import"], ["Sales CSV", "CSV ng benta"],
     ["Import validated rows", "I-import ang mga nasuring tala"], ["Test data", "Halimbawang datos"],
     ["AI services", "Mga serbisyo ng AI"], ["See the active forecast and assistant providers", "Tingnan kung aling forecast at assistant ang gumagana"],
     ["Test Groq connection", "Subukan ang koneksyon sa Groq"],
-    ["AI Assistant", "Katulong na AI"], ["Ask AI", "Magtanong sa AI"], ["System guide", "Gabay sa system"],
+    ["AI Assistant", "AI Assistant"], ["Ask AI", "Magtanong sa AI"], ["System guide", "Gabay sa system"],
     ["Store data", "Datos ng tindahan"], ["Your question", "Tanong mo"], ["Send", "Ipadala"],
     ["Ask for store figures or how to use a SmartStock feature.", "Magtanong tungkol sa datos o kung paano gamitin ang SmartStock."],
     ["Ask how SmartStock works or how to use a feature.", "Itanong kung paano gumagana ang SmartStock o paano gamitin ang feature."],
@@ -131,7 +131,7 @@
     ["General products", "Mga produktong buong taon"], ["Food", "Pagkain"], ["Non-Food", "Hindi pagkain"],
     ["Beverage", "Inumin"], ["Other", "Iba pa"], ["pieces", "piraso"], ["grams", "gramo"],
     ["kilograms", "kilo"], ["liters", "litro"], ["milliliters", "mililitro"],
-    ["Owner", "May-ari"], ["Clerk", "Kawani"], ["Active", "Aktibo"], ["Inactive", "Hindi aktibo"],
+    ["Owner", "May-ari"], ["Clerk", "Staff"], ["Active", "Aktibo"], ["Inactive", "Hindi aktibo"],
     ["Default low-stock threshold", "Dami bago magkaroon ng babala sa stock"],
     ["Slow movement after days", "Araw bago maituring na mabagal ang benta"],
     ["Overstock above days of sales", "Sobrang stock batay sa bilang ng araw na benta"],
@@ -229,15 +229,9 @@
       dialog.showModal();
     }
     trigger.addEventListener("click", open);
-    for (const control of document.querySelectorAll("[data-open-settings]")) control.addEventListener("click", open);
     dialog.querySelector("header button").addEventListener("click", () => dialog.close());
     dialog.addEventListener("close", () => opener.focus({preventScroll: true}));
-    theme.addEventListener("change", () => {
-      const toggle = document.querySelector(".ss-theme-switch__input");
-      if (!toggle) return;
-      toggle.checked = theme.value === "dark";
-      toggle.dispatchEvent(new Event("change"));
-    });
+    theme.addEventListener("change", () => window.smartStockTheme?.set(theme.value));
     languageField.addEventListener("change", () => {
       language = languageField.value;
       try { localStorage.setItem(key, language); } catch {}
