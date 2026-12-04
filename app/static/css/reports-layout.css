@@ -1,0 +1,20 @@
+.admin-body[data-page="reports"] .compact-tasks {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.admin-body[data-page="reports"] .compact-task {
+  min-height: 74px;
+  align-content: center;
+  border-color: var(--line);
+}
+.admin-body[data-page="reports"] .compact-task:first-child {
+  border-color: var(--brand-accent);
+  background: var(--accent-soft);
+}
+@media (max-width: 850px) {
+  .admin-body[data-page="reports"] .compact-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 420px) {
+  .admin-body[data-page="reports"] .compact-tasks { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .admin-body[data-page="reports"] .compact-task { min-height: 52px; }
+}
