@@ -127,7 +127,7 @@ function paginateRecords(container, rows, onPageChange) {
   showPage(1);
 }
 
-function buildTable(container, headers, dataRows) {
+function buildTable(container, headers, dataRows, {paginate = true} = {}) {
   container.replaceChildren();
   const table = document.createElement("table");
   table.className = "product-table";
@@ -155,7 +155,7 @@ function buildTable(container, headers, dataRows) {
   });
   table.append(thead, tbody);
   container.appendChild(table);
-  paginateRecords(container, Array.from(tbody.rows));
+  if (paginate) paginateRecords(container, Array.from(tbody.rows));
 }
 
 function makeStatus(status) {
@@ -1161,34 +1161,77 @@ async function loadSalesHistory() {
   }
 }
 
+const historyPageSize = 12;
 let historyPage = 1;
-async function loadHistory() {
-  const params = new URLSearchParams({ page: String(historyPage), page_size: "25" });
-  const type = document.getElementById("history-type").value;
-  const from = document.getElementById("history-from").value;
-  const to = document.getElementById("history-to").value;
-  for (const [input, key] of [["history-product","product_id"],["history-user","user_id"]]) {
-    const value = document.getElementById(input).value;
-    if (value) params.set(key, value);
+let historyCanGoNext = false;
+let historyFilters = new URLSearchParams();
+let historyRequest = 0;
+
+function readHistoryFilters() {
+  const filters = new URLSearchParams();
+  for (const [id, field] of [
+    ["history-type", "movement_type"], ["history-from", "date_from"], ["history-to", "date_to"],
+    ["history-product", "product_id"], ["history-user", "user_id"],
+  ]) {
+    const value = document.getElementById(id).value;
+    if (value) filters.set(field, value);
   }
-  if (type) params.set("movement_type", type);
-  if (from) params.set("date_from", from);
-  if (to) params.set("date_to", to);
-  const movements = await api("/api/stock/movements?" + params.toString());
-  document.getElementById("movement-count").textContent = movements.total + " records";
-  document.getElementById("history-page").textContent = "Page " + movements.page;
-  buildTable(document.getElementById("movement-table"),
-    ["Date & time", "Product", "Change", "Qty", "Before", "After", "Recorded by", "Notes"],
-    movements.items.map(function (m) {
-      return [m.movement_date, m.product_name, m.movement_type === "bulk_import" ? "Bulk Import Received" : m.movement_type, m.quantity, m.previous_quantity, m.new_quantity,
-        ((m.users_fname || "") + " " + (m.users_lname || "")).trim(), m.notes];
-    })
-  );
-  const stock = await api("/api/stock");
-  buildTable(document.getElementById("current-stock"), ["Product", "Barcode", "On hand", "Nearest expiry"],
-    stock.map(function (p) { return [p.product_name, p.product_barcode, p.current_stock, p.nearest_expiry]; }));
-  document.getElementById("history-prev").disabled = historyPage <= 1;
-  document.getElementById("history-next").disabled = historyPage * 25 >= movements.total;
+  return filters;
+}
+
+async function loadHistory(page = 1, filters = historyFilters) {
+  const request = ++historyRequest;
+  const params = new URLSearchParams(filters);
+  params.set("page", page);
+  params.set("page_size", historyPageSize);
+  const table = document.getElementById("movement-table");
+  const status = document.getElementById("history-message");
+  const pagination = document.getElementById("history-pagination");
+  const previous = document.getElementById("history-prev");
+  const next = document.getElementById("history-next");
+  previous.disabled = true;
+  next.disabled = true;
+  table.setAttribute("aria-busy", "true");
+  showMessage(status, "");
+
+  try {
+    const movements = await api("/api/stock/movements?" + params.toString());
+    if (request !== historyRequest) return;
+    historyPage = movements.page;
+    historyFilters = filters;
+    const first = (movements.page - 1) * movements.page_size + 1;
+    const last = first + movements.items.length - 1;
+    pagination.hidden = !movements.items.length;
+    document.getElementById("history-page").textContent = movements.items.length
+      ? first + "–" + last + " of " + movements.total : "";
+    buildTable(table, ["Product", "Change", "Date & time", "Qty", "Before", "After", "Recorded by", "Notes"],
+      movements.items.map(function (m) {
+        return [m.product_name, m.movement_type === "bulk_import" ? "Bulk Import Received" : m.movement_type, m.movement_date, m.quantity, m.previous_quantity, m.new_quantity,
+          ((m.users_fname || "") + " " + (m.users_lname || "")).trim(), m.notes];
+      }), {paginate: false});
+    previous.disabled = historyPage <= 1;
+    historyCanGoNext = last < movements.total;
+    next.disabled = !historyCanGoNext;
+  } catch (error) {
+    if (request !== historyRequest) return;
+    showMessage(status, error.message, "error");
+    previous.disabled = historyPage <= 1;
+    next.disabled = !historyCanGoNext;
+  } finally {
+    if (request === historyRequest) table.setAttribute("aria-busy", "false");
+  }
+}
+
+async function loadCurrentStock() {
+  const status = document.getElementById("current-stock-message");
+  try {
+    const stock = await api("/api/stock");
+    buildTable(document.getElementById("current-stock"), ["Product", "Barcode", "On hand", "Nearest expiry"],
+      stock.map(function (p) { return [p.product_name, p.product_barcode, p.current_stock, p.nearest_expiry]; }));
+    showMessage(status, "");
+  } catch (error) {
+    showMessage(status, error.message, "error");
+  }
 }
 
 function stockAlertPriority(item) {
@@ -1409,10 +1452,13 @@ async function initAppPage(page) {
   }
   if (page === "sales") { await loadSalesPage(); }
   if (page === "stock-history") {
-    document.getElementById("history-filter").addEventListener("submit", function (event) { event.preventDefault(); historyPage = 1; loadHistory(); });
-    document.getElementById("history-prev").addEventListener("click", function () { historyPage = Math.max(1, historyPage - 1); loadHistory(); });
-    document.getElementById("history-next").addEventListener("click", function () { historyPage += 1; loadHistory(); });
-    await loadHistory();
+    document.getElementById("history-filter").addEventListener("submit", function (event) {
+      event.preventDefault();
+      void loadHistory(1, readHistoryFilters());
+    });
+    document.getElementById("history-prev").addEventListener("click", () => loadHistory(historyPage - 1));
+    document.getElementById("history-next").addEventListener("click", () => loadHistory(historyPage + 1));
+    await Promise.all([loadHistory(), loadCurrentStock()]);
   }
   if (page === "low-stock") await alerts;
   if (page === "reports") await loadReports();
