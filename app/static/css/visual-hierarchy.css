@@ -1,0 +1,75 @@
+:root {
+  --readable-modal-surface: #f8faff;
+  --readable-modal-text: #142442;
+  --readable-modal-muted: #394c68;
+  --readable-modal-border: #879fc6;
+}
+html[data-theme="dark"] {
+  --readable-modal-surface: #112043;
+  --readable-modal-text: #f4f7ff;
+  --readable-modal-muted: #c4d2eb;
+  --readable-modal-border: #758bb3;
+}
+.admin-body dialog[open] {
+  inset: 0;
+  position: fixed;
+  margin: auto;
+  width: min(900px, calc(100% - 24px));
+  max-width: none;
+  height: max-content;
+  max-height: calc(100dvh - 24px);
+  border-radius: 16px;
+  padding: clamp(12px, 2vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: var(--readable-modal-surface);
+  color: var(--readable-modal-text);
+  border: 1px solid var(--readable-modal-border);
+  line-height: 1.55;
+  font-size: 1rem;
+}
+.admin-body dialog[open]:is(.floating-ai-panel, #reorder-review-dialog, #mobile-pos-cart) {
+  width: min(560px, calc(100% - 24px));
+}
+.admin-body dialog[open]::backdrop { background: #071125b3; }
+.admin-body dialog[open] :is(.review-dialog-header, .orders-sheet-header) {
+  background: var(--readable-modal-surface);
+  color: var(--readable-modal-text);
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding-block: 4px 9px;
+  border-bottom: 1px solid var(--readable-modal-border);
+}
+.admin-body dialog[open] :is(h2, h3) { font-size: clamp(1.12rem, 2.2vw, 1.45rem); line-height: 1.3; }
+.admin-body dialog[open] :is(.muted-text, .orders-card-subtitle, .section-meta, .floating-ai-answer small) { color: var(--readable-modal-muted); }
+.admin-body dialog[open] :is(label, td, th, .floating-ai-answer, .orders-card-title) { font-size: .96rem; }
+.admin-body dialog[open] :is(.review-dialog-header, .orders-sheet-header) button { min-height: 44px; font-weight: 700; flex: none; }
+.admin-body :is(.compact-task, .priority-grid a) strong { font-weight: 750; }
+.admin-body .compact-task strong { font-size: 1.02rem; color: var(--readable-modal-text); }
+.admin-body .compact-task span { font-size: .9rem; color: var(--readable-modal-muted); }
+.admin-body .digest-priorities { margin-block: 6px 12px; border-inline-start: 4px solid #db6b72; }
+.digest-priority-preview {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+  gap: 8px;
+  padding: 0;
+  list-style: none;
+}
+.digest-priority-preview li {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.digest-priority-preview a { color: inherit; font-weight: 650; }
+.digest-priority-preview span { color: #ce5865; font-weight: 800; }
+.admin-body[data-page="daily-digest"] .digest-hero { margin-top: 14px; padding-block: 12px; }
+.admin-body[data-page="daily-digest"] .digest-hero .digest-greeting { font-size: .9rem; }
+@media (max-width: 500px) {
+  .admin-body dialog[open] { padding: 12px; }
+  .admin-body .digest-priorities .panel-header { align-items: flex-start; }
+}
