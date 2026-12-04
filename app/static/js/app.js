@@ -358,12 +358,10 @@ async function loadDashboard() {
   });
   let ai;
   const alertStatus = document.getElementById("priority-status");
-  const decisions = document.getElementById("ai-table-wrap");
   try {
     ai = await api("/api/ai/items", {timeoutMs: 20000});
   } catch (error) {
     alertStatus.textContent = "Alert counts unavailable. Open Stock Alerts to refresh.";
-    decisions.textContent = error.message;
     return;
   }
   const stockoutCount = ai.items.filter((item) => item.low_stock && Number(item.sellable_stock) <= 0).length;
@@ -374,8 +372,7 @@ async function loadDashboard() {
   document.getElementById("priority-reorder").textContent = count.format(reorderCount);
   alertStatus.textContent = stockoutCount || expiryCount || reorderCount
     ? "Review stockouts and expiry first." : "No stock or expiry alerts in this review.";
-  const attention = (row) => row.expiry_status === "expired" ? 0 : row.expiry_status === "watch" ? 1 : row.low_stock ? 2 : 3;
-  renderAiTable(document.getElementById("ai-table-wrap"), ai.items.sort((a, b) => attention(a) - attention(b)));
+
 }
 
 function renderAiTable(container, items) {
@@ -1084,25 +1081,50 @@ async function loadSalesPage() {
     loadSalesHistory();
   });
   updateControls();
+  document.querySelectorAll("[data-sales-overview-retry]").forEach(button => button.addEventListener("click", loadSalesOverview));
   await Promise.all([loadSalesHistory(), loadSalesOverview()]);
 }
 
 async function loadSalesOverview() {
-  const [ai, bestSellers] = await Promise.allSettled([api("/api/ai/items"), api("/api/sales/best-sellers")]);
   const modelLabel = document.getElementById("sales-model-label");
-  if (ai.status === "fulfilled") {
-    modelLabel.textContent = ai.value.chronos_loaded ? "Chronos-Bolt" : "Moving-average fallback";
-    renderAiTable(document.getElementById("sales-ai-table"), ai.value.items);
-  } else {
-    modelLabel.textContent = "Product monitoring unavailable.";
-  }
-  const bestSellersTable = document.getElementById("best-sellers");
-  if (bestSellers.status === "fulfilled") {
-    buildTable(bestSellersTable, ["Product", "Barcode", "Sold"],
-      bestSellers.value.map(function (item) { return [item.product_name, item.product_barcode, item.sold_last_30_days]; }));
-  } else {
-    bestSellersTable.textContent = "Best sellers unavailable.";
-  }
+  const requestPanel = async (url, statusId, tableId, loading, unavailable, draw) => {
+    const status = document.getElementById(statusId);
+    const table = document.getElementById(tableId);
+    const retry = status.parentElement.querySelector("[data-sales-overview-retry]");
+    retry.hidden = true;
+    showMessage(status, loading);
+    try {
+      const data = await api(url, {timeoutMs: 20000});
+      const message = draw(table, data);
+      showMessage(status, message);
+    } catch (_error) {
+      showMessage(status, unavailable + " Select Retry to load it again.", "error");
+      retry.hidden = false;
+    }
+  };
+
+  await Promise.all([
+    requestPanel("/api/ai/items", "sales-monitoring-status", "sales-ai-table",
+      "Loading product monitoring…", "Product monitoring is unavailable.", (table, data) => {
+        modelLabel.textContent = data.chronos_loaded ? "Chronos-Bolt" : "Moving-average fallback";
+        if (!data.items.length) {
+          table.replaceChildren();
+          return "Add products to see stock and forecast information.";
+        }
+        renderAiTable(table, data.items);
+        return data.items.length + " products · Use the page controls below the table to see more.";
+      }),
+    requestPanel("/api/sales/best-sellers", "best-sellers-status", "best-sellers",
+      "Loading best sellers…", "Best sellers are unavailable.", (table, items) => {
+        if (!items.length) {
+          table.replaceChildren();
+          return "No sales were recorded in the last 30 days.";
+        }
+        buildTable(table, ["Product", "Barcode", "Units sold"],
+          items.map(item => [item.product_name, item.product_barcode, item.sold_last_30_days]));
+        return "Top products by units sold in the last 30 days.";
+      }),
+  ]);
 }
 
 let salesHistoryRequest = 0;

@@ -15,22 +15,28 @@ async function initDefenseTrial() {
     return element;
   };
   let result;
+  let running = false;
   const keys = ["policy", "sku", "stockout_days", "unmet_units", "expired_units", "waste_cost", "holding_cost", "missed_margin", "total_cost", "wape"];
 
   async function simulate() {
+    if (running) return;
     const message = get("simulation-message");
+    const promo = get("promo");
+    const submit = get("defense-promo").querySelector('[type="submit"]');
+    const promoValue = Number(promo.value);
+    running = true;
+    submit.disabled = true;
+    promo.disabled = true;
+    submit.textContent = "Running…";
     const exportButton = get("simulation-export");
     exportButton.disabled = true;
     showMessage(message, "Running simulation…");
     try {
-      result = await api("/api/defense/backtest?promo_pct=" + encodeURIComponent(get("promo").value), {timeoutMs: 20000});
+      result = await api("/api/defense/backtest?promo_pct=" + encodeURIComponent(promoValue), {timeoutMs: 20000});
       const change = result.modeled_savings;
       get("simulation-impact").textContent = change >= 0
         ? amount(change) + " lower modeled cost with adaptive reorder."
         : amount(-change) + " higher modeled cost with adaptive reorder.";
-      get("digest-peso-value").textContent = amount(Math.abs(change));
-      get("digest-peso-note").textContent = change >= 0 ? "Lower modeled cost · synthetic data" : "Higher modeled cost · synthetic data";
-      get("digest-peso-brief").hidden = false;
       buildTable(get("simulation-totals"), ["Policy", "SKU-days with stockouts", "Missed units", "Expired units",
         "Waste cost", "Holding cost", "Missed margin", "Modeled cost"],
         Object.entries(result.totals).map(([policy, row]) => [policy, row.stockout_days, row.unmet_units, row.expired_units,
@@ -43,18 +49,24 @@ async function initDefenseTrial() {
         " censored SKU-days · " + result.training_zero_sales_days + " zero-sales SKU-days in training. " +
         "Modeled cost combines expiry, ₱0.08 holding per unit-day, and missed contribution margin.";
       exportButton.disabled = false;
-      showMessage(message, "");
+      showMessage(message, "Simulation complete · " + promoValue + "% promo lift.");
     } catch (error) {
-      showMessage(message, error.message, "error");
+      showMessage(message, "Simulation could not refresh. " + error.message + " Run it again to retry.", "error");
+      exportButton.disabled = !result;
+    } finally {
+      running = false;
+      submit.disabled = false;
+      promo.disabled = false;
+      submit.textContent = "Run simulation";
     }
   }
 
   get("defense-promo").addEventListener("submit", async (event) => {
     event.preventDefault();
-    event.submitter.disabled = true;
-    try { await simulate(); } finally { event.submitter.disabled = false; }
+    await simulate();
   });
   get("simulation-export").addEventListener("click", () => {
+    if (!result) return;
     const columns = ["seed", "promo_pct", ...keys];
     const quote = (value) => '"' + String(value ?? "").replaceAll('"', '""') + '"';
     const csv = [columns.join(","), ...result.rows.map((r) => columns.map((key) => quote({
@@ -68,27 +80,9 @@ async function initDefenseTrial() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   });
   const summaries = Promise.allSettled([
-    api("/api/dashboard/summary", {timeoutMs: 15000}),
     api("/api/ai/items", {timeoutMs: 20000}),
     currentUser.role === "owner" ? api("/api/sales/performance", {timeoutMs: 15000}) : null,
-  ]).then(([dashboard, ai, results]) => {
-    if (dashboard.status === "fulfilled") {
-      const chart = dashboard.value.chart;
-      const denominator = Math.max(1, ...chart.map((point) => point.quantity));
-      get("digest-sales-bars").replaceChildren(...chart.map((point) => {
-        const column = document.createElement("li");
-        const bar = textNode("span", "");
-        bar.className = "digest-sales-bar";
-        bar.style.height = String(Math.max(3, Math.round(83 * point.quantity / denominator))) + "px";
-        bar.setAttribute("aria-hidden", "true");
-        const label = new Date(point.date + "T00:00:00").toLocaleDateString("en-PH", {weekday: "short"});
-        column.setAttribute("aria-label", point.label + ": " + point.quantity + " units");
-        column.append(textNode("strong", point.quantity), bar, textNode("span", label));
-        return column;
-      }));
-    } else {
-      get("digest-sales-bars").append(textNode("li", "Sales chart unavailable."));
-    }
+  ]).then(([ai, results]) => {
     if (ai.status === "fulfilled") {
       get("digest-low-count").textContent = ai.value.items.filter((row) => row.low_stock).length;
       get("digest-expiry-count").textContent = ai.value.items.filter((row) => row.expiry_status === "watch").length;
@@ -107,24 +101,6 @@ async function initDefenseTrial() {
   get("digest-greeting").textContent = currentUser.first_name ? "Welcome, " + currentUser.first_name + "!" : "Welcome!";
   get("digest-date").textContent = new Date(data.date + "T00:00:00").toLocaleDateString("en-PH", {weekday: "long", month: "short", day: "numeric"});
   get("digest-store-caption").textContent = data.store_name + " · " + data.catalog_size + " products";
-  if (demo) {
-    const panel = get("consultation-demo");
-    panel.hidden = false;
-    if (currentUser.role === "owner") {
-      panel.querySelectorAll(".digest-owner-stat").forEach(row => { row.hidden = false; });
-      const status = get("consultation-model-status");
-      status.textContent = "Checking model availability…";
-      void api("/api/ai/status", {timeoutMs: 12000}).then(models => {
-        const forecast = models.chronos.status === "ready"
-          ? "Chronos-Bolt available for products with sufficient history"
-          : "Moving-average forecast available";
-        const assistant = models.assistant_provider === "groq"
-          ? (models.groq.status === "online" ? "Groq connected" : "Groq configured; connection unverified")
-          : "Local assistant with store records";
-        status.textContent = forecast + " · " + assistant;
-      }).catch(() => { status.textContent = "Could not verify model availability."; });
-    }
-  }
   const list = get("digest-actions");
   if (!data.actions.length) {
     const empty = textNode("li", "No urgent inventory tasks today.");
@@ -177,7 +153,7 @@ async function initDefenseTrial() {
       buildTable(get("defense-profile-table"), ["SKU", "Product", "ABC", "XYZ", "Days", "Zero-sales days", "Recorded units", "Sales value proxy", "Forecast review"],
         coverage.rows.map((r) => [r.sku, r.name, r.abc, r.xyz, r.days, r.zero_days, r.units, amount(r.value_proxy), r.profile]));
     });
-    await Promise.all([simulate(), profile, summaries]);
+    await Promise.all([profile, summaries]);
   } else {
     await summaries;
   }

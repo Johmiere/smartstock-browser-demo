@@ -376,15 +376,16 @@ async function loadReports() {
 
   function showGroq(data) {
     const labels = {
-      online: "Connection verified", missing_key: "API key needed", configured: "Ready to test",
+      online: "Connection verified", missing_key: "Not configured", configured: "Ready to test",
       invalid_key: "Key rejected", model_unavailable: "Model unavailable", rate_limited: "Rate limited",
       unreachable: "Network unavailable", provider_error: "Provider error",
     };
     byId("groq-status").textContent = labels[data.status] || data.status;
     byId("groq-status").dataset.ready = String(data.status === "online");
     byId("groq-model").textContent = data.model;
-    byId("groq-detail").textContent = data.message +
-      (data.assistant_enabled ? " Inventory assistant use is enabled." : " Inventory answers use the local assistant unless the administrator enables Groq.");
+    byId("groq-detail").textContent = data.status === "missing_key"
+      ? "The local assistant is available. Groq requires a server API key and administrator setup."
+      : data.message + (data.assistant_enabled ? " Inventory assistant use is enabled." : " Inventory answers use the local assistant.");
     const proof = byId("groq-proof");
     const checked = data.checked_at ? new Date(data.checked_at) : null;
     proof.hidden = !checked;
@@ -397,14 +398,30 @@ async function loadReports() {
   }
 
   async function loadProviders() {
-    const data = await api("/api/ai/status");
-    const chronos = data.chronos;
-    byId("report-model-status").textContent = chronos.status === "ready" ? "Local inference verified" : "Fallback available";
-    byId("report-model-status").dataset.ready = String(chronos.status === "ready");
-    byId("report-model-name").textContent = chronos.model;
-    byId("report-model-detail").textContent = chronos.message;
-    showGroq(data.groq);
+    const button = byId("ai-status-refresh");
+    const status = byId("ai-provider-summary");
+    button.disabled = true;
+    showMessage(status, "Checking AI services…");
+    try {
+      const data = await api("/api/ai/status", {timeoutMs: 12000});
+      const chronos = data.chronos;
+      const active = chronos.status === "ready";
+      byId("report-model-status").textContent = active ? "Chronos-Bolt active" : "Moving-average forecast active";
+      byId("report-model-status").dataset.ready = "true";
+      byId("report-model-name").textContent = active ? chronos.model : "Moving average";
+      byId("report-model-detail").textContent = chronos.message;
+      showGroq(data.groq);
+      showMessage(status, data.assistant_provider === "local"
+        ? "Ask AI is available using local store records and the system guide."
+        : "Assistant provider: " + data.assistant_provider + ".");
+    } catch (error) {
+      showMessage(status, "Could not check AI services. Use Refresh status to retry.", "error");
+    } finally {
+      button.disabled = false;
+    }
   }
+
+  byId("ai-status-refresh").addEventListener("click", loadProviders);
 
   const sourceLabels = {
     partner_pos: "Authorized POS",

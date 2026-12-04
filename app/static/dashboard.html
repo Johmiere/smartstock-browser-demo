@@ -24,20 +24,14 @@
       </div>
       <div class="compact-tasks" aria-label="Dashboard details">
         <button type="button" class="compact-task" data-review-open="dashboard-sales-dialog"><strong>Sales activity</strong><span>7-day sales chart</span></button>
-        <button type="button" class="compact-task" data-review-open="product-decisions-dialog"><strong>Product decisions</strong><span>Stock, expiry and forecasts</span></button>
       </div>
       <dialog id="dashboard-sales-dialog" class="review-dialog" aria-labelledby="dashboard-sales-title">
         <header class="review-dialog-header"><h3 id="dashboard-sales-title">Sales activity · Last 7 days</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
         <p class="muted-text">Units sold each day</p>
         <div id="sales-chart" class="simple-chart" aria-label="Daily units sold"></div>
       </dialog>
-      <dialog id="product-decisions-dialog" class="review-dialog" aria-labelledby="product-decisions-title">
-        <header class="review-dialog-header"><h3 id="product-decisions-title">Product decisions</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
-        <p><a class="panel-link" href="/reports.html#decision">Open reports</a></p>
-        <div id="ai-table-wrap" class="table-responsive">Loading product decisions…</div>
-      </dialog>
     </main>
   </div>
-  <script src="/assets/js/app.js?v=alerts-page-only"></script>
+  <script src="/assets/js/app.js?v=report-feedback"></script>
 </body>
 </html>
