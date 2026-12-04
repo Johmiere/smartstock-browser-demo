@@ -1,0 +1,87 @@
+[data-page="reorder"] .orders-card:has(.confidence-summary) {
+  grid-template-rows: auto auto auto 1fr;
+}
+
+.confidence-summary {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.orders-sheet .confidence-summary { margin-block: 0 12px; }
+
+.confidence-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.confidence-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: .76rem;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.confidence-icon { width: .8em; text-align: center; }
+.confidence-badge[data-level="ai"] { color: var(--orders-ai); background: var(--orders-ai-soft); }
+.confidence-badge[data-level="high"] { color: var(--orders-approved); background: var(--orders-approved-bg); }
+.confidence-badge[data-level="medium"] { color: var(--orders-pending); background: var(--orders-pending-bg); }
+.confidence-badge[data-level="low"] { color: var(--orders-rejected); background: var(--orders-rejected-bg); }
+
+.confidence-explanation {
+  position: relative;
+  justify-self: stretch;
+  max-width: 100%;
+  font-size: .84rem;
+}
+.confidence-explanation summary {
+  width: fit-content;
+  min-height: 44px;
+  padding-block: 11px;
+  color: var(--orders-ai);
+  cursor: pointer;
+  font-weight: 700;
+  box-sizing: border-box;
+}
+
+.confidence-popover {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline: 0;
+  display: grid;
+  gap: 9px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--field);
+  color: var(--ink);
+  box-shadow: var(--mobile-shadow);
+  overflow-wrap: anywhere;
+}
+
+.orders-sheet .confidence-popover { position: static; }
+
+.confidence-explanation:not([open]) > .confidence-popover { display: none; }
+
+.confidence-popover p,
+.confidence-inputs,
+.confidence-inputs dd,
+.confidence-thresholds { margin: 0; }
+
+.confidence-inputs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, max-content);
+  gap: 4px 9px;
+}
+
+.confidence-inputs dd { text-align: end; font-weight: 700; }
+.confidence-thresholds { padding-inline-start: 1.1rem; }
+.confidence-manual { margin: 0; color: var(--orders-rejected); font-size: .82rem; font-weight: 700; }
+.confidence-summary > .btn { margin-block-start: 4px; }

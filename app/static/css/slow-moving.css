@@ -1,0 +1,7 @@
+.slow-moving-chart { list-style: none; padding: 0; margin: 8px 0 0; display: grid; gap: 7px; }
+.slow-moving-chart li { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(38px, 1fr) 4ch; align-items: center; gap: 8px; }
+.slow-moving-chart strong { font-size: .875rem; overflow-wrap: anywhere; }
+.slow-moving-chart li > span { font-variant-numeric: tabular-nums; text-align: end; }
+.slow-moving-chart meter { width: 100%; height: 10px; accent-color: #3475e8; }
+.slow-moving-chart meter::-webkit-meter-optimum-value { background: #3475e8; }
+.slow-moving-chart meter::-moz-meter-bar { background: #3475e8; }

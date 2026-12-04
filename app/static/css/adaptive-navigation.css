@@ -1,0 +1,96 @@
+/* Keep wide tables scrollable inside their panel as the workspace narrows. */
+html[data-adaptive-navigation] .admin-body .table-responsive {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+html[data-adaptive-navigation] .admin-body .table-responsive:not(#products-table) {
+  overflow-x: auto;
+}
+
+@media (min-width: 761px) and (max-width: 1100px) {
+  html[data-adaptive-navigation] .admin-body .app-shell {
+    grid-template-columns: clamp(10rem, 17.5vw, 12rem) minmax(0, 1fr);
+  }
+
+  html[data-adaptive-navigation] .admin-body .sidebar {
+    flex-direction: column;
+    gap: 0;
+    padding-inline: clamp(.65rem, 1.4vw, 1rem);
+  }
+
+  html[data-adaptive-navigation] .sidebar .menu-item {
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 1100px) {
+  html[data-adaptive-navigation] .admin-body .main-content {
+    padding-inline: clamp(.75rem, 2.6vw, 1.65rem);
+  }
+
+  html[data-adaptive-navigation] .admin-body .topbar {
+    flex-wrap: wrap;
+  }
+
+  html[data-adaptive-navigation] .admin-body .topbar > :first-child {
+    flex: 1 1 12rem;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
+
+  html[data-adaptive-navigation] .admin-body :is(.page-grid, .digest-performance-grid, .pos-layout),
+  html[data-adaptive-navigation] [data-page="dashboard"] .main-content .dashboard-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  html[data-adaptive-navigation] [data-page="dashboard"] .dashboard-grid > :is(.dashboard-sales, .inventory-overview) {
+    grid-area: auto;
+  }
+
+  html[data-adaptive-navigation] .admin-body .pos-layout > .pos-cart {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--line);
+    padding: .85rem 0 0;
+  }
+
+  html[data-adaptive-navigation] .admin-body :is(.metrics-grid, .digest-summary) {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  }
+
+  html[data-adaptive-navigation] .admin-body :is(.panel-form, .catalog-filters, .filter-row, .checkout-row) :is(input, select, textarea) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+  }
+
+  html[data-adaptive-navigation] .admin-body .panel-form .form-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  }
+
+  html[data-adaptive-navigation] .admin-body .panel-form .form-row > * {
+    min-inline-size: 0;
+  }
+}
+
+@media (max-width: 500px) {
+  html[data-adaptive-navigation] .admin-body :is(.catalog-filters, .filter-row) > div {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  html[data-adaptive-navigation] .admin-body .catalog-actions > .btn {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+
+  html[data-adaptive-navigation] .admin-body .digest-sales-bars {
+    gap: 3px;
+  }
+
+  html[data-adaptive-navigation] .admin-body .digest-sales-bars li {
+    min-inline-size: 0;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+}

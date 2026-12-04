@@ -1,0 +1,10 @@
+/* Centered product movement modal with compact controls. */
+.movers-toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.movers-toolbar [aria-pressed="true"] { outline: 2px solid #4785f5; outline-offset: -2px; }
+.movers-sheet { position: fixed; inset: 0; margin: auto; box-sizing: border-box; width: min(640px, calc(100% - 24px)); max-height: 82dvh; overflow: auto; }
+.movers-sheet::backdrop { background: rgb(0 0 0 / 55%); }
+.movers-sheet input, .movers-sheet select { margin: 4px 8px 4px 0; max-width: 100%; }
+.movers-results { padding: 0; list-style: none; }
+.movers-results li { padding: 8px 0; border-bottom: 1px solid color-mix(in srgb, currentColor 20%, transparent); }
+.movers-results details { margin-top: 4px; }
+.movers-results summary { cursor: pointer; }

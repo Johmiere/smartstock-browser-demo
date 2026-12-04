@@ -1,0 +1,19 @@
+/* Compact expiry labels and the optional tracker sheet. */
+.expiry-date-chip { display: inline-block; margin: 2px 5px; font-size: .75rem; font-weight: 700; }
+.expiry-date-chip[data-band="urgent"], .expiry-date-chip[data-band="expired"] { color: #f15f71; }
+.expiry-date-chip[data-band="week"] { color: #e98635; }
+.expiry-date-chip[data-band="month"] { color: #c88715; }
+.expiry-open { margin-inline-start: 6px; }
+.expiry-sheet {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  box-sizing: border-box;
+  width: min(640px, calc(100% - 24px));
+  max-height: min(75dvh, calc(100dvh - 24px));
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.expiry-sheet::backdrop { background: rgb(0 0 0 / 55%); }
+.expiry-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.expiry-sheet li, .expiry-batch-detail li { margin-bottom: 6px; }

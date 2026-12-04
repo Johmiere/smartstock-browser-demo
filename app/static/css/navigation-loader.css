@@ -1,0 +1,94 @@
+/*
+ * From Uiverse.io by mrhyddenn - https://uiverse.io/mrhyddenn/black-bullfrog-16
+ * MIT License, Copyright (c) mrhyddenn
+ *
+ * Permission is hereby granted, free of charge, to any person obtaining a copy
+ * of this software and associated documentation files (the "Software"), to deal
+ * in the Software without restriction, including without limitation the rights
+ * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+ * copies of the Software, and to permit persons to whom the Software is
+ * furnished to do so, subject to the following conditions:
+ *
+ * The above copyright notice and this permission notice shall be included in all
+ * copies or substantial portions of the Software.
+ *
+ * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+ * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+ * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+ * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+ * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+ * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+ * SOFTWARE.
+ */
+
+.ss-nav-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 110;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  background: #09152c80;
+  backdrop-filter: blur(2px);
+}
+
+.ss-nav-loader[hidden] {
+  display: none;
+}
+
+body:has(.ss-nav-loader:not([hidden])) .workspace-loading {
+  opacity: 0;
+}
+
+body:has(.ss-nav-loader:not([hidden])) :is(.mobile-tabbar, .workspace-skip, .floating-ai-launch, .floating-ai-panel) {
+  visibility: hidden;
+}
+
+.ss-nav-loader__panel {
+  display: grid;
+  justify-items: center;
+  gap: .25rem;
+  color: #fff;
+  text-align: center;
+}
+
+.ss-nav-loader__label {
+  margin: 0;
+  padding: .25rem .7rem;
+  border-radius: 999px;
+  background: #09152cd9;
+  font-size: .875rem;
+  font-weight: 650;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+/* From Uiverse.io by mrhyddenn - https://uiverse.io/mrhyddenn/black-bullfrog-16
+ * MIT License, Copyright (c) mrhyddenn
+ */
+.ss-spinner {font-size:28px;position:relative;display:inline-block;width:1em;height:1em}
+.ss-spinner__blade {
+  position:absolute;left:.4629em;bottom:0;
+  width:.074em;height:.2777em;border-radius:.0555em;
+  background-color:transparent;transform-origin:center -.2222em;
+  animation:ss-spinner-fade 1s infinite linear;
+}
+.ss-spinner__blade:nth-child(1) {animation-delay:0s;transform:rotate(0deg)}
+.ss-spinner__blade:nth-child(2) {animation-delay:0.083s;transform:rotate(30deg)}
+.ss-spinner__blade:nth-child(3) {animation-delay:0.166s;transform:rotate(60deg)}
+.ss-spinner__blade:nth-child(4) {animation-delay:0.249s;transform:rotate(90deg)}
+.ss-spinner__blade:nth-child(5) {animation-delay:0.332s;transform:rotate(120deg)}
+.ss-spinner__blade:nth-child(6) {animation-delay:0.415s;transform:rotate(150deg)}
+.ss-spinner__blade:nth-child(7) {animation-delay:0.498s;transform:rotate(180deg)}
+.ss-spinner__blade:nth-child(8) {animation-delay:0.581s;transform:rotate(210deg)}
+.ss-spinner__blade:nth-child(9) {animation-delay:0.664s;transform:rotate(240deg)}
+.ss-spinner__blade:nth-child(10) {animation-delay:0.747s;transform:rotate(270deg)}
+.ss-spinner__blade:nth-child(11) {animation-delay:0.83s;transform:rotate(300deg)}
+.ss-spinner__blade:nth-child(12) {animation-delay:0.913s;transform:rotate(330deg)}
+@keyframes ss-spinner-fade {
+  0% {background-color:#69717d}
+  100% {background-color:transparent}
+}
+@media (prefers-reduced-motion: reduce) {
+  .ss-spinner__blade {animation:none;background-color:#69717d}
+}
