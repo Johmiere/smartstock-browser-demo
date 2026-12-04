@@ -199,7 +199,7 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const host = document.querySelector(".topbar-actions, .auth-brand, .topbar");
+    const host = document.querySelector(".topbar-actions") || document.querySelector(".auth-brand, .topbar");
     if (!host) return;
     const dialog = document.createElement("dialog");
     dialog.className = "ss-settings";
@@ -218,7 +218,7 @@
     trigger.setAttribute("aria-haspopup", "dialog");
     trigger.textContent = "⚙";
     const logout = host.querySelector("[data-logout]");
-    host.insertBefore(trigger, logout || null);
+    host.insertBefore(trigger, logout?.parentElement === host ? logout : null);
     let opener = trigger;
     const theme = dialog.querySelector("#ss-setting-theme");
     const languageField = dialog.querySelector("#ss-setting-language");
