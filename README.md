@@ -3,11 +3,15 @@
 SmartStock AI is our grocery inventory and POS project. It connects what comes into the store, what gets sold, what stock remains, and what an owner may need to order next. Start with the live demo, then extract the source locally if you want to change the code.
 
 - [Live demo on Render](https://smartstock-browser-demo.onrender.com/)
-- [Full source archive for the deployed revision](https://github.com/Johmiere/smartstock-browser-demo/blob/419c81656c047f75e1231be3562f7391bb6f553a/smartstock-demo.zip) (click **Download raw file**)
-- [Exact deployed commit](https://github.com/Johmiere/smartstock-browser-demo/commit/419c81656c047f75e1231be3562f7391bb6f553a)
-- [Dockerfile used by the Render deployment](https://github.com/Johmiere/smartstock-browser-demo/blob/419c81656c047f75e1231be3562f7391bb6f553a/Dockerfile)
+- [Full source archive for the deployed revision](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/smartstock-demo.zip) (click **Download raw file**)
+- [Exact deployed commit](https://github.com/Johmiere/smartstock-browser-demo/commit/3f72b433d13591c7f4e724db63059b3acfa3dedc)
+- [Dockerfile used by the Render deployment](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/Dockerfile)
 
-The archive contains the Python backend, HTML/CSS/JavaScript frontend, scripts, dependencies list, and synthetic sales CSV. Its SHA-256 is `BA6BF37948F22C0C7D4AEFC9F5434842A77268F5CA36F4BD3E996344A03305E3`. Live accounts, the running SQLite database, and Render environment values are private to the deployment.
+The archive contains the Python backend, HTML/CSS/JavaScript frontend, scripts, dependencies list, and synthetic sales CSV. Its SHA-256 is `3D1D4EF51B3FF2BC40657CAAED2E626D07AB3C3CF78F2285811956E541B8E96C`. Live accounts, the running SQLite database, and Render environment values are private to the deployment.
+
+## Consultation UI update
+
+Dashboard places stockouts, expiry, and reorder review before general metrics. Sales bars use teal and violet. Product Decisions and the Stock Alerts detail views open in centered modals. Alert filters combine product category with four calendar selling seasons derived from the product's existing selling months. Year-round items have a separate filter. Ask AI opens in a modal with Store data and System guide modes. The guide retrieves SmartStock workflow references, and the store mode uses scoped records.
 
 ## Run a local sample copy
 
@@ -61,5 +65,6 @@ Render serves the published link independently of any group member's PC. This fr
 
 Public access lets teammates open and download the code. For code changes, fork and open a pull request. Ask the repository owner for collaborator access if the team wants to push directly. Keep the archive aligned with the files being deployed, check Render Events for the actual revision, and store private setup values in Render settings rather than committing them.
 
-As of 4 December 2026, Render showed commit `419c816` live. That revision includes the seeded consultation demo, store-scoped Ask AI, and the simplified User Management screen.
+As of 4 December 2026, Render showed commit `3f72b43` live. That revision includes the seeded consultation demo, store-scoped Ask AI, and the simplified User Management screen.
+
 

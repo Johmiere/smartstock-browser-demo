@@ -4,11 +4,15 @@
 
 - [Public GitHub repo, buong code na nababasa kada file](https://github.com/Johmiere/smartstock-browser-demo)
 - [Published SmartStock AI](https://smartstock-browser-demo.onrender.com/)
-- [Eksaktong code revision na live — 419c816](https://github.com/Johmiere/smartstock-browser-demo/commit/419c81656c047f75e1231be3562f7391bb6f553a)
-- [Exact live source ZIP](https://github.com/Johmiere/smartstock-browser-demo/raw/419c81656c047f75e1231be3562f7391bb6f553a/smartstock-demo.zip)
+- [Eksaktong code revision na live — 3f72b43](https://github.com/Johmiere/smartstock-browser-demo/commit/3f72b433d13591c7f4e724db63059b3acfa3dedc)
+- [Exact live source ZIP](https://github.com/Johmiere/smartstock-browser-demo/raw/3f72b433d13591c7f4e724db63059b3acfa3dedc/smartstock-demo.zip)
 - [Quick setup README](https://github.com/Johmiere/smartstock-browser-demo#smartstock-ai---team-handoff)
 
-Ang 119 source files na nakabukas bilang folders sa public repo ay na-compare byte-for-byte sa live release ZIP. Ang sumunod na GitHub changes ay paglalagay ng documentation at ng parehong source bilang normal na files. Ang public archive ay may synthetic data. Private sa host ang running database, actual accounts, at secrets.
+Ang 121 source files na nakabukas bilang folders sa public repo ay galing sa live release ZIP. Ang sumunod na GitHub changes ay paglalagay ng documentation at ng parehong source bilang normal na files. Ang public archive ay may synthetic data. Private sa host ang running database, actual accounts, at secrets.
+
+## Consultation UI update
+
+Dashboard places stockouts, expiry, and reorder review before general metrics. Sales bars use teal and violet. Product Decisions and the Stock Alerts detail views open in centered modals. Alert filters combine product category with four calendar selling seasons derived from the product's existing selling months. Year-round items have a separate filter. Ask AI opens in a modal with Store data and System guide modes. The guide retrieves SmartStock workflow references, and the store mode uses scoped records.
 
 ## 1. Layunin at pangunahing daloy
 
@@ -113,3 +117,4 @@ Buksan ang [local trial](http://127.0.0.1:8005/). Nasa `scripts/run_reorder_tria
 **Kapag tinanong “kaya ba sa isang query?”** Kayang mag-compute ng query ng summary. Ang value ng app ay magkakaugnay ang validated checkout, batch deduction, stock and audit records, forecast evidence, role checks, at decision ng manager. Ipakita ang parehong product mula sa checkout hanggang purchase suggestion.
 
 **Para sa teammate na magtutuloy.** Simulan sa local smoke test. I-verify ang core workflows at store isolation. Gumamit lang ng authorized customer-free data kung gagawa ng real-store study. I-check ang forecast on held-out dates, stockout effects at data gaps. I-document ang changes, setup, regression test, at release na na-verify. Kapag kailangang mapanatili ang data pagkatapos ng reboot, unahin ang persistent database at tested restore. Kung kailangan ang offline sync, planuhin ang receipt IDs, deduplication at conflict resolution bilang hiwalay na feature.
+
