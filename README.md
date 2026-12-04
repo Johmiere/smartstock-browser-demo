@@ -3,9 +3,9 @@
 SmartStock AI is our grocery inventory and POS project. It connects what comes into the store, what gets sold, what stock remains, and what an owner may need to order next. Start with the live demo, then extract the source locally if you want to change the code.
 
 - [Live demo on Render](https://smartstock-browser-demo.onrender.com/)
-- [Full source archive for the deployed revision](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/smartstock-demo.zip) (click **Download raw file**)
-- [Exact deployed commit](https://github.com/Johmiere/smartstock-browser-demo/commit/3f72b433d13591c7f4e724db63059b3acfa3dedc)
-- [Dockerfile used by the Render deployment](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/Dockerfile)
+- [Archived consultation source](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/smartstock-demo.zip) (click **Download raw file**)
+- [Consultation snapshot commit](https://github.com/Johmiere/smartstock-browser-demo/commit/3f72b433d13591c7f4e724db63059b3acfa3dedc)
+- [Dockerfile for the consultation snapshot](https://github.com/Johmiere/smartstock-browser-demo/blob/3f72b433d13591c7f4e724db63059b3acfa3dedc/Dockerfile)
 
 The archive contains the Python backend, HTML/CSS/JavaScript frontend, scripts, dependencies list, and synthetic sales CSV. Its SHA-256 is `3D1D4EF51B3FF2BC40657CAAED2E626D07AB3C3CF78F2285811956E541B8E96C`. Live accounts, the running SQLite database, and Render environment values are private to the deployment.
 
@@ -47,7 +47,7 @@ Open [the local trial](http://127.0.0.1:8005/). The synthetic owner email and pa
 - Routes and checkout are in `app/main.py`. Database setup is in `app/database.py`, and authentication helpers are in `app/security.py`.
 - Frontend pages, scripts, and styles are under `app/static/`.
 - Forecasts, ordering, movers, expiry, accounts, imports, and assistant logic live in `app/services/`. Confidence thresholds are in `app/config/confidence_indicator.json`.
-- `serve.py` is the Render entry point. The Dockerfile extracts the release ZIP and installs its requirements. `scripts/consultation_demo.py` and the synthetic CSV give the demo store repeatable records.
+- `serve.py` is the Render entry point. The Dockerfile builds from the checked-in app and scripts folders and installs the requirements. `scripts/consultation_demo.py` and the synthetic CSV give the demo store repeatable records.
 - `scripts/` includes the local trial, synthetic generators, calibration, and verification helpers. Use a local clone or extracted copy and a development branch for changes.
 
 ## What to validate before consultation
@@ -63,8 +63,9 @@ Open [the local trial](http://127.0.0.1:8005/). The synthetic owner email and pa
 
 Render serves the published link independently of any group member's PC. This free demo uses temporary SQLite storage. Restart, idle spin-down, or redeploy can reset manual accounts, sales, and edits. Use sample records only. For a real deployment, plan persistent storage, backups, and a tested restore. When checkout is unavailable, number receipts manually and reconcile outstanding sales and stock when the app returns.
 
-Public access lets teammates open and download the code. For code changes, fork and open a pull request. Ask the repository owner for collaborator access if the team wants to push directly. Keep the archive aligned with the files being deployed, check Render Events for the actual revision, and store private setup values in Render settings rather than committing them.
+Public access lets teammates open and download the code. For code changes, fork and open a pull request. Ask the repository owner for collaborator access if the team wants to push directly. Follow [the collaboration guide](COLLABORATING.md) to review and publish changes. Check Render Events for the actual revision. Keep private setup values in Render settings.
 
-As of 4 December 2026, Render showed commit `3f72b43` live. That revision includes the seeded consultation demo, store-scoped Ask AI, and the simplified User Management screen.
+At the consultation snapshot on 4 December 2026, Render showed commit `3f72b43` live. That revision includes the seeded consultation demo, store-scoped Ask AI, and the simplified User Management screen.
+
 
 
