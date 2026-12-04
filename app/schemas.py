@@ -93,6 +93,7 @@ class CheckoutRequest(BaseModel):
 
 class AssistantRequest(BaseModel):
     question: str = Field(min_length=2, max_length=1000)
+    mode: Literal["store", "guide"] = "store"
     product_id: int | None = Field(default=None, gt=0)
 
 

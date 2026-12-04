@@ -1660,6 +1660,11 @@ async def assistant_ask(
     question = payload.question.strip().casefold().replace("’", "'")
     owner = user["users_role"] == "owner"
     guide = workflow_guide(question, owner=owner)
+    if payload.mode == "guide":
+        return guide or reply(
+            "The SmartStock guide has no matching procedure. Try asking how to check out, adjust stock, review expiry, or approve a purchase draft.",
+            "workflow_guide", "dashboard",
+        )
     how_to = re.search(r"\b(how (do i|can i|to)|paano (mag|ko)|steps to|where (do i|can i|is the))", question)
     definition = re.search(r"\b(what (is|are|does) (a|an|the)|what does|what is smartstock|ano (ang ibig sabihin|yung))\b", question)
     real_records = re.search(r"\b(my|our|which products|today|ngayon|yesterday|kahapon)\b", question)
