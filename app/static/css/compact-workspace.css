@@ -30,20 +30,8 @@
 .admin-body[data-page="dashboard"] .metric-card { padding: 10px 14px; }
 .admin-body[data-page="dashboard"] .metric-card h2 { margin-block: 3px; }
 .admin-body[data-page="low-stock"] #low-stock-summary { display: none; }
-#sales-chart .chart-column:nth-child(7n + 1) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 1) .digest-sales-bar { background: linear-gradient(180deg, #40c8aa, #087b68); }
-#sales-chart .chart-column:nth-child(7n + 2) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 2) .digest-sales-bar { background: linear-gradient(180deg, #a190f7, #643ab7); }
-#sales-chart .chart-column:nth-child(7n + 3) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 3) .digest-sales-bar { background: linear-gradient(180deg, #e8a65c, #b36217); }
-#sales-chart .chart-column:nth-child(7n + 4) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 4) .digest-sales-bar { background: linear-gradient(180deg, #5aaafb, #225cb7); }
-#sales-chart .chart-column:nth-child(7n + 5) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 5) .digest-sales-bar { background: linear-gradient(180deg, #e980af, #a42b66); }
-#sales-chart .chart-column:nth-child(7n + 6) .chart-bar,
-#digest-sales-bars li:nth-child(7n + 6) .digest-sales-bar { background: linear-gradient(180deg, #a9c957, #557e1e); }
-#sales-chart .chart-column:nth-child(7n) .chart-bar,
-#digest-sales-bars li:nth-child(7n) .digest-sales-bar { background: linear-gradient(180deg, #ed8d76, #ac4235); }
+#sales-chart .chart-column:nth-child(n) .chart-bar,
+#digest-sales-bars li:nth-child(n) .digest-sales-bar { background: linear-gradient(180deg, #40c8aa, #087b68); }
 @media (max-width: 600px) {
   .compact-tasks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .compact-task { min-width: 0; }
