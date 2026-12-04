@@ -116,3 +116,102 @@ html[data-theme="dark"] .admin-body :is(.compact-task, .priority-grid > a)::afte
   .admin-body :is(.compact-task, .priority-grid > a) { gap: 4px 6px; }
   .admin-body :is(.compact-task, .priority-grid > a)::after { width: 23px; height: 23px; }
 }
+
+/* Keep page titles useful without pushing the primary workspace down. */
+.admin-body .main-content { padding-top: clamp(18px, 2vw, 26px); }
+.admin-body .topbar {
+  min-height: 0;
+  padding: 15px 20px;
+  margin-bottom: 14px;
+}
+.admin-body .topbar h2 { font-size: clamp(1.45rem, 2.5vw, 1.85rem); }
+.admin-body main > section.panel-card { padding: clamp(16px, 1.5vw, 20px); }
+.admin-body .panel-header { margin-bottom: 12px; }
+
+/* Show the scanning task first; the catalog remains available just below it. */
+.admin-body[data-page="sales"] .mobile-pos-scan { margin: 0 0 16px; }
+.admin-body[data-page="sales"] .mobile-pos-scan .panel-form { margin-top: 0; }
+.admin-body[data-page="sales"] #scanner-app-start { margin-top: 10px; }
+.admin-body[data-page="sales"] .mobile-pos-picker { padding-top: 2px; }
+
+/* Fit more product cards on wide screens without shrinking their controls. */
+.admin-body #products-table .product-table tbody {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.25rem), 1fr));
+  gap: .65rem;
+}
+.admin-body #products-table [data-catalog-search] { padding: .75rem; gap: .2rem .5rem; }
+.admin-body #products-table [data-catalog-search] > :nth-child(5) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.admin-body #products-table [data-catalog-search] > :nth-child(7) {
+  margin-top: .25rem;
+  padding-top: .4rem;
+}
+
+/* Attention counts take precedence over the greeting and secondary tools. */
+.admin-body[data-page="daily-digest"] .digest-hero {
+  --digest-ink: var(--ink);
+  --digest-muted: var(--muted);
+  --digest-line: var(--line);
+  background: var(--surface);
+  color: var(--ink);
+  padding: 12px 16px;
+  box-shadow: none;
+}
+.admin-body[data-page="daily-digest"] .digest-hero h3 { font-size: 1.15rem; letter-spacing: -.02em; }
+.admin-body[data-page="daily-digest"] .digest-hero .btn { box-shadow: none; }
+
+/* Keep navigation and the logout control readable in the dark theme. */
+html[data-theme="dark"] body.admin-body {
+  --hierarchy-sidebar-muted: var(--sidebar-muted);
+  --hierarchy-sidebar-ink: var(--sidebar-ink);
+  --hierarchy-sidebar-hover: var(--sidebar-hover);
+  --hierarchy-sidebar-active: var(--sidebar-active);
+  --hierarchy-sidebar-active-ink: var(--sidebar-active-ink);
+  --hierarchy-sidebar-line: var(--sidebar-line);
+  --hierarchy-surface: var(--surface);
+  --hierarchy-field-line: var(--field-line);
+  --hierarchy-ink: var(--ink);
+}
+html[data-theme="dark"] .admin-body .sidebar .menu-item { color: var(--hierarchy-sidebar-muted); }
+html[data-theme="dark"] .admin-body .sidebar .menu-item:hover {
+  background: var(--hierarchy-sidebar-hover);
+  color: var(--hierarchy-sidebar-ink);
+}
+html[data-theme="dark"] .admin-body .sidebar .menu-item.active {
+  background: var(--hierarchy-sidebar-active);
+  border-color: var(--hierarchy-sidebar-line);
+  color: var(--hierarchy-sidebar-active-ink);
+}
+html[data-theme="dark"] .admin-body .topbar .btn-logout {
+  background: var(--hierarchy-surface);
+  border-color: var(--hierarchy-field-line);
+  color: var(--hierarchy-ink);
+}
+html[data-theme="dark"] .admin-body .topbar .btn-logout:hover { background: var(--hierarchy-sidebar-hover); }
+
+@media (min-width: 900px) {
+  .admin-body[data-page="low-stock"] .watch-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .admin-body[data-page="low-stock"] .watch-stats > div { min-height: 52px; }
+}
+
+@media (max-width: 760px) {
+  /* Keep the default assistant launcher clear of the fixed cart total. */
+  html[data-mobile-shell="ready"] body.pos-mobile-cart .floating-ai-launch:not([data-positioned]) {
+    bottom: calc(var(--mobile-nav-height, 74px) + env(safe-area-inset-bottom, 0px) + 5.1rem);
+  }
+  .admin-body[data-page="sales"] .mobile-pos-scan { margin-bottom: 14px; }
+  .admin-body[data-page="products"] main > .compact-tasks { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 540px) and (max-width: 760px) {
+  .admin-body #products-table .product-table tbody {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .5rem;
+  }
+}

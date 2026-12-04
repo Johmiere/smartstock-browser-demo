@@ -8,6 +8,20 @@
     <p class="notice" id="page-message" aria-live="polite"></p><section class="panel-card mobile-pos-panel" aria-label="Point of sale">
     <div class="pos-layout">
       <div>
+    <fieldset class="mobile-pos-scan">
+      <legend>Barcode checkout</legend>
+    <div class="panel-form">
+      <label for="sale-barcode">Barcode / SKU</label><input id="sale-barcode" autocomplete="off" autocapitalize="off" spellcheck="false">
+      <p class="muted-text" id="scan-preview" aria-live="polite">Scan a barcode or type it and press Enter.</p>
+      <div class="form-row"><div><label for="sale-quantity">Quantity</label><input id="sale-quantity" type="number" min="1" max="10000" value="1"></div><div class="align-end"><button id="add-cart-item" class="btn btn-secondary" type="button">Add to cart</button></div></div>
+        </div>
+      <button id="scanner-app-start" class="btn btn-secondary" type="button" aria-controls="scanner-app-guide" aria-expanded="false" disabled>Use scanner app</button>
+    <section id="scanner-app-guide" class="pos-phone-panel" aria-label="Barcode to PC" hidden>
+      <p><strong>Barcode to PC</strong></p>
+      <p>Pair the phone with Barcode to PC Server and choose <strong>Barcode + Enter</strong> in the app. For a USB or Bluetooth barcode scanner, use keyboard mode with Enter after each scan.</p>
+      <p>Keep <strong>Barcode / SKU</strong> focused. Wait for the item to appear in the cart before scanning again.</p>
+    </section>
+    </fieldset>
     <section id="pos-product-picker" class="mobile-pos-picker" aria-labelledby="pos-products-heading" hidden>
       <div class="mobile-pos-heading">
         <h3 id="pos-products-heading">Choose an item</h3>
@@ -21,20 +35,6 @@
       <p id="pos-product-empty" class="mobile-catalog-empty muted-text" hidden>No items match your search.</p>
       <div id="pos-product-grid" class="mobile-pos-product-grid"></div>
     </section>
-    <fieldset class="mobile-pos-scan">
-      <legend>Barcode checkout</legend>
-      <button id="scanner-app-start" class="btn btn-secondary" type="button" aria-controls="scanner-app-guide" aria-expanded="false" disabled>Use scanner app</button>
-    <section id="scanner-app-guide" class="pos-phone-panel" aria-label="Barcode to PC" hidden>
-      <p><strong>Barcode to PC</strong></p>
-      <p>Pair the phone with Barcode to PC Server and choose <strong>Barcode + Enter</strong> in the app. For a USB or Bluetooth barcode scanner, use keyboard mode with Enter after each scan.</p>
-      <p>Keep <strong>Barcode / SKU</strong> focused. Wait for the item to appear in the cart before scanning again.</p>
-    </section>
-    <div class="panel-form">
-      <label for="sale-barcode">Barcode / SKU</label><input id="sale-barcode" autocomplete="off" autocapitalize="off" spellcheck="false">
-      <p class="muted-text" id="scan-preview" aria-live="polite">Scan a barcode or type it and press Enter.</p>
-      <div class="form-row"><div><label for="sale-quantity">Quantity</label><input id="sale-quantity" type="number" min="1" max="10000" value="1"></div><div class="align-end"><button id="add-cart-item" class="btn btn-secondary" type="button">Add to cart</button></div></div>
-        </div>
-    </fieldset>
       </div>
       <section class="pos-cart" id="pos-cart-panel" aria-label="Order summary">
         <h4>Order summary</h4>
