@@ -23,6 +23,21 @@
         <button class="btn btn-logout" data-logout>Logout</button>
       </header>
       <p id="page-message" class="notice" role="status"></p>
+      <section class="panel-card" aria-labelledby="deadstock-risk-heading">
+        <div class="panel-header">
+          <div><h3 id="deadstock-risk-heading">Possible deadstock in the next 30 days</h3>
+          <p class="muted-text">Products to review before more stock sits unsold.</p></div>
+        </div>
+        <p id="deadstock-risk-status" class="notice" role="status">Checking store forecasts…</p>
+        <button id="deadstock-risk-retry" class="btn btn-secondary" type="button" hidden>Retry</button>
+        <ul id="deadstock-risk-list" class="stock-alert-list"></ul>
+        <details id="deadstock-risk-more" hidden><summary>Show more products</summary>
+          <ul id="deadstock-risk-rest" class="stock-alert-list"></ul>
+        </details>
+        <details><summary>How does this work?</summary>
+          <p>We flag products forecast to sell 3 units or fewer in the next 30 days with at least 1 sellable unit projected to remain. We need at least 28 days of history and a prior recorded sale. For seasonal products, all 30 days must fall in their selling season. Check stock availability and upcoming promotions before taking action.</p>
+        </details>
+      </section>
 <section class="panel-card" id="sales-performance" aria-labelledby="sales-performance-heading" hidden>
         <div class="panel-header">
           <div><h3 id="sales-performance-heading">Sales &amp; gross profit</h3><p class="muted-text">POS revenue after discounts, compared with the previous 28 days.</p></div>
@@ -130,7 +145,7 @@
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=evaluation-picker-1"></script>
+  <script src="/assets/js/reports.js?v=deadstock-shortlist-1"></script>
   <script src="/assets/js/app.js?v=alerts-page-only"></script>
 </body>
 </html>
