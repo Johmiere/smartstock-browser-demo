@@ -5,7 +5,6 @@ async function loadSalesPerformance() {
   const panel = byId("");
   if (!panel || currentUser.role !== "owner") return;
   panel.hidden = false;
-  byId("-link").hidden = false;
   const status = byId("-message");
   showMessage(status, "Loading recorded POS sales…");
   try {
