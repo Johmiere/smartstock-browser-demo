@@ -196,6 +196,23 @@ function createForecastTrend(panel, number) {
   };
 }
 
+function forecastDeadstockCandidates(items, today = new Date()) {
+  const horizonEnd = new Date(today);
+  horizonEnd.setDate(today.getDate() + 30);
+  const lastDay = [horizonEnd.getFullYear(), horizonEnd.getMonth() + 1, horizonEnd.getDate()]
+    .map(value => String(value).padStart(2, "0")).join("-");
+  return items.flatMap(item => {
+    const stock = item.sellable_stock;
+    const forecast = item.forecast_next_30_days;
+    const sellingWindow = item.sale_season === "general" ||
+      (item.sale_season === "in_season" && item.seasonal_evidence?.season_end >= lastDay);
+    if (!sellingWindow || item.data_status !== "Enough data" || item.history_days < 28 ||
+        !Number.isFinite(stock) || !Number.isFinite(forecast) || forecast < 0 ||
+        forecast > 3 || stock - forecast < 1) return [];
+    return [{item, stock, forecast, remaining: stock - forecast}];
+  }).sort((a, b) => b.remaining - a.remaining || a.item.product_name.localeCompare(b.item.product_name));
+}
+
 async function loadReports() {
   const byId = (name) => document.getElementById(name);
   const count = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
@@ -515,6 +532,40 @@ async function loadReports() {
     });
     byId("import-confirm").addEventListener("click", () => void sendImport(true));
     loadImportHistory().catch((error) => showMessage(byId("import-message"), error.message, "error"));
+  }
+
+  const riskStatus = byId("deadstock-risk-status");
+  const riskRetry = byId("deadstock-risk-retry");
+  async function loadDeadstockRisk() {
+    riskRetry.hidden = true;
+    showMessage(riskStatus, "Checking store forecasts…");
+    try {
+      const data = await api("/api/ai/items", {timeoutMs: 20000});
+      const matches = forecastDeadstockCandidates(data.items);
+      const rows = matches.map(({item, stock, forecast, remaining}) => {
+        const row = document.createElement("li");
+        const name = document.createElement("strong");
+        const evidence = document.createElement("p");
+        const method = item.forecast_method === "chronos-bolt" ? "Chronos-Bolt" : "Moving average";
+        name.textContent = item.product_name;
+        evidence.textContent = `${number(remaining)} units may remain · ${number(stock)} sellable now · ${number(forecast)} expected sales · ${method}`;
+        row.append(name, evidence);
+        return row;
+      });
+      byId("deadstock-risk-list").replaceChildren(...rows.slice(0, 5));
+      byId("deadstock-risk-rest").replaceChildren(...rows.slice(5));
+      byId("deadstock-risk-more").hidden = rows.length <= 5;
+      showMessage(riskStatus, matches.length
+        ? `${matches.length} ${matches.length === 1 ? "product" : "products"} to review. Check availability before discounting or reordering.`
+        : "No products with enough history meet the forecast rule today.");
+    } catch (error) {
+      showMessage(riskStatus, "Could not load the risk list. Try again.", "error");
+      riskRetry.hidden = false;
+    }
+  }
+  if (riskRetry) {
+    riskRetry.addEventListener("click", loadDeadstockRisk);
+    void loadDeadstockRisk();
   }
 
   const productList = api("/api/products").then((items) => {
