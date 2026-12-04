@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Digest · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=record-pages-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=home-clean-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Daily Digest · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=record-pages-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=home-clean-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=hierarchy-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=1"></head>
 <body class="admin-body" data-page="daily-digest">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div id="workspace-loading" class="workspace-loading" role="status" hidden>
@@ -10,6 +10,18 @@
 <div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-logo">SS</div><div><h1>Smart Stock AI</h1><p>Inventory &amp; POS</p></div></div><div class="profile-card"><div class="profile-avatar" id="avatar">S</div><div><strong id="profile-name">Loading…</strong><p id="profile-role">Store</p></div></div><nav class="menu" aria-label="Main navigation"><a class="menu-item" href="/dashboard.html">Dashboard</a><a class="menu-item" href="/products.html">Product Maintenance</a><a class="menu-item" href="/stock-history.html">Stock History</a><a class="menu-item" href="/sales.html">Sales Transactions</a><a class="menu-item" href="/low-stock.html">Low Stock Alerts</a><a class="menu-item" href="/reports.html">Reports &amp; AI</a><a class="menu-item" href="/users.html">User Management</a><a class="menu-item active" href="/daily-digest.html" aria-current="page">Daily Digest</a></nav></aside><main class="main-content" id="main-content" tabindex="-1">
 <header class="topbar"><div><h2>Daily Digest</h2><p id="digest-meta">Today’s inventory and sales</p></div><button class="btn btn-logout" data-logout>Logout</button></header>
 <p id="page-message" class="notice" role="status"></p>
+<section class="panel-card digest-priorities" aria-labelledby="digest-priority-title">
+  <div class="panel-header"><div><h3 id="digest-priority-title">What needs attention today?</h3><p id="digest-priority-status" class="muted-text" role="status">Checking inventory priorities…</p></div><div id="digest-priority-control"></div></div>
+  <ul id="digest-priority-preview" class="digest-priority-preview" aria-label="Top inventory priorities"></ul>
+</section>
+<section class="digest-summary" aria-label="Store totals">
+<article class="digest-owner-stat" hidden><p>Net sales</p><strong id="digest-net-sales">—</strong><small>After discounts · 28 days</small></article>
+<article class="digest-owner-stat" hidden><p>Gross profit</p><strong id="digest-gross-profit">—</strong><small>Last 28 days</small></article>
+<article><p><span class="digest-alert-icon" aria-hidden="true">↓</span>Low stock</p><strong id="digest-low-count">—</strong><small>Products to review</small></article>
+<article><p><span class="digest-alert-icon" aria-hidden="true">◷</span>Near expiry</p><strong id="digest-expiry-count">—</strong><small>Products to review</small></article>
+</section>
+<div id="digest-detail-controls"></div>
+
 <section class="digest-hero" aria-labelledby="digest-greeting">
 <div><span class="digest-greeting" id="digest-date"></span><h3 id="digest-greeting">Welcome!</h3><p id="digest-store-caption">See what needs attention in your store today.</p></div>
 <a class="btn btn-primary" href="/sales.html"><span aria-hidden="true">+</span><span class="digest-shortcut-label">Start a sale</span></a>
@@ -25,12 +37,7 @@
   </ol>
   <p id="consultation-model-status" class="muted-text" role="status"></p>
 </section>
-<section class="digest-summary" aria-label="Store totals">
-<article class="digest-owner-stat" hidden><p>Net sales</p><strong id="digest-net-sales">—</strong><small>After discounts · 28 days</small></article>
-<article class="digest-owner-stat" hidden><p>Gross profit</p><strong id="digest-gross-profit">—</strong><small>Last 28 days</small></article>
-<article><p><span class="digest-alert-icon" aria-hidden="true">↓</span>Low stock</p><strong id="digest-low-count">—</strong><small>Products to review</small></article>
-<article><p><span class="digest-alert-icon" aria-hidden="true">◷</span>Near expiry</p><strong id="digest-expiry-count">—</strong><small>Products to review</small></article>
-</section>
+
 <section class="panel-card mobile-ai-panel"><div class="panel-header"><div><h3>What needs attention today?</h3><p class="muted-text">Review your most urgent inventory tasks.</p></div><span class="mobile-ai-badge"><span aria-hidden="true">✦</span> AI &amp; inventory</span></div><ol id="digest-actions" class="stock-alert-list"></ol></section>
 <div class="digest-performance-grid">
 <section class="panel-card"><div class="panel-header"><div><h3>Sales this week</h3><p class="muted-text">Units sold each day</p></div><span class="section-meta">7 days</span></div><ol class="digest-sales-bars" id="digest-sales-bars" aria-label="Units sold in the last seven days"></ol></section>
@@ -53,4 +60,4 @@
 <p id="simulation-data" class="muted-text"></p>
 <details><summary>Show per-SKU results</summary><div id="simulation-skus" class="table-responsive"></div></details>
 </section>
-</main></div><script src="/assets/js/defense-trial.js?v=consultation-1"></script><script src="/assets/js/app.js?v=record-pages-1"></script></body></html>
+</main></div><script src="/assets/js/defense-trial.js?v=hierarchy-1"></script><script src="/assets/js/app.js?v=record-pages-1"></script></body></html>
