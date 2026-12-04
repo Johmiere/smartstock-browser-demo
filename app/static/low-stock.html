@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=stock-review-2"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-1"><script src="/assets/js/floating-assistant.js?v=consultation-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script></head>
+<body class="admin-body" data-page="low-stock">
+<a href="#main-content" class="workspace-skip">Skip to main content</a>
+<div id="workspace-loading" class="workspace-loading" role="status" hidden>
+  <span class="workspace-loading-track" aria-hidden="true"></span>
+  <span id="workspace-loading-label" class="workspace-loading-label"></span>
+</div>
+<div class="app-shell"><aside class="sidebar"><div class="brand"><div class="brand-logo">SS</div><div><h1>Smart Stock AI</h1><p>Inventory &amp; POS</p></div></div><div class="profile-card"><div class="profile-avatar" id="avatar">S</div><div><strong id="profile-name">Loading…</strong><p id="profile-role">Store</p></div></div><nav class="menu" aria-label="Main navigation"><a class="menu-item" href="/dashboard.html">Dashboard</a><a class="menu-item" href="/products.html">Product Maintenance</a><a class="menu-item" href="/stock-history.html">Stock History</a><a class="menu-item" href="/sales.html">Sales Transactions</a><a class="menu-item active" href="/low-stock.html" aria-current="page">Low Stock Alerts</a><a class="menu-item" href="/reports.html">Reports &amp; AI</a><a class="menu-item" href="/users.html">User Management</a></nav></aside><main class="main-content" id="main-content" tabindex="-1">
+<header class="topbar"><div><h2>Stock Alerts</h2><p>See what is out of stock, needs reordering, or expires soon.</p></div><button class="btn btn-logout" data-logout>Logout</button></header>
+        <section class="panel-card inventory-overview">
+          <div class="panel-header"><div><h3>Stock to review</h3><p class="muted-text" id="model-label">Loading forecast status…</p></div><div id="stock-review-actions" class="stock-review-actions"></div></div>
+          <dl class="watch-stats">
+            <div><dt>For reorder review</dt><dd id="reorder-count">—</dd></div>
+            <div><dt>Expiry alerts</dt><dd id="expiry-alert-count">—</dd></div>
+            <div><dt>Off-season products</dt><dd id="off-season-count">—</dd></div>
+          </dl>
+        </section>
+<div id="low-stock-summary" class="stock-alert-summary" hidden></div>
+<section class="panel-card mobile-alert-feed" aria-labelledby="low-stock-heading">
+  <div class="panel-header"><div><h3 id="low-stock-heading">Inventory feed</h3><p id="low-stock-model" class="muted-text mobile-alert-model"></p></div><button id="low-stock-refresh" class="btn btn-secondary" type="button" disabled>Refresh alerts</button></div>
+  <div id="mobile-alert-filters" class="mobile-alert-filters" role="group" aria-label="Filter stock alerts" hidden>
+    <button type="button" data-alert-filter="reorder" aria-pressed="true">Reorder</button>
+    <button type="button" data-alert-filter="stockout" aria-pressed="false">Out of stock</button>
+    <button type="button" data-alert-filter="expiry" aria-pressed="false">Expiring</button>
+    <button type="button" data-alert-filter="excess" aria-pressed="false">Overstock risk</button>
+  </div>
+  <div id="mobile-reorder-feed">
+    <p id="page-message" class="notice" role="status">Checking stock…</p>
+    <p id="mobile-alert-filter-empty" class="notice mobile-alert-empty" role="status" hidden>All items flagged for reorder still have sellable stock.</p>
+    <ul id="low-stock-list" class="stock-alert-list"></ul>
+  </div>
+  <div id="mobile-forecast-feed" hidden>
+    <p id="mobile-forecast-message" class="notice" role="status"></p>
+    <ul id="mobile-forecast-alerts" class="stock-alert-list"></ul>
+  </div>
+</section>
+<section class="panel-card">
+  <h3>Suggested inventory actions</h3>
+  <form id="inventory-policy" class="filter-row" hidden>
+    <div><label for="policy-low">Default low-stock threshold</label><input id="policy-low" name="low_threshold" type="number" min="0" max="1000000" required></div>
+    <div><label for="policy-slow">Slow movement after days</label><input id="policy-slow" name="slow_days" type="number" min="1" max="365" required></div>
+    <div><label for="policy-overstock">Overstock above days of sales</label><input id="policy-overstock" name="overstock_days" type="number" min="1" max="3650" required></div>
+    <button class="btn btn-primary" type="submit">Save rules</button>
+  </form>
+  <p id="inventory-actions-status" role="status"></p>
+  <div id="inventory-actions-table" class="table-responsive"></div>
+</section>
+<script src="/assets/js/inventory-actions.js?v=stock-review-1" defer></script>
+</main></div><script src="/assets/js/app.js?v=record-pages-1"></script><script src="/assets/js/mobile-alerts.js?v=stock-review-1"></script></body></html>
