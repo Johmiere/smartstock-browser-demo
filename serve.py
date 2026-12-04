@@ -95,23 +95,25 @@ with closing(sqlite3.connect(database)) as db, db:
     if db.execute("SELECT 1 FROM store WHERE store_id=1 AND store_name=?",
                   ("Bayanihan Mart (Synthetic Demo)",)).fetchone():
         added = (date.today() - timedelta(days=45)).isoformat()
-        for barcode, name, quantity, price in (
-            ("DEMO-SLOW-01", "Demo · Oat crackers", 48, 32),
-            ("DEMO-SLOW-02", "Demo · Chamomile tea", 32, 75),
-            ("DEMO-SLOW-03", "Demo · Tomato paste", 18, 28),
+        for barcode, name, quantity, price, product_added, batch_note in (
+            ("DEMO-DEADSTOCK-01", "Demo · Unsold plain rice crackers", 24, 35,
+             (date.today() - timedelta(days=90)).isoformat(), "Synthetic deadstock review example"),
+            ("DEMO-SLOW-01", "Demo · Oat crackers", 48, 32, added, "Synthetic slow-moving demo"),
+            ("DEMO-SLOW-02", "Demo · Chamomile tea", 32, 75, added, "Synthetic slow-moving demo"),
+            ("DEMO-SLOW-03", "Demo · Tomato paste", 18, 28, added, "Synthetic slow-moving demo"),
         ):
             product = db.execute(
                 "INSERT INTO product (store_id,product_name,product_barcode,product_quantity,"
                 "product_date_added,product_category,product_unit,product_price,reorder_level) "
                 "VALUES (1,?,?,?,?,'Food','pieces',?,5) "
                 "ON CONFLICT(store_id,product_barcode) DO NOTHING",
-                (name, barcode, quantity, added, price),
+                (name, barcode, quantity, product_added, price),
             )
             if product.rowcount:
                 db.execute(
                     "INSERT INTO stock_batch (product_id,store_id,quantity_received,quantity_remaining,"
-                    "received_at,notes,created_by) VALUES (?,1,?,?,?,'Synthetic slow-moving demo',1)",
-                    (product.lastrowid, quantity, quantity, added),
+                    "received_at,notes,created_by) VALUES (?,1,?,?,?,?,1)",
+                    (product.lastrowid, quantity, quantity, product_added, batch_note),
                 )
 
 try:
