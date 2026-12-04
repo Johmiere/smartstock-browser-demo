@@ -3,10 +3,8 @@
 const compactTasks = {
   "daily-digest": [
     ["#digest-actions", "View all urgent tasks", ""],
-    ["#digest-sales-bars", "Sales this week", "Units sold by day"],
     ["#defense-profile", "Sales data profile", "ABC–XYZ and sales history"],
     ["#defense-simulation", "What-if simulator", "Compare reorder rules and peso impact"],
-    ["#consultation-demo", "Store walkthrough", "Demo steps for consultation"],
   ],
   products: [["#product-csv", "Bulk product import", "Preview and import a catalog CSV"]],
   "stock-history": [
@@ -75,6 +73,9 @@ function mountCompactTasks(tasks) {
     }
     section.before(dialog);
     dialog.append(section);
+    const repeated = section.querySelector(":scope > .panel-header h3");
+    if (repeated && (repeated.textContent.trim() === title ||
+        (selector === "#best-sellers" && repeated.textContent.startsWith("Best sellers")))) repeated.hidden = true;
     const sync = () => {
       opener.hidden = section.hidden;
       if (section.hidden && dialog.open) dialog.close();
