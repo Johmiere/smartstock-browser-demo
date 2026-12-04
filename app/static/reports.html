@@ -68,9 +68,12 @@
       <section class="panel-card mobile-insight-panel" id="evaluation">
         <div class="panel-header">
           <div><h3>Forecast evaluation</h3><p class="muted-text">Compare methods using later weeks that were held out of training.</p></div>
+        </div>
+        <div class="report-form">
+          <div class="field"><label for="evaluation-product">Product</label><select id="evaluation-product" disabled><option value="">Loading products…</option></select></div>
           <button type="button" class="btn btn-secondary" id="evaluation-run" disabled>Run model comparison</button>
         </div>
-        <p id="evaluation-message" class="notice" role="status">Select a product above to begin.</p>
+        <p id="evaluation-message" class="notice" role="status">Loading products for forecast evaluation…</p>
         <div id="evaluation-results" hidden>
           <div id="evaluation-comparison" class="mobile-evaluation-comparison" hidden></div>
           <div class="fact-grid" id="evaluation-facts"></div>
@@ -127,7 +130,7 @@
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=provider-feedback"></script>
+  <script src="/assets/js/reports.js?v=evaluation-picker-1"></script>
   <script src="/assets/js/app.js?v=alerts-page-only"></script>
 </body>
 </html>
