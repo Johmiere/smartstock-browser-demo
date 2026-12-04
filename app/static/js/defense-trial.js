@@ -138,6 +138,17 @@ async function initDefenseTrial() {
     "Review a markdown or faster sell-through": ["◷", "Expiring soon", "Open history"],
     "Review reorder": ["+", "Review reorder", "Review orders"],
   };
+  const priorities = get("digest-priority-preview");
+  get("digest-priority-status").textContent = data.actions.length
+    ? "Start with the highest-priority inventory tasks." : "No urgent inventory tasks today.";
+  priorities.replaceChildren(...data.actions.slice(0, 2).map((item) => {
+    const [symbol, title] = actionLabels[item.action] || ["!", item.action];
+    const row = document.createElement("li");
+    const action = link({label: title + " · " + item.name, href: item.source.href});
+    row.append(textNode("span", symbol), action);
+    row.firstElementChild.setAttribute("aria-hidden", "true");
+    return row;
+  }));
   data.actions.forEach((item) => {
     const row = document.createElement("li");
     row.className = "stock-alert-card digest-action";

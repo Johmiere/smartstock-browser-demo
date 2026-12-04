@@ -2,7 +2,7 @@
 
 const compactTasks = {
   "daily-digest": [
-    ["#digest-actions", "Urgent tasks", "Stock, expiry and reorder priorities"],
+    ["#digest-actions", "View all urgent tasks", ""],
     ["#digest-sales-bars", "Sales this week", "Units sold by day"],
     ["#defense-profile", "Sales data profile", "ABC–XYZ and sales history"],
     ["#defense-simulation", "What-if simulator", "Compare reorder rules and peso impact"],
@@ -63,10 +63,12 @@ function mountCompactTasks(tasks) {
     label.textContent = title;
     const note = document.createElement("span");
     note.textContent = description;
-    opener.append(label, note);
+    opener.append(label);
+    if (description) opener.append(note);
     opener.addEventListener("click", () => dialog.showModal());
     dialog.addEventListener("close", () => opener.focus({preventScroll: true}));
-    grid.append(opener);
+    const priorityControl = selector === "#digest-actions" && document.getElementById("digest-priority-control");
+    (priorityControl || grid).append(opener);
     if (extra) {
       const extraSection = document.querySelector(extra)?.closest("section");
       if (extraSection) dialog.append(extraSection);
@@ -82,7 +84,10 @@ function mountCompactTasks(tasks) {
     dialogs.push(dialog);
   }
   if (!dialogs.length) return;
-  if (document.body.dataset.page === "sales" || document.body.dataset.page === "products") {
+  const detailControls = document.getElementById("digest-detail-controls");
+  if (detailControls) {
+    detailControls.append(grid);
+  } else if (document.body.dataset.page === "sales" || document.body.dataset.page === "products") {
     main.append(grid);
   } else {
     main.querySelector(".topbar")?.after(grid);
