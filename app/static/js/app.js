@@ -1224,8 +1224,9 @@ function renderLowStock(data, alerts) {
 }
 
 function initStockAlerts(page) {
+  const onAlertsPage = page === "low-stock";
   const top = document.querySelector(".topbar-actions");
-  if (!top) return;
+  if (!top && !onAlertsPage) return;
   const host = stockAlertNode("div", "stock-alert-control");
   const toggle = stockAlertNode("button", "stock-alert-toggle");
   toggle.type = "button";
@@ -1252,13 +1253,14 @@ function initStockAlerts(page) {
   retryAlerts.hidden = true;
   panel.append(retryAlerts);
   host.append(toggle, panel);
-  top.prepend(host);
+  if (!onAlertsPage) top.prepend(host);
 
   function openPanel(open) {
     panel.hidden = !open;
     toggle.setAttribute("aria-expanded", String(open));
   }
   toggle.addEventListener("click", () => openPanel(panel.hidden));
+  openPage.addEventListener("click", () => openPanel(false));
   document.addEventListener("click", (event) => {
     if (!host.contains(event.target)) openPanel(false);
   });
@@ -1276,7 +1278,7 @@ function initStockAlerts(page) {
   dismiss.type = "button";
   dismiss.addEventListener("click", () => { toast.hidden = true; toggle.focus({ preventScroll: true }); });
   toast.append(announcement, view, dismiss);
-  document.body.append(toast);
+  if (!onAlertsPage) document.body.append(toast);
 
   const storageKey = `smart-stock-alerts:${currentUser.store_id}:${currentUser.user_id}`;
   let previous = new Set();
@@ -1303,6 +1305,10 @@ function initStockAlerts(page) {
       }
       const alerts = [...data.items].sort((a, b) => stockAlertPriority(a) - stockAlertPriority(b)
         || a.product_name.localeCompare(b.product_name));
+      if (onAlertsPage) {
+        renderLowStock(data, alerts);
+        return;
+      }
       const alertKey = (item) => `${item.product_id}:${stockAlertPriority(item)}`;
       const fresh = alerts.filter((item) => !previous.has(alertKey(item)));
       previous = new Set(alerts.map(alertKey));
@@ -1318,7 +1324,6 @@ function initStockAlerts(page) {
         row.append(stockAlertLink(item, item.product_name), stockAlertNode("p", "muted-text", item.low_stock_action));
         return row;
       }));
-      if (page === "low-stock") renderLowStock(data, alerts);
       if (fresh.length) {
         announced = alertKey(fresh[0]);
         toast.hidden = false;
