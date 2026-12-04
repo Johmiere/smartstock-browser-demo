@@ -293,3 +293,23 @@ body.auth-workspace {
 @media (max-height: 500px) {
   body.auth-workspace { align-items: start; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .auth-intro::before {
+    animation: auth-line-swell-top 12s ease-in-out infinite;
+  }
+
+  .auth-intro::after {
+    animation: auth-line-swell-bottom 15s ease-in-out -4s infinite;
+  }
+}
+
+@keyframes auth-line-swell-top {
+  0%, 100% { transform: translate(0, 0) rotate(-26deg); border-radius: 38%; }
+  50% { transform: translate(16px, 12px) rotate(-17deg); border-radius: 48% 33% 41% 44%; }
+}
+
+@keyframes auth-line-swell-bottom {
+  0%, 100% { transform: translate(0, 0) rotate(-26deg); border-radius: 35%; }
+  50% { transform: translate(-15px, -13px) rotate(-35deg); border-radius: 40% 47% 35% 43%; }
+}
