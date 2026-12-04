@@ -24,8 +24,8 @@
 .ss-theme-switch {
   position: relative;
   display: inline-block;
-  flex: 0 0 64px;
-  width: 64px;
+  flex: 0 0 46px;
+  width: 46px;
   height: 44px;
   margin: 0;
 }
@@ -45,7 +45,7 @@
 
 .ss-theme-switch__slider {
   position: absolute;
-  inset: 5px 0;
+  inset: 10px 0;
   border-radius: 30px;
   background: #73c0fc;
   transition: background-color .4s;
@@ -54,8 +54,8 @@
 .ss-theme-switch__slider::before {
   position: absolute;
   content: "";
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
   left: 2px;
   bottom: 2px;
   z-index: 2;
@@ -68,25 +68,25 @@
 .ss-theme-switch__moon svg {
   position: absolute;
   z-index: 1;
-  width: 24px;
-  height: 24px;
+  width: 15px;
+  height: 15px;
 }
 
 .ss-theme-switch__sun svg {
-  top: 6px;
-  left: 36px;
+  top: 4px;
+  left: 27px;
   animation: ss-theme-sun-rotate 15s linear infinite;
 }
 
 .ss-theme-switch__moon svg {
-  top: 5px;
-  left: 5px;
+  top: 4px;
+  left: 4px;
   fill: #73c0fc;
   animation: ss-theme-moon-tilt 5s linear infinite;
 }
 
 .ss-theme-switch__input:checked + .ss-theme-switch__slider { background: #183153; }
-.ss-theme-switch__input:checked + .ss-theme-switch__slider::before { transform: translateX(30px); }
+.ss-theme-switch__input:checked + .ss-theme-switch__slider::before { transform: translateX(22px); }
 .ss-theme-switch__input:focus-visible + .ss-theme-switch__slider {
   outline: 2px solid var(--focus, #2869ec);
   outline-offset: 3px;
@@ -108,3 +108,23 @@
   .ss-theme-switch__slider, .ss-theme-switch__slider::before { transition: none; }
 }
 
+
+.ss-settings-trigger {
+  display: inline-grid; place-items: center; min-width: 44px; min-height: 44px;
+  border: 1px solid var(--line, #8da0bc); border-radius: 9px;
+  color: inherit; background: var(--surface, transparent); font: inherit; cursor: pointer;
+}
+.ss-settings-trigger:focus-visible { outline: 2px solid #507ce4; outline-offset: 2px; }
+dialog.ss-settings[open] {
+  position: fixed; inset: 0; margin: auto; width: min(440px, calc(100% - 24px)); max-width: 440px;
+  max-height: calc(100dvh - 24px); padding: 20px; overflow: auto; border-radius: 14px;
+  border: 1px solid #8da0bc; background: #f8faff; color: #172844;
+}
+html[data-theme="dark"] dialog.ss-settings[open] { background: #132548; color: #f4f8ff; }
+dialog.ss-settings::backdrop { background: #071125a8; }
+.ss-settings header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.ss-settings h2 { margin: 0; font-size: 1.3rem; }
+.ss-settings label { display: grid; gap: 5px; margin: 12px 0; font-weight: 650; }
+.ss-settings select { min-height: 44px; padding: 5px 8px; border: 1px solid #8da0bc; border-radius: 8px; font: inherit; color: inherit; background: transparent; }
+.ss-settings option { color: #172844; background: #f8faff; }
+.ss-settings p { margin-bottom: 0; }
