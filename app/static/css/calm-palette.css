@@ -150,3 +150,35 @@ body.auth-workspace { --auth-halo: #5277b112; }
 @media (prefers-reduced-motion: reduce) {
   .admin-body .compact-task, .admin-body .menu-item { transition: none; }
 }
+
+html[data-theme="light"] body {
+  --dialog-close-ink: #183e72;
+  --dialog-close-surface: #edf3fc;
+  --dialog-close-border: #7894b8;
+  --dialog-close-hover: #dbe9fa;
+}
+html[data-theme="dark"] body {
+  --dialog-close-ink: #edf5ff;
+  --dialog-close-surface: #273b55;
+  --dialog-close-border: #8aa6ca;
+  --dialog-close-hover: #344e70;
+}
+html[data-theme] dialog[open] :is(
+  header > button, header > form[method="dialog"] > button,
+  .panel-header > button, .mobile-cart-heading > button,
+  [data-review-close], [data-orders-close], #add-product-close, #stock-dialog-close
+) {
+  background: var(--dialog-close-surface);
+  color: var(--dialog-close-ink);
+  border: 1px solid var(--dialog-close-border);
+  opacity: 1;
+  font-weight: 700;
+}
+html[data-theme] dialog[open] :is(
+  header > button, header > form[method="dialog"] > button,
+  .panel-header > button, .mobile-cart-heading > button,
+  [data-review-close], [data-orders-close], #add-product-close, #stock-dialog-close
+):hover {
+  background: var(--dialog-close-hover);
+  color: var(--dialog-close-ink);
+}
