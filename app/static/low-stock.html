@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=stock-review-2"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=stock-review-2"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script></head>
 <body class="admin-body" data-page="low-stock">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div id="workspace-loading" class="workspace-loading" role="status" hidden>
@@ -18,9 +18,10 @@
           </dl>
         </section>
 <div id="low-stock-summary" class="stock-alert-summary" hidden></div>
-<section class="panel-card review-shortcuts">
-  <div class="panel-header"><div><h3>Alert details</h3><p class="muted-text">Browse by alert, product category, or selling season.</p></div><button type="button" class="btn btn-primary" data-review-open="inventory-feed-dialog">Browse alerts</button></div>
-</section>
+<div class="compact-tasks" aria-label="Stock alert details">
+  <button type="button" class="compact-task" data-review-open="inventory-feed-dialog"><strong>Browse alerts</strong><span>By category and selling season</span></button>
+  <button type="button" class="compact-task" data-review-open="inventory-actions-dialog"><strong>Suggested inventory actions</strong><span>Review recommendations and rules</span></button>
+</div>
 <dialog id="inventory-feed-dialog" class="review-dialog mobile-alert-feed" aria-labelledby="low-stock-heading">
   <header class="review-dialog-header"><h3 id="low-stock-heading">Inventory feed</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
   <div class="panel-header"><div><p id="low-stock-model" class="muted-text mobile-alert-model"></p></div><button id="low-stock-refresh" class="btn btn-secondary" type="button" disabled>Refresh alerts</button></div>
@@ -51,7 +52,6 @@
     <ul id="mobile-forecast-alerts" class="stock-alert-list"></ul>
   </div>
 </dialog>
-<section class="panel-card review-shortcuts"><div class="panel-header"><div><h3>Suggested inventory actions</h3><p class="muted-text">See recommendations and inventory rules.</p></div><button type="button" class="btn btn-secondary" data-review-open="inventory-actions-dialog">Review actions</button></div></section>
 <dialog id="inventory-actions-dialog" class="review-dialog" aria-labelledby="inventory-actions-title">
   <header class="review-dialog-header"><h3 id="inventory-actions-title">Suggested inventory actions</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
   <form id="inventory-policy" class="filter-row" hidden>
