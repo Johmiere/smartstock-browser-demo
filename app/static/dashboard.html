@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=record-pages-2"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-1"><script src="/assets/js/floating-assistant.js?v=consultation-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=record-pages-2"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script></head>
 <body class="admin-body" data-page="dashboard">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div id="workspace-loading" class="workspace-loading" role="status" hidden>
@@ -13,16 +13,14 @@
     <main class="main-content" id="main-content" tabindex="-1">
       <header class="topbar"><div><h2>Store dashboard</h2><p id="store-name">Store overview</p></div><button class="btn btn-logout" data-logout>Logout</button></header>
       <p id="page-message" class="notice" role="status"></p>
-      <section class="digest-hero" aria-labelledby="mobile-dashboard-title">
-        <div><h3 id="mobile-dashboard-title">Welcome!</h3><p>Open the Daily Digest to see sales and tasks that need attention.</p></div>
-        <a class="btn btn-primary" href="/daily-digest.html">Daily Digest</a>
+      <section class="panel-card priority-panel" aria-labelledby="priority-title">
+        <div class="panel-header"><div><h3 id="priority-title">Needs attention</h3><p id="priority-status" class="muted-text" role="status">Checking store alerts…</p></div><a class="btn btn-primary" href="/sales.html">Open checkout</a></div>
+        <div class="priority-grid">
+          <a href="/low-stock.html?alert=stockout"><span>! Out of stock</span><strong id="priority-stockout">—</strong></a>
+          <a href="/low-stock.html?alert=expiry"><span>◷ Expiry alerts</span><strong id="priority-expiry">—</strong></a>
+          <a href="/low-stock.html?alert=reorder"><span>↓ Reorder review</span><strong id="priority-reorder">—</strong></a>
+        </div>
       </section>
-      <nav class="store-shortcuts" aria-label="Store shortcuts">
-        <a class="store-shortcut store-shortcut-primary" href="/sales.html"><strong>Open checkout</strong><span>Scan and record a sale</span></a>
-        <a class="store-shortcut" href="/products.html"><strong>Find a product</strong><span>Search by name or barcode</span></a>
-        <a class="store-shortcut" href="/low-stock.html"><strong>Reorder queue</strong><span>See what needs replenishing</span></a>
-        <a class="store-shortcut" href="/reports.html"><strong>View reports</strong><span>Review sales and stock decisions</span></a>
-      </nav>
       <div class="metrics-grid">
         <article class="metric-card"><p>Units sold</p><h2 id="weekly-sales">—</h2><span class="metric-tag">Last 7 days</span></article>
         <article class="metric-card"><p>Sale lines</p><h2 id="weekly-orders">—</h2><span class="metric-tag">Last 7 days</span></article>
@@ -33,12 +31,22 @@
 
         <section class="panel-card dashboard-sales"><div class="panel-header"><div><h3>Sales activity</h3><p class="muted-text">Units sold each day</p></div><span class="section-meta">Last 7 days</span></div><div id="sales-chart" class="simple-chart" aria-label="Daily units sold"></div></section>
       </div>
-      <section class="panel-card">
-        <div class="panel-header"><div><h3>Product decisions</h3><p class="muted-text">Review stock, seasonal demand, and expiry for each item.</p></div><a class="panel-link" href="/reports.html#decision">Open reports</a></div>
-        <div id="ai-table-wrap" class="table-responsive"></div>
+      <section class="panel-card review-shortcuts">
+        <div class="panel-header"><div><h3>Product decisions</h3><p class="muted-text">Stock, expiry, and forecast evidence by product.</p></div><button type="button" class="btn btn-secondary" data-review-open="product-decisions-dialog">Review products</button></div>
       </section>
+      <nav class="store-shortcuts" aria-label="Store shortcuts">
+        <a class="store-shortcut" href="/daily-digest.html"><strong>Daily Digest</strong><span>See priorities and sales</span></a>
+        <a class="store-shortcut" href="/products.html"><strong>Find a product</strong><span>Search by name or barcode</span></a>
+        <a class="store-shortcut" href="/low-stock.html"><strong>Reorder queue</strong><span>See what needs replenishing</span></a>
+        <a class="store-shortcut" href="/reports.html"><strong>View reports</strong><span>Review sales and stock decisions</span></a>
+      </nav>
+      <dialog id="product-decisions-dialog" class="review-dialog" aria-labelledby="product-decisions-title">
+        <header class="review-dialog-header"><h3 id="product-decisions-title">Product decisions</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
+        <p><a class="panel-link" href="/reports.html#decision">Open reports</a></p>
+        <div id="ai-table-wrap" class="table-responsive">Loading product decisions…</div>
+      </dialog>
     </main>
   </div>
-  <script src="/assets/js/app.js?v=stock-review-1"></script>
+  <script src="/assets/js/app.js?v=consultation-review-1"></script>
 </body>
 </html>

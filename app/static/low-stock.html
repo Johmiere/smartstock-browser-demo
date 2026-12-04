@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=stock-review-2"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-1"><script src="/assets/js/floating-assistant.js?v=consultation-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=stock-review-2"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=1"><script src="/assets/js/theme.js?v=sun-moon-1"></script><link rel="stylesheet" href="/assets/css/navigation-loader.css?v=spinner-12-1"><script src="/assets/js/navigation-loader.js?v=spinner-12-1" defer></script><script src="/assets/js/workspace-nav.js?v=english-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script></head>
 <body class="admin-body" data-page="low-stock">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div id="workspace-loading" class="workspace-loading" role="status" hidden>
@@ -18,14 +18,29 @@
           </dl>
         </section>
 <div id="low-stock-summary" class="stock-alert-summary" hidden></div>
-<section class="panel-card mobile-alert-feed" aria-labelledby="low-stock-heading">
-  <div class="panel-header"><div><h3 id="low-stock-heading">Inventory feed</h3><p id="low-stock-model" class="muted-text mobile-alert-model"></p></div><button id="low-stock-refresh" class="btn btn-secondary" type="button" disabled>Refresh alerts</button></div>
+<section class="panel-card review-shortcuts">
+  <div class="panel-header"><div><h3>Alert details</h3><p class="muted-text">Browse by alert, product category, or selling season.</p></div><button type="button" class="btn btn-primary" data-review-open="inventory-feed-dialog">Browse alerts</button></div>
+</section>
+<dialog id="inventory-feed-dialog" class="review-dialog mobile-alert-feed" aria-labelledby="low-stock-heading">
+  <header class="review-dialog-header"><h3 id="low-stock-heading">Inventory feed</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
+  <div class="panel-header"><div><p id="low-stock-model" class="muted-text mobile-alert-model"></p></div><button id="low-stock-refresh" class="btn btn-secondary" type="button" disabled>Refresh alerts</button></div>
   <div id="mobile-alert-filters" class="mobile-alert-filters" role="group" aria-label="Filter stock alerts" hidden>
     <button type="button" data-alert-filter="reorder" aria-pressed="true">Reorder</button>
     <button type="button" data-alert-filter="stockout" aria-pressed="false">Out of stock</button>
     <button type="button" data-alert-filter="expiry" aria-pressed="false">Expiring</button>
     <button type="button" data-alert-filter="excess" aria-pressed="false">Overstock risk</button>
   </div>
+  <div class="review-alert-filters" aria-label="Filter products">
+    <label>Category <select id="alert-category"><option value="">All categories</option></select></label>
+    <label>Selling season
+      <select id="alert-season">
+        <option value="">All products</option><option value="general">General · year-round</option>
+        <option value="1">Season 1 · Jan–Mar</option><option value="2">Season 2 · Apr–Jun</option>
+        <option value="3">Season 3 · Jul–Sep</option><option value="4">Season 4 · Oct–Dec</option>
+      </select>
+    </label>
+  </div>
+  <p id="alert-classification-note" class="muted-text" role="status">Products can belong to more than one season if their selling months overlap.</p>
   <div id="mobile-reorder-feed">
     <p id="page-message" class="notice" role="status">Checking stock…</p>
     <p id="mobile-alert-filter-empty" class="notice mobile-alert-empty" role="status" hidden>All items flagged for reorder still have sellable stock.</p>
@@ -35,9 +50,10 @@
     <p id="mobile-forecast-message" class="notice" role="status"></p>
     <ul id="mobile-forecast-alerts" class="stock-alert-list"></ul>
   </div>
-</section>
-<section class="panel-card">
-  <h3>Suggested inventory actions</h3>
+</dialog>
+<section class="panel-card review-shortcuts"><div class="panel-header"><div><h3>Suggested inventory actions</h3><p class="muted-text">See recommendations and inventory rules.</p></div><button type="button" class="btn btn-secondary" data-review-open="inventory-actions-dialog">Review actions</button></div></section>
+<dialog id="inventory-actions-dialog" class="review-dialog" aria-labelledby="inventory-actions-title">
+  <header class="review-dialog-header"><h3 id="inventory-actions-title">Suggested inventory actions</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
   <form id="inventory-policy" class="filter-row" hidden>
     <div><label for="policy-low">Default low-stock threshold</label><input id="policy-low" name="low_threshold" type="number" min="0" max="1000000" required></div>
     <div><label for="policy-slow">Slow movement after days</label><input id="policy-slow" name="slow_days" type="number" min="1" max="365" required></div>
@@ -46,6 +62,6 @@
   </form>
   <p id="inventory-actions-status" role="status"></p>
   <div id="inventory-actions-table" class="table-responsive"></div>
-</section>
+</dialog>
 <script src="/assets/js/inventory-actions.js?v=stock-review-1" defer></script>
-</main></div><script src="/assets/js/app.js?v=record-pages-1"></script><script src="/assets/js/mobile-alerts.js?v=stock-review-1"></script></body></html>
+</main></div><script src="/assets/js/app.js?v=consultation-review-1"></script><script src="/assets/js/mobile-alerts.js?v=consultation-review-1"></script></body></html>
