@@ -136,9 +136,10 @@ function createForecastTrend(panel, number) {
       context.textAlign = index === weeks.length - 1 ? "right" : index ? "center" : "left";
       context.fillText(dates.format(new Date(row.date + "T00:00:00Z")), x(index), height - 8);
     });
-    methods.forEach(({ method, best }) => {
-      const color = style.getPropertyValue(best ? "--insight-ai-line" : "--insight-compare-line").trim();
-      context.strokeStyle = color || (best ? "#6366f1" : "#64748b");
+    methods.forEach(({ method, best }, index) => {
+      const legend = document.querySelector('#evaluation-trend-legend [data-series="' + index + '"]');
+      if (legend) legend.style.setProperty("--series-color", seriesColor(index));
+      context.strokeStyle = seriesColor(index);
       context.fillStyle = context.strokeStyle;
       context.lineWidth = best ? 3 : 2;
       context.lineJoin = "round";
@@ -166,6 +167,13 @@ function createForecastTrend(panel, number) {
     });
   }
 
+  function seriesColor(index) {
+    const palette = document.documentElement.dataset.theme === "dark"
+      ? ["#c0a4ff", "#5dd0c0", "#f9b964", "#79bfff", "#ff8cba"]
+      : ["#643ab7", "#087b68", "#a85c13", "#225cb7", "#a42b66"];
+    return palette[index % palette.length];
+  }
+
   if (typeof ResizeObserver === "function") new ResizeObserver(draw).observe(canvas);
   if (typeof MutationObserver === "function") new MutationObserver(draw).observe(document.documentElement, {
     attributes: true, attributeFilter: ["data-theme"],
@@ -175,9 +183,11 @@ function createForecastTrend(panel, number) {
     methods = selectedMethods;
     panel.hidden = !weeks.length || !methods.length;
     if (panel.hidden) return;
-    document.getElementById("evaluation-trend-legend").replaceChildren(...methods.map((method) => {
+    document.getElementById("evaluation-trend-legend").replaceChildren(...methods.map((method, index) => {
       const key = document.createElement("li");
       key.dataset.best = String(method.best);
+      key.dataset.series = String(index);
+      key.style.setProperty("--series-color", seriesColor(index));
       key.textContent = method.label;
       return key;
     }));
