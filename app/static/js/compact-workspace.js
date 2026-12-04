@@ -7,10 +7,6 @@ const compactTasks = {
     ["#defense-simulation", "What-if simulator", "Compare reorder rules and peso impact"],
   ],
   products: [["#product-csv", "Bulk product import", "Preview and import a catalog CSV"]],
-  "stock-history": [
-    ["#movement-table", "Recorded changes", "Filter stock additions and deductions", "#history-filter"],
-    ["#current-stock", "Current stock", "Check quantities on hand"],
-  ],
   sales: [
     ["#sales-filter-form", "Sales history", "Find completed sales and imported records"],
     ["#best-sellers", "Best sellers", "Most units sold over the last 30 days"],

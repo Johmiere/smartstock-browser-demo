@@ -1,0 +1,55 @@
+/* Use the page for the movement table and keep its controls together. */
+.admin-body .history-panel .panel-header { margin-bottom: 10px; }
+
+#history-filter {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1.2fr)) repeat(2, minmax(0, .85fr)) minmax(0, 1.1fr);
+  align-items: end;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--canvas);
+}
+
+#history-filter > div { min-width: 0; }
+#history-filter :is(input, select) { width: 100%; margin: 3px 0 0; }
+#movement-table { border: 1px solid var(--line); border-radius: 10px; }
+#movement-table:empty { border-color: transparent; }
+.admin-body #movement-table :is(th, td) { padding: 8px; }
+#movement-table tbody tr:last-child td { border-bottom: 0; }
+#movement-table td:nth-child(3) { white-space: nowrap; }
+#movement-table td:last-child { overflow-wrap: anywhere; }
+#movement-table :is(th, td):nth-child(n+4):nth-child(-n+6) {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+#history-pagination:not([hidden]) {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+#history-pagination > div { display: flex; gap: 6px; }
+#history-page { font-size: .86rem; }
+
+@media (max-width: 1070px) {
+  #history-filter { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #history-filter { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 760px) {
+  .admin-body #movement-table .product-table { min-width: 810px; table-layout: fixed; }
+  #movement-table th:nth-child(1) { width: 160px; }
+  #movement-table th:nth-child(2) { width: 96px; }
+  #movement-table th:nth-child(3) { width: 152px; }
+  #movement-table th:nth-child(4) { width: 42px; }
+  #movement-table th:nth-child(5), #movement-table th:nth-child(6) { width: 56px; }
+  #movement-table th:nth-child(7) { width: 110px; }
+}
