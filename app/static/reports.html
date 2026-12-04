@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/css/demo.css">
   <link rel="stylesheet" href="/assets/css/workspace.css?v=record-pages-1">
   <link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1">
-<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=clickable-cards"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
+<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=report-feedback"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=clickable-cards"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
 <body class="admin-body" data-page="reports">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -118,15 +118,16 @@
       </section>
 
       <section class="panel-card mobile-insight-panel" id="providers">
-        <div class="panel-header"><div><h3>AI services</h3><p class="muted-text">Verify what can run on this computer and which service can answer the assistant.</p></div></div>
+        <div class="panel-header"><div><h3>AI services</h3><p class="muted-text">See the forecast and assistant available on this deployment.</p></div><button type="button" class="btn btn-secondary" id="ai-status-refresh">Refresh status</button></div>
+        <p id="ai-provider-summary" class="notice" role="status">Checking available AI features…</p>
         <div class="service-grid">
-          <article class="service-card"><h4>Chronos-Bolt</h4><span class="service-status" id="report-model-status">Checking…</span><strong id="report-model-name"></strong><p id="report-model-detail" class="muted-text"></p></article>
-          <article class="service-card"><h4>Groq Cloud</h4><span class="service-status" id="groq-status">Checking…</span><strong id="groq-model"></strong><p id="groq-detail" class="muted-text"></p><p id="groq-proof" class="service-proof" role="status" hidden></p><button type="button" class="btn btn-secondary" id="groq-test" hidden>Test Groq connection</button></article>
+          <article class="service-card"><h4>Demand forecast</h4><span class="service-status" id="report-model-status">Checking…</span><strong id="report-model-name"></strong><p id="report-model-detail" class="muted-text"></p></article>
+          <article class="service-card"><h4>Cloud assistant · Groq</h4><span class="service-status" id="groq-status">Checking…</span><strong id="groq-model"></strong><p id="groq-detail" class="muted-text"></p><p id="groq-proof" class="service-proof" role="status" hidden></p><button type="button" class="btn btn-secondary" id="groq-test" hidden>Test Groq connection</button></article>
         </div>
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=report-card-fix"></script>
+  <script src="/assets/js/reports.js?v=provider-feedback"></script>
   <script src="/assets/js/app.js?v=alerts-page-only"></script>
 </body>
 </html>
