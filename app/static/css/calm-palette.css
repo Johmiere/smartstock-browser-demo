@@ -335,3 +335,24 @@ body.admin-body {
   from { opacity: .55; scale: .985; }
   to { opacity: 1; scale: 1; }
 }
+/* Daily sales: keep date colors distinct across shared chart themes. */
+.admin-body #sales-chart {
+  gap: clamp(2px, 1vw, 10px);
+}
+.admin-body #sales-chart > .chart-column {
+  min-width: 0;
+  text-align: center;
+}
+.admin-body #sales-chart > .chart-column:nth-child(7n + 1) { --sales-bar-top: #42c9ad; --sales-bar-base: #087b68; }
+.admin-body #sales-chart > .chart-column:nth-child(7n + 2) { --sales-bar-top: #ae9bff; --sales-bar-base: #6444ba; }
+.admin-body #sales-chart > .chart-column:nth-child(7n + 3) { --sales-bar-top: #f1ab61; --sales-bar-base: #a85817; }
+.admin-body #sales-chart > .chart-column:nth-child(7n + 4) { --sales-bar-top: #65b3ff; --sales-bar-base: #225bb2; }
+.admin-body #sales-chart > .chart-column:nth-child(7n + 5) { --sales-bar-top: #ee87bd; --sales-bar-base: #9d316b; }
+.admin-body #sales-chart > .chart-column:nth-child(7n + 6) { --sales-bar-top: #b3d264; --sales-bar-base: #567c20; }
+.admin-body #sales-chart > .chart-column:nth-child(7n) { --sales-bar-top: #fb9580; --sales-bar-base: #a9423a; }
+.admin-body #sales-chart > .chart-column:nth-child(n) > .chart-bar {
+  background: linear-gradient(180deg, var(--sales-bar-top), var(--sales-bar-base));
+}
+@media (max-width: 460px) {
+  .admin-body #sales-chart > .chart-column { font-size: .7rem; }
+}
