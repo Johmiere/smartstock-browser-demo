@@ -11,6 +11,7 @@
         <h3 id="catalog-heading">Products</h3>
         <div class="catalog-actions">
           <button class="btn btn-secondary" type="button" data-stock-dialog="increase" aria-haspopup="dialog">Adjust Stock</button>
+          <button id="catalog-scan-product" class="btn btn-primary" type="button" aria-haspopup="dialog" hidden>Scan product</button>
           <button id="catalog-add-product" class="btn btn-primary" type="button" aria-haspopup="dialog" hidden>Add product</button>
         </div>
       </div>
@@ -51,6 +52,22 @@
       <p class="notice" id="product-form-message" role="status"></p>
       <button class="btn btn-primary" type="submit">Save product</button>
     </form></dialog>
+    <dialog class="panel-card" id="scan-receive-panel" aria-labelledby="scan-receive-title">
+      <div class="panel-header"><h3 id="scan-receive-title">Receive scanned product</h3>
+        <button type="button" class="btn btn-secondary" id="scan-receive-close">Close</button></div>
+      <p id="scan-receive-product"></p>
+      <form class="panel-form" id="scan-receive-form">
+        <label for="scan-receive-quantity">Quantity received</label>
+        <input id="scan-receive-quantity" type="number" min="1" max="1000000" required>
+        <label for="scan-receive-price">Selling price (optional)</label>
+        <input id="scan-receive-price" type="number" min="0" max="99999999.99" step="0.01">
+        <p class="muted-text">Leave the price blank to keep the current price.</p>
+        <label for="scan-receive-expiry">Expiry of this delivery (optional)</label>
+        <input id="scan-receive-expiry" type="date">
+        <p class="notice" id="scan-receive-status" role="status"></p>
+        <button type="submit" class="btn btn-primary">Save received stock</button>
+      </form>
+    </dialog>
     <dialog class="panel-card" id="adjust-stock-panel" aria-labelledby="adjust-stock-heading"><div class="panel-header"><h3 id="adjust-stock-heading">Adjust stock</h3><button class="btn btn-secondary" id="stock-dialog-close" type="button">Close</button></div><form id="adjust-form" class="panel-form">
       <label for="adjust-product">Product</label><select id="adjust-product" required></select>
       <div class="form-row"><div><label for="adjust-action">Action</label><select id="adjust-action"><option value="increase">+ Add stock</option><option value="decrease">− Reduce stock</option></select></div><div><label for="adjust-quantity">Quantity</label><input id="adjust-quantity" type="number" min="1" max="1000000" required></div></div>
@@ -93,4 +110,4 @@
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
 </main></div><script src="/assets/js/app.js?v=alerts-page-only"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=2" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?v=scan-receive-1" defer></script></body></html>
