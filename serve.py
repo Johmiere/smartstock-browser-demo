@@ -116,6 +116,19 @@ with closing(sqlite3.connect(database)) as db, db:
                     (product.lastrowid, quantity, quantity, product_added, batch_note),
                 )
 
+# Preserve sales linked by product ID after importing the legacy demo SKUs.
+with closing(sqlite3.connect(database)) as db, db:
+    for old_sku, gtin, name in (
+        ("PH-LM-CANTON", "4807770270055", "Lucky Me! Pancit Canton Original 60 g"),
+        ("PH-555-SARD", "0748485200019", "555 Sardines in Tomato Sauce Easy Open 155 g"),
+    ):
+        db.execute(
+            "UPDATE OR IGNORE product SET product_barcode=?, product_name=? "
+            "WHERE product_barcode=? AND store_id IN "
+            "(SELECT store_id FROM store WHERE store_id=1 AND store_name=?)",
+            (gtin, name, old_sku, "Bayanihan Mart (Synthetic Demo)"),
+        )
+
 try:
     uvicorn.run(app, host="0.0.0.0", port=int(os.getenv("PORT", "8000")), proxy_headers=True,
                 forwarded_allow_ips="*", access_log=False)
