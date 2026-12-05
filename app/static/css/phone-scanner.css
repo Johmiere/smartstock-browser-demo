@@ -1,8 +1,8 @@
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   font-family: system-ui, sans-serif;
-  background: #f3f7f5;
-  color: #17362b;
+  background: var(--scanner-bg);
+  color: var(--scanner-ink);
 }
 
 [hidden] { display: none !important; }
@@ -15,9 +15,9 @@ body { margin: 0; }
   padding: 1.5rem 1.125rem max(1.5rem, env(safe-area-inset-bottom));
 }
 
-.brand { margin: 0 0 .35rem; color: #09664e; font-weight: 700; }
+.brand { margin: 0 0 .35rem; color: var(--scanner-link); font-weight: 700; }
 h1 { margin: 0; font-size: clamp(1.55rem, 6vw, 2rem); line-height: 1.2; }
-.connection { margin: .8rem 0 1.25rem; color: #3d5b50; }
+.connection { margin: .8rem 0 1.25rem; color: var(--scanner-muted); }
 .connection[data-state="success"], .message[data-state="success"] { color: #09633f; }
 .connection[data-state="error"], .message[data-state="error"] { color: #9c2535; }
 .message { margin: .9rem 0; overflow-wrap: anywhere; }
@@ -49,28 +49,64 @@ button {
   padding: .6rem .8rem;
   border: 1px solid transparent;
   border-radius: .7rem;
-  background: #146950;
+  background: #006388;
   color: #fff;
   font-weight: 750;
   cursor: pointer;
 }
-button.secondary { border-color: #c8dcd3; background: #e5f1eb; color: #17362b; }
+button.secondary { border-color: var(--scanner-line); background: var(--scanner-field); color: var(--scanner-ink); }
 button:disabled { opacity: .6; cursor: default; }
 button:focus-visible, input:focus-visible, summary:focus-visible {
-  outline: 2px solid #146950;
+  outline: 2px solid #006388;
   outline-offset: 3px;
 }
 
-details { margin-top: 1.2rem; border-top: 1px solid #c8dcd3; }
+details { margin-top: 1.2rem; border-top: 1px solid var(--scanner-line); }
 summary { min-height: 3rem; padding: .75rem 0; cursor: pointer; }
 form { display: grid; gap: .6rem; }
-label { color: #3d5b50; }
+label { color: var(--scanner-muted); }
 input {
   width: 100%;
   min-height: 3rem;
   border: 1px solid #8ba99c;
   border-radius: .7rem;
   padding: .65rem .75rem;
-  background: #fff;
-  color: #17362b;
+  background: var(--scanner-field);
+  color: var(--scanner-ink);
 }
+
+:root {
+  --scanner-bg: #edf2f6;
+  --scanner-surface: #f8fbff;
+  --scanner-ink: #182632;
+  --scanner-muted: #3e5364;
+  --scanner-link: #006388;
+  --scanner-line: #c7d4df;
+  --scanner-field: #f2f6fa;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --scanner-bg: #0b1119;
+  --scanner-surface: #16212d;
+  --scanner-ink: #eef5fa;
+  --scanner-muted: #c0ccd7;
+  --scanner-link: #83e0ff;
+  --scanner-line: #3a5265;
+  --scanner-field: #101923;
+}
+:root[data-theme="light"] { color-scheme: light; }
+body { padding: clamp(.75rem, 4vw, 2rem); }
+.scanner {
+  padding: clamp(1rem, 4vw, 1.75rem);
+  padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+  border: 1px solid var(--scanner-line);
+  border-radius: 1.25rem;
+  background: var(--scanner-surface);
+  box-shadow: 0 .7rem 2rem #0b11191a;
+}
+.scanner header { padding-bottom: 1rem; border-bottom: 1px solid var(--scanner-line); }
+.connection { padding: .75rem; border-radius: .75rem; background: var(--scanner-field); }
+[data-theme="dark"] :is(.connection, .message)[data-state="error"] { color: #ffc3cc; }
+[data-theme="dark"] :is(.connection, .message)[data-state="success"] { color: #a6dec5; }
+.scanner select { min-height: 44px; max-width: 100%; font: inherit; }
+.scanner :is(button, input, select, summary):focus-visible { outline: 2px solid var(--scanner-link); outline-offset: 3px; }
