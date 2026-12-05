@@ -84,7 +84,15 @@
     </section>
     <section class="panel-card"><div class="panel-header"><h3>Best sellers · last 30 days</h3></div><p id="best-sellers-status" class="notice" role="status">Loading best sellers…</p><button type="button" class="btn btn-secondary" data-sales-overview-retry hidden>Retry</button><div class="table-responsive" id="best-sellers"></div></section>
     <section class="panel-card"><div class="panel-header"><h3>Product monitoring</h3><span class="muted-text" id="sales-model-label"></span></div><p id="sales-monitoring-status" class="notice" role="status">Loading product monitoring…</p><button type="button" class="btn btn-secondary" data-sales-overview-retry hidden>Retry</button><div class="table-responsive" id="sales-ai-table"></div></section>
-  </main></div>
-  <script src="/assets/js/vendor/qrcode.js"></script><script src="/assets/js/pos-phone.js"></script><script src="/assets/js/app.js?v=pos-cash-vat-1"></script>
+  <dialog id="sale-confirmation" class="review-dialog" aria-labelledby="sale-confirmation-title">
+  <header class="panel-header"><h3 id="sale-confirmation-title">Record this sale?</h3></header>
+  <p class="pos-total" data-sale-confirmation-total></p>
+  <form method="dialog" class="catalog-actions">
+    <button class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+    <button class="btn btn-primary" value="record">Record sale</button>
+  </form>
+</dialog>
+</main></div>
+  <script src="/assets/js/vendor/qrcode.js"></script><script src="/assets/js/pos-phone.js"></script><script src="/assets/js/app.js?v=pos-confirmation-2"></script>
   <script src="/assets/js/mobile-pos-items.js?v=record-pages-2"></script>
 </body></html>
