@@ -1,0 +1,38 @@
+/* Dashboard layout, scoped to the store overview. */
+.admin-body[data-page="dashboard"] .dashboard-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  gap: 16px;
+  margin-block: 16px;
+  align-items: start;
+}
+.admin-body[data-page="dashboard"] .dashboard-overview-panel {
+  min-width: 0;
+  padding: clamp(14px, 2.2vw, 24px);
+}
+.admin-body[data-page="dashboard"] .dashboard-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block: 8px 0;
+}
+.admin-body[data-page="dashboard"] .dashboard-metrics .metric-card {
+  min-width: 0;
+  padding: clamp(10px, 1.5vw, 15px);
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--workspace-edge, var(--brand-accent));
+  background: linear-gradient(150deg, var(--surface) 54%, var(--accent-soft));
+  overflow-wrap: anywhere;
+}
+.admin-body[data-page="dashboard"] .dashboard-metrics h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  color: var(--link);
+  font-variant-numeric: tabular-nums;
+}
+.admin-body[data-page="dashboard"] .dashboard-chart-link {
+  width: 100%;
+  margin-top: 12px;
+}
+@media (max-width: 840px) {
+  .admin-body[data-page="dashboard"] .dashboard-overview { grid-template-columns: minmax(0, 1fr); }
+}
