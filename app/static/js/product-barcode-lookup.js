@@ -1,3 +1,22 @@
+function scanBatchDetails(value) {
+  const match = /^\(01\)(\d{14})\(17\)(\d{6})(?!\d)|^\](?:d2|C1|Q3)01(\d{14})17(\d{6})/.exec(value);
+  if (!match) return null;
+  const gtin = match[1] || match[3];
+  const encoded = match[2] || match[4];
+  if (!isRetailBarcode(gtin)) return null;
+  const date = "20" + encoded.slice(0, 2) + "-" + encoded.slice(2, 4) + "-" + encoded.slice(4, 6);
+  const parsed = new Date(date + "T00:00:00Z");
+  return {
+    barcode: gtin.startsWith("0") ? gtin.slice(1) : gtin,
+    expiry: !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === date ? date : ""
+  };
+}
+
+function isRetailBarcode(code) {
+  return /^(?:\d{8}|\d{12,14})$/.test(code)
+    && [...code].reverse().reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0) % 10 === 0;
+}
+
 function initProductCatalogLookup(form) {
   const scanButton = document.getElementById("product-lookup-scan");
   if (!scanButton) return;
@@ -7,14 +26,24 @@ function initProductCatalogLookup(form) {
   const lookupButton = document.getElementById("product-barcode-lookup");
   const adjustButton = document.getElementById("product-barcode-adjust");
   const source = document.getElementById("product-barcode-source");
+  const expiry = document.getElementById("product-expiry");
+  const expiryNote = document.getElementById("product-expiry-note");
   let lookupVersion = 0;
+  let lookupTimer;
+  let scannedExpiry = "";
+  let lastLookup = "";
   let suggestedName = "";
   let registeredProduct = null;
 
   function clearBarcodeCheck() {
+    clearTimeout(lookupTimer);
     lookupVersion++;
     if (suggestedName && name.value === suggestedName) name.value = "";
     suggestedName = "";
+    if (scannedExpiry && expiry.value === scannedExpiry) expiry.value = "";
+    scannedExpiry = "";
+    expiryNote.hidden = true;
+    lastLookup = "";
     registeredProduct = null;
     barcode.setCustomValidity("");
     lookupButton.disabled = false;
@@ -23,16 +52,23 @@ function initProductCatalogLookup(form) {
     showMessage(status, "");
   }
 
-  barcode.addEventListener("input", clearBarcodeCheck);
+  barcode.addEventListener("input", () => {
+    clearBarcodeCheck();
+    const code = barcode.value.trim();
+    if (isRetailBarcode(code) || scanBatchDetails(code)) {
+      lookupTimer = setTimeout(() => void lookup(false), 600);
+    }
+  });
   form.addEventListener("reset", clearBarcodeCheck);
   form.closest("dialog").addEventListener("close", () => {
+    clearTimeout(lookupTimer);
     lookupVersion++;
     lookupButton.disabled = false;
   });
   scanButton.addEventListener("click", () => {
     barcode.focus();
     barcode.select();
-    showMessage(status, "Scan with Barcode to PC in Barcode + Enter mode, or type the code and choose Find details.");
+    showMessage(status, "Scan with Barcode to PC or type a retail barcode. Details will load automatically.");
   });
   adjustButton.addEventListener("click", () => {
     if (!registeredProduct) return;
@@ -47,10 +83,21 @@ function initProductCatalogLookup(form) {
     document.getElementById("adjust-stock-panel").showModal();
   });
 
-  async function lookup() {
-    barcode.value = barcode.value.trim();
+  async function lookup(retry) {
+    clearTimeout(lookupTimer);
+    if (lookupButton.disabled) return;
+    const raw = barcode.value.trim();
+    if (raw === lastLookup && (!retry || registeredProduct)) return;
+    const batch = scanBatchDetails(raw);
+    barcode.value = batch?.barcode || raw;
     barcode.setCustomValidity("");
-    if (!barcode.reportValidity() || lookupButton.disabled) return;
+    if (!barcode.reportValidity()) return;
+    if (batch?.expiry && (!expiry.value || expiry.value === scannedExpiry)) {
+      scannedExpiry = batch.expiry;
+      expiry.value = scannedExpiry;
+      expiryNote.hidden = false;
+    }
+    lastLookup = barcode.value;
     const version = ++lookupVersion;
     const originalName = name.value;
     lookupButton.disabled = true;
@@ -92,11 +139,11 @@ function initProductCatalogLookup(form) {
       if (version === lookupVersion) lookupButton.disabled = false;
     }
   }
-  lookupButton.addEventListener("click", lookup);
+  lookupButton.addEventListener("click", () => void lookup(true));
   barcode.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.isComposing) return;
     event.preventDefault();
-    if (!event.repeat) void lookup();
+    if (!event.repeat) void lookup(false);
   });
 }
 
