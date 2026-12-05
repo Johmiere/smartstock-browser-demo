@@ -34,6 +34,17 @@ function initProductCatalogLookup(form) {
   let lastLookup = "";
   let suggestedName = "";
   let registeredProduct = null;
+  const scanEntry = document.getElementById("catalog-scan-product");
+  const addEntry = document.getElementById("catalog-add-product");
+  if (scanEntry && addEntry) {
+    const syncAccess = () => { scanEntry.hidden = addEntry.hidden; };
+    syncAccess();
+    new MutationObserver(syncAccess).observe(addEntry, {attributes: true, attributeFilter: ["hidden"]});
+    scanEntry.addEventListener("click", () => {
+      form.closest("dialog").showModal();
+      scanButton.click();
+    });
+  }
 
   function clearBarcodeCheck() {
     clearTimeout(lookupTimer);
@@ -70,6 +81,60 @@ function initProductCatalogLookup(form) {
     barcode.select();
     showMessage(status, "Scan with Barcode to PC or type a retail barcode. Details will load automatically.");
   });
+  const receiving = document.getElementById("scan-receive-panel");
+  const receiveForm = document.getElementById("scan-receive-form");
+  const receivePrice = document.getElementById("scan-receive-price");
+  const receiveExpiry = document.getElementById("scan-receive-expiry");
+  const receiveQuantity = document.getElementById("scan-receive-quantity");
+  const receiveStatus = document.getElementById("scan-receive-status");
+  let receivingProduct;
+
+  function openReceiving(product) {
+    if (!receiving) return false;
+    receivingProduct = product;
+    receiveForm.reset();
+    receivePrice.placeholder = Number(product.product_price || 0).toFixed(2);
+    receiveExpiry.value = expiry.value;
+    receiveStatus.textContent = "";
+    document.getElementById("scan-receive-product").textContent =
+      product.product_name + " · " + product.product_barcode + " · " + product.product_quantity + " on hand";
+    form.closest("dialog").close();
+    receiving.showModal();
+    receiveQuantity.focus();
+    return true;
+  }
+
+  document.getElementById("scan-receive-close")?.addEventListener("click", () => receiving.close());
+  receiveForm?.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const submit = receiveForm.querySelector('button[type="submit"]');
+    if (!receivingProduct || submit.disabled) return;
+    submit.disabled = true;
+    receiveStatus.textContent = "Saving received stock…";
+    try {
+      await api("/api/products/" + receivingProduct.product_id + "/stock-adjustments", {
+        method: "POST",
+        body: {
+          action: "increase",
+          quantity: Number(receiveQuantity.value),
+          notes: "Received by barcode",
+          expiry_date: receiveExpiry.value || null,
+          ...(receivePrice.value === "" ? {} : {price: receivePrice.value})
+        }
+      });
+    } catch (error) {
+      receiveStatus.textContent = error.message;
+      submit.disabled = false;
+      return;
+    }
+    receiveForm.reset();
+    receiving.close();
+    form.reset();
+    refreshStockAlerts();
+    showMessage(document.getElementById("page-message"), "Received stock saved.", "success");
+    try { await loadProducts(); } finally { submit.disabled = false; }
+  });
+
   adjustButton.addEventListener("click", () => {
     if (!registeredProduct) return;
     const product = document.getElementById("adjust-product");
@@ -108,6 +173,7 @@ function initProductCatalogLookup(form) {
       if (version !== lookupVersion) return;
       if (result.product_id) {
         registeredProduct = result;
+        if (openReceiving(result)) return;
         const message = "Already registered as " + result.product_name + ". Use Adjust stock for a delivery.";
         barcode.setCustomValidity(message);
         adjustButton.hidden = false;
