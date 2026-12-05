@@ -11,8 +11,7 @@
         <h3 id="catalog-heading">Products</h3>
         <div class="catalog-actions">
           <button class="btn btn-secondary" type="button" data-stock-dialog="increase" aria-haspopup="dialog">Adjust Stock</button>
-          <button id="catalog-scan-product" class="btn btn-primary" type="button" aria-haspopup="dialog" hidden>Scan product</button>
-          <button id="catalog-add-product" class="btn btn-primary" type="button" aria-haspopup="dialog" hidden>Add product</button>
+          <button id="catalog-add-product" class="btn btn-primary" type="button" aria-haspopup="dialog" hidden>Scan or add product</button>
         </div>
       </div>
       <div class="catalog-filters" role="group" aria-label="Product filters">
@@ -32,10 +31,11 @@
       <div class="table-responsive" id="products-table"></div>
       <p id="mobile-item-empty" class="mobile-catalog-empty muted-text" hidden>No items match this filter. Try a different status.</p>
     </section>
-    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><form id="product-form" class="panel-form">
+    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Scan or add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><form id="product-form" class="panel-form">
+      <p class="muted-text">Scan or type a barcode. If you’re adding a new item, fill in any missing details below.</p>
       <div class="form-row">
         <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="120" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
-        <div class="align-end"><button class="btn btn-secondary" id="product-lookup-scan" type="button">Scan barcode</button> <button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find details</button></div>
+        <div class="align-end"><button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find details</button></div>
       </div>
       <p class="notice" id="product-barcode-status" role="status"></p>
       <p class="muted-text" id="product-barcode-source" hidden>Product details from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>. Pack size describes one package. Enter stock as the number of packages when sold per piece.</p>
@@ -55,7 +55,8 @@
     <dialog class="panel-card" id="scan-receive-panel" aria-labelledby="scan-receive-title">
       <div class="panel-header"><h3 id="scan-receive-title">Receive scanned product</h3>
         <button type="button" class="btn btn-secondary" id="scan-receive-close">Close</button></div>
-      <p id="scan-receive-product"></p>
+      <h4 id="scan-receive-product"></h4>
+      <dl class="product-overview" id="scan-receive-details"></dl>
       <form class="panel-form" id="scan-receive-form">
         <label for="scan-receive-quantity">Quantity received</label>
         <input id="scan-receive-quantity" type="number" min="1" max="1000000" required>
@@ -110,4 +111,4 @@
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
 </main></div><script src="/assets/js/app.js?v=alerts-page-only"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=scan-receive-1" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?v=single-entry-1" defer></script></body></html>
