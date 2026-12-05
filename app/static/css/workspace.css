@@ -800,11 +800,33 @@ body.admin-body {
 #online-payment[hidden], #cash-payment[hidden] { display: none; }
 #online-payment input[type=checkbox] { width: auto; min-height: 0; }
 #payment-qr-image { background: white; padding: .5rem; max-width: 100%; height: auto; }
-#sale-receipt { width: min(28rem, calc(100% - 2rem)); max-height: 90dvh; }
-.receipt-printer-slot { height: .65rem; border-radius: 1rem; margin-top: 1rem; background: #050c14; box-shadow: inset 0 1px 0 #597488; }
-.receipt-paper-window { margin: -.15rem .65rem 1rem; }
-#sale-receipt-details { margin: 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.6; color: #102031; background: #f7fafc; border-bottom: 4px dotted #98abba; }
+#sale-receipt { width: min(27rem, calc(100% - 2rem)); max-height: 90dvh; padding: clamp(1rem, 4vw, 1.5rem); }
+.receipt-heading { display: flex; align-items: center; gap: .65rem; margin-bottom: 1rem; }
+.receipt-heading h3 { margin: 0; }
+.receipt-check { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: #d7f8e9; color: #075944; font-weight: 800; }
+.receipt-printer { position: relative; z-index: 1; display: flex; align-items: center; gap: .65rem; padding: .7rem .8rem; border: 1px solid #496579; border-radius: .65rem; background: linear-gradient(#253c4f, #101d2a); box-shadow: 0 4px 7px #08101977; }
+.receipt-printer-light { width: .45rem; height: .45rem; flex: none; border-radius: 50%; background: #80ecc5; box-shadow: 0 0 9px #80ecc580; }
+.receipt-printer-slot { flex: 1; height: .4rem; border-radius: 1rem; background: #050c14; box-shadow: 0 1px #557184; }
+.receipt-paper-window { display: grid; grid-template-rows: 1fr; margin: -.4rem .95rem 1rem 2rem; }
+.receipt-paper { min-height: 0; overflow: hidden; background: #f6fafc; color: #162b3a; box-shadow: 0 8px 18px #08101935; clip-path: polygon(0 0,100% 0,100% calc(100% - 5px), 98% 100%,96% calc(100% - 5px),94% 100%,92% calc(100% - 5px),90% 100%,88% calc(100% - 5px),86% 100%,84% calc(100% - 5px),82% 100%,80% calc(100% - 5px),78% 100%,76% calc(100% - 5px),74% 100%,72% calc(100% - 5px),70% 100%,68% calc(100% - 5px),66% 100%,64% calc(100% - 5px),62% 100%,60% calc(100% - 5px),58% 100%,56% calc(100% - 5px),54% 100%,52% calc(100% - 5px),50% 100%,48% calc(100% - 5px),46% 100%,44% calc(100% - 5px),42% 100%,40% calc(100% - 5px),38% 100%,36% calc(100% - 5px),34% 100%,32% calc(100% - 5px),30% 100%,28% calc(100% - 5px),26% 100%,24% calc(100% - 5px),22% 100%,20% calc(100% - 5px),18% 100%,16% calc(100% - 5px),14% 100%,12% calc(100% - 5px),10% 100%,8% calc(100% - 5px),6% 100%,4% calc(100% - 5px),2% 100%,0 calc(100% - 5px)); }
+.receipt-paper header { text-align: center; padding: 1rem .85rem .6rem; }
+.receipt-paper header p { margin: .25rem 0 0; font-size: .85rem; color: #415b6b; }
+.receipt-items { margin: 0 .85rem; padding: .6rem 0; border-block: 1px dashed #9aafbc; list-style: none; max-height: 30dvh; overflow: auto; overflow-wrap: anywhere; }
+.receipt-items li + li { margin-top: .25rem; }
+.receipt-totals { margin: 0; padding: .5rem .85rem 1rem; }
+.receipt-totals div { display: flex; justify-content: space-between; gap: .45rem; padding: .2rem 0; }
+.receipt-totals dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+.receipt-totals .receipt-total { margin-block: .25rem; border-top: 1px dashed #9aafbc; padding-top: .5rem; font-size: 1.13rem; font-weight: 800; }
+#sale-receipt form button { width: 100%; }
 @media (prefers-reduced-motion: no-preference) {
-  #sale-receipt[open] .receipt-paper-window { animation: smartstock-receipt-print .95s cubic-bezier(.22,.7,.28,1) both; }
-  @keyframes smartstock-receipt-print { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+  #sale-receipt[open] .receipt-paper-window { animation: receipt-feed 1.35s both; }
+  #sale-receipt[open] .receipt-printer-light { animation: receipt-print-light .3s alternate 4; }
+  @keyframes receipt-feed {
+    0%, 10% { grid-template-rows: 0fr; opacity: 0; }
+    31%, 39% { grid-template-rows: .34fr; opacity: 1; }
+    61%, 68% { grid-template-rows: .7fr; }
+    91% { grid-template-rows: 1fr; transform: translateY(2px); }
+    100% { grid-template-rows: 1fr; transform: translateY(0); }
+  }
+  @keyframes receipt-print-light { from { opacity: .35; } to { opacity: 1; } }
 }
