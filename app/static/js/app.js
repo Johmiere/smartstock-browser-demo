@@ -944,12 +944,65 @@ async function loadSalesPage() {
   const change = document.getElementById('cash-change');
   const vat = document.getElementById('vat-preview-mode');
   const vatStatus = document.getElementById('vat-preview-result');
+  const paymentMethod = document.getElementById('payment-method');
+  const online = document.getElementById('online-payment');
+  const onlineReceived = document.getElementById('online-received');
+  const qrStatus = document.getElementById('payment-qr-status');
+  const qrImage = document.getElementById('payment-qr-image');
+  const qrSave = document.getElementById('payment-qr-save');
+  const receipt = document.getElementById('sale-receipt');
+  let qrAvailable = false;
+  function showQr(result) {
+    qrAvailable = result.available;
+    document.getElementById('payment-qr-editor').hidden = !result.can_edit;
+    if (qrAvailable) qrImage.src = '/api/store/payment-qr/image?v=' + Date.now();
+    qrImage.hidden = !qrAvailable;
+    qrStatus.textContent = qrAvailable ? 'Scan using a compatible banking or wallet app. Check the payment in your store account before recording the sale.' : 'No store payment QR is set. The store owner can upload one.';
+    updatePayment();
+  }
+  qrImage.addEventListener('error', () => {
+    qrAvailable = false;
+    qrImage.hidden = true;
+    qrStatus.textContent = 'The payment QR could not be displayed. Try reopening Online payment or uploading a new PNG.';
+    updatePayment();
+  });
+  paymentMethod.addEventListener('change', async () => {
+    onlineReceived.checked = false;
+    if (paymentMethod.value === 'online') {
+      qrAvailable = false;
+      qrStatus.textContent = 'Checking the store payment QR…';
+      updatePayment();
+      try { showQr(await api('/api/store/payment-qr', {timeoutMs: 10000})); }
+      catch (error) { qrStatus.textContent = error.message; }
+    }
+    updatePayment();
+  });
+  onlineReceived.addEventListener('change', updatePayment);
+  qrSave.addEventListener('click', async () => {
+    const input = document.getElementById('payment-qr-file');
+    if (!input.files.length) { qrStatus.textContent = 'Choose the PNG image of your store’s payment QR.'; return; }
+    const body = new FormData();
+    body.append('file', input.files[0]);
+    qrSave.disabled = true;
+    try {
+      showQr(await api('/api/store/payment-qr', {method: 'POST', body, timeoutMs: 15000}));
+      input.value = '';
+      onlineReceived.checked = false;
+      updatePayment();
+    } catch (error) { qrStatus.textContent = error.message; }
+    finally { qrSave.disabled = false; }
+  });
   let totalCents = 0;
   const pesos = cents => '₱' + (cents / 100).toFixed(2);
   function updatePayment() {
     if (!cash || !vat) return true;
     const paid = Math.round(cash.valueAsNumber * 100);
-    const covered = cash.validity.valid && Number.isSafeInteger(paid) && paid >= totalCents;
+    const isOnline = paymentMethod.value === 'online';
+    const covered = isOnline ? qrAvailable && onlineReceived.checked : cash.validity.valid && Number.isSafeInteger(paid) && paid >= totalCents;
+    online.hidden = !isOnline;
+    document.getElementById('cash-payment').hidden = isOnline;
+    paymentMethod.disabled = Boolean(pending);
+    onlineReceived.disabled = Boolean(pending) || !qrAvailable;
     cash.disabled = Boolean(pending);
     change.textContent = !cart.length ? '' : covered ? 'Change: ' + pesos(paid - totalCents) : 'Enter cash that covers the total.';
     complete.disabled = sending || lookingUp || !cart.length || (!pending && !covered);
@@ -1066,12 +1119,14 @@ async function loadSalesPage() {
     const retrying = Boolean(pending);
     if (!retrying) {
       if (!updatePayment()) return;
-      if (!await confirmSale()) return;
+      if (!await confirmSale() || !updatePayment()) return;
       pending = {
         checkout_id: newCheckoutId(),
         items: cart.map(function (line) { return { product_id: line.product.product_id, quantity: line.quantity }; }),
         discount_type: discount.value,
-        discount_reference: reference.value
+        discount_reference: reference.value,
+        payment_method: paymentMethod.value,
+        cash_cents: paymentMethod.value === "cash" ? Math.round(cash.valueAsNumber * 100) : null
       };
       phoneScanner?.pauseForCheckout();
       pcScanner?.pauseForCheckout();
@@ -1081,8 +1136,22 @@ async function loadSalesPage() {
     try {
       const result = await api("/api/sales", { method: "POST", body: pending });
       if (!result.transaction_id) throw new Error("Checkout confirmation was unavailable.");
+      const paidCents = pending.cash_cents;
+      const receiptLines = cart.map(line => line.quantity + ' × ' + line.product.product_name);
+      document.getElementById('sale-receipt-details').textContent = [
+        'Receipt #' + result.transaction_id, '', ...receiptLines, '',
+        'Subtotal  ' + pesos(Math.round(result.subtotal * 100)),
+        'Discount  ' + pesos(Math.round(result.discount * 100)),
+        'Total  ' + pesos(Math.round(result.total * 100)),
+        paidCents === null ? 'Online payment · Confirmed by cashier' : 'Cash received  ' + pesos(paidCents),
+        ...(paidCents === null ? [] : ['Change  ' + pesos(paidCents - Math.round(result.total * 100))])
+      ].join('\n');
       pending = null;
       cart = [];
+      onlineReceived.checked = false;
+      const mobileCart = document.getElementById('mobile-pos-cart');
+      if (mobileCart?.open) mobileCart.close();
+      receipt.showModal();
       preview.textContent = "Scan a barcode or type it and press Enter.";
       preview.className = "muted-text";
       reference.value = "";
@@ -1104,7 +1173,7 @@ async function loadSalesPage() {
     } finally {
       sending = false;
       updateControls();
-      if (!pending) barcode.focus();
+      if (!pending && !receipt.open) barcode.focus();
     }
   });
   document.getElementById("sales-filter-form").addEventListener("submit", function (event) {
