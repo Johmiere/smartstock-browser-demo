@@ -751,7 +751,7 @@ def public_product_details(barcode: str) -> dict:
     try:
         response = httpx.get(
             f"https://world.openfoodfacts.org/api/v2/product/{barcode}",
-            params={"fields": "product_name,brands,quantity"},
+            params={"fields": "product_name,brands,quantity,categories_tags"},
             headers={"User-Agent": "SmartStockAI/1.0 (github.com/Johmiere/smartstock-browser-demo)"},
             timeout=3.0,
         )
@@ -774,7 +774,14 @@ def public_product_details(barcode: str) -> dict:
     size = label("quantity", 44)
     if not any((name, brand, size)):
         return {"status": "not_found"}
-    return {"status": "found", "name": name, "brand": brand, "pack_size": size}
+    tags = product.get("categories_tags")
+    tags = {tag for tag in tags if isinstance(tag, str)} if isinstance(tags, list) else set()
+    category = (
+        "Non-Food" if "en:non-food-products" in tags
+        else "Beverage" if "en:beverages" in tags
+        else "Food" if tags else None
+    )
+    return {"status": "found", "name": name, "brand": brand, "pack_size": size, "category": category}
 
 
 @app.get("/api/products/lookup")
