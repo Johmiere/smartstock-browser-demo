@@ -185,7 +185,7 @@ function initProductCatalogLookup(form) {
     lookupButton.disabled = true;
     showMessage(status, "Looking up barcode…");
     try {
-      const result = await api("/api/products/lookup?catalog=true&barcode=" +
+      const result = await api("/api/products/lookup?barcode=" +
         encodeURIComponent(barcode.value), {timeoutMs: 6500});
       if (version !== lookupVersion) return;
       if (result.product_id) {
@@ -195,37 +195,11 @@ function initProductCatalogLookup(form) {
         barcode.setCustomValidity(message);
         adjustButton.hidden = false;
         showMessage(status, message);
-      } else if (result.status === "found") {
-        const brand = result.brand?.split(",")[0].trim();
-        let label = result.name || "";
-        if (label && brand && !label.toLowerCase().includes(brand.toLowerCase())) label = brand + " " + label;
-        const size = result.pack_size || "";
-        if (category && !manualCategory && [...category.options].some(option => option.value === result.category)) {
-          category.value = result.category;
-          suggestedCategory = result.category;
-        }
-        if (packSize && size) {
-          packSize.textContent = "Pack size: " + size + ". Use pieces when selling this product by pack.";
-          packSize.hidden = false;
-        }
-        const compact = (value) => value.toLowerCase().replace(/\s+/g, "");
-        if (label && size && !compact(label).includes(compact(size)) && label.length + size.length < name.maxLength) {
-          label += " " + size;
-        }
-        if (label && name.value === originalName && (!originalName || originalName === suggestedName)) {
-          suggestedName = label.slice(0, name.maxLength);
-          name.value = suggestedName;
-        }
-        const details = [result.name, result.brand, size].filter(Boolean).join(" · ");
-        source.hidden = false;
-        showMessage(status, details + ". Review the package details, then enter your price and stock.");
-      } else {
-        showMessage(status, result.status === "unavailable"
-          ? "Public lookup is unavailable. Your barcode is ready for manual entry."
-          : "No product details found. Enter the details manually and save this barcode.");
       }
     } catch (error) {
-      if (version === lookupVersion) showMessage(status, "Lookup unavailable. You can still enter details manually.", "error");
+      if (version !== lookupVersion) return;
+      if (error.status === 404) showMessage(status, "New barcode. Enter the product details below, then save.");
+      else showMessage(status, "Could not check inventory. Select Find details to retry.", "error");
     } finally {
       if (version === lookupVersion) lookupButton.disabled = false;
     }
