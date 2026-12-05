@@ -841,3 +841,11 @@ body.admin-body {
 
 fieldset#new-product-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
 fieldset#new-product-fields[hidden] { display: none; }
+
+.product-entry-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .5rem; margin: .75rem 0; }
+.product-entry-choices button[aria-pressed="true"] { color: var(--link); background: var(--accent-soft); box-shadow: inset 0 -2px currentColor; }
+#product-entry-scanner { margin-block: .5rem; }
+#product-entry-scanner[hidden], #product-entry-register[hidden], #product-barcode-lookup[hidden] { display: none; }
+
+.product-entry-code:has(#product-barcode-lookup[hidden]) { grid-template-columns: minmax(0, 1fr); }
+.product-entry-code .align-end:has(#product-barcode-lookup[hidden]) { display: none; }
