@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=scan-or-register-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=clickable-cards"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=product-entry-choices-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=clickable-cards"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"></head>
 <body class="admin-body" data-page="products">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell"><aside class="sidebar"><a class="brand brand-home" href="/daily-digest.html" aria-label="Smart Stock AI, Daily Digest"><div class="brand-logo" aria-hidden="true">SS</div><div><h1>Smart Stock AI</h1><p>Inventory &amp; POS</p></div></a><div class="profile-card"><div class="profile-avatar" id="avatar">S</div><div><strong id="profile-name">Loading…</strong><p id="profile-role">Store</p></div></div><nav class="menu" aria-label="Main navigation"><a class="menu-item" href="/daily-digest.html">Daily Digest</a><a class="menu-item" href="/dashboard.html">Dashboard</a><a class="menu-item" href="/low-stock.html">Low Stock Alerts</a><a class="menu-item" href="/sales.html">Sales Transactions</a><a class="menu-item" href="/reorder.html">Suggested Purchase Orders</a><a class="menu-item active" aria-current="page" href="/products.html">Product Maintenance</a><a class="menu-item" href="/stock-history.html">Stock History</a><a class="menu-item" href="/reports.html">Reports &amp; AI</a><a class="menu-item" href="/users.html">User Management</a></nav></aside>
@@ -31,7 +31,12 @@
       <div class="table-responsive" id="products-table"></div>
       <p id="mobile-item-empty" class="mobile-catalog-empty muted-text" hidden>No items match this filter. Try a different status.</p>
     </section>
-    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Scan or add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><button id="phone-scan-start" class="btn btn-secondary" type="button" aria-controls="phone-scan-panel" aria-expanded="false" disabled>Connect phone</button>
+    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Scan or add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div>
+<div class="product-entry-choices" role="group" aria-label="Product entry options">
+  <button type="button" class="btn btn-secondary" id="product-entry-find" aria-pressed="true">Find existing product</button>
+  <button type="button" class="btn btn-secondary" id="product-entry-manual" aria-pressed="false">Add new product manually</button>
+</div>
+<div id="product-entry-scanner"><button id="phone-scan-start" class="btn btn-secondary" type="button" aria-controls="phone-scan-panel" aria-expanded="false" disabled>Connect phone</button>
 <section id="phone-scan-panel" class="pos-phone-panel" aria-label="Phone scanner" hidden>
   <p id="phone-scan-status" class="notice" role="status"></p>
   <div id="phone-scan-pairing" class="pos-phone-pairing" hidden>
@@ -45,16 +50,17 @@
     </div>
   </div>
   <p id="phone-scan-result" class="notice" role="status" hidden></p>
-</section>
+</section></div>
 <form id="product-form" class="panel-form">
-      <p class="muted-text">Scan or enter a barcode to find an existing product or register a new one.</p>
-      <div class="form-row">
+      <p class="muted-text" id="product-entry-hint">Scan with your phone or enter the barcode or SKU to pull up a product already in your store.</p>
+      <div class="form-row product-entry-code">
         <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="120" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
-        <div class="align-end"><button class="btn btn-secondary" id="product-barcode-lookup" type="button">Check barcode</button></div>
+        <div class="align-end"><button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find product</button></div>
       </div>
       <p class="notice" id="product-barcode-status" role="status"></p>
       <p class="muted-text" id="product-barcode-source" hidden>Product details from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>. Pack size describes one package. Enter stock as the number of packages when sold per piece.</p>
-      <button class="btn btn-secondary" id="product-barcode-adjust" type="button" hidden>Adjust stock</button>
+      <button class="btn btn-secondary" id="product-barcode-adjust" type="button" hidden>Receive existing stock</button>
+      <button class="btn btn-primary" id="product-entry-register" type="button" hidden>Add this as a new product</button>
       <fieldset id="new-product-fields" class="panel-form" hidden disabled>
       <label for="product-name">Product name</label><input id="product-name" maxlength="100" required>
       <div class="form-row"><div><label for="product-category">Category</label><select id="product-category"><option>Food</option><option>Non-Food</option><option>Beverage</option><option>Other</option></select></div><div><label for="product-unit">Selling unit</label><select id="product-unit"><option>pieces</option><option>grams</option><option>kilograms</option><option>milliliters</option><option>liters</option></select></div></div>
@@ -131,4 +137,4 @@
 </main></div><script src="/assets/js/app.js?v=compact-toast-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
 <script src="/assets/js/vendor/qrcode.js"></script>
 <script src="/assets/js/pos-phone.js?v=product-pairing"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=scan-or-register-1" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?v=product-entry-choices-1" defer></script></body></html>
