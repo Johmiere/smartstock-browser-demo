@@ -250,7 +250,13 @@
         if (title === 'Admin') {
           const settings = trigger.cloneNode();
           settings.className = 'menu-item ss-nav-settings';
-          settings.textContent = '⚙ Settings';
+          const icon = document.createElement('span');
+          icon.className = 'menu-icon';
+          icon.setAttribute('aria-hidden', 'true');
+          icon.textContent = '⚙';
+          const label = document.createElement('span');
+          label.textContent = 'Settings';
+          settings.append(icon, label);
           settings.addEventListener('click', open);
           group.append(settings);
         }
