@@ -1061,11 +1061,22 @@ async function loadSalesPage() {
     }
   });
   discount.addEventListener("change", updateControls);
+  const confirmation = document.getElementById("sale-confirmation");
+  function confirmSale() {
+    return new Promise(resolve => {
+      confirmation.returnValue = "cancel";
+      confirmation.querySelector("[data-sale-confirmation-total]").textContent =
+        document.getElementById("cart-total").textContent;
+      confirmation.addEventListener("close", () => resolve(confirmation.returnValue === "record"), { once: true });
+      confirmation.showModal();
+    });
+  }
   complete.addEventListener("click", async function () {
+    if (sending || confirmation.open) return;
     const retrying = Boolean(pending);
     if (!retrying) {
       if (!updatePayment()) return;
-      if (!confirm("Record this sale?")) return;
+      if (!await confirmSale()) return;
       pending = {
         checkout_id: newCheckoutId(),
         items: cart.map(function (line) { return { product_id: line.product.product_id, quantity: line.quantity }; }),
