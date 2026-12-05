@@ -470,22 +470,20 @@ def static_page(page: str, request: Request, db: Session = Depends(get_db)) -> R
     if page in {"users", "reports"}:
         require_owner(current_user(request, db))
     path = STATIC_DIR / f"{page}.html"
-    show_movers = movers.enabled and page == "low-stock"
-    show_expiry = expiry_view.enabled and page in expiry_view.PAGES
-    if show_movers or show_expiry:
-        markup = path.read_text(encoding="utf-8")
-        if show_movers:
-            markup = movers.mount_assets(markup)
-        if show_expiry:
-            markup = expiry_view.mount_assets(markup)
-        return adaptive_navigation_page(markup) if ADAPTIVE_NAVIGATION_ENABLED else HTMLResponse(markup)
-    if ADAPTIVE_NAVIGATION_ENABLED and page != "phone-scanner":
-        markup = (confidence_page(path).body.decode("utf-8") if page == "reorder" and CONFIDENCE_ENABLED
-                  else path.read_text(encoding="utf-8"))
-        return adaptive_navigation_page(markup)
+    if page == "phone-scanner":
+        return FileResponse(path)
+
     if page == "reorder" and CONFIDENCE_ENABLED:
-        return confidence_page(path)
-    return FileResponse(path)
+        markup = confidence_page(path).body.decode("utf-8")
+    else:
+        markup = path.read_text(encoding="utf-8")
+    if movers.enabled and page == "low-stock":
+        markup = movers.mount_assets(markup)
+    if expiry_view.enabled and page in expiry_view.PAGES:
+        markup = expiry_view.mount_assets(markup)
+    markup = markup.replace("workspace-settings.js?v=gear-only", "workspace-settings.js?v=grouped-sidebar-2")
+    markup = re.sub(r"calm-palette.css(?:?v=[^"]*)?", "calm-palette.css?v=grouped-sidebar-2", markup)
+    return adaptive_navigation_page(markup) if ADAPTIVE_NAVIGATION_ENABLED else HTMLResponse(markup)
 
 
 @app.get("/api/health")
