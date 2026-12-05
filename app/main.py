@@ -481,8 +481,8 @@ def static_page(page: str, request: Request, db: Session = Depends(get_db)) -> R
         markup = movers.mount_assets(markup)
     if expiry_view.enabled and page in expiry_view.PAGES:
         markup = expiry_view.mount_assets(markup)
-    markup = markup.replace("workspace-settings.js?v=gear-only", "workspace-settings.js?v=grouped-sidebar-5")
-    markup = markup.replace("calm-palette.css?v=opposite-sidebar", "calm-palette.css?v=grouped-sidebar-5")
+    markup = markup.replace("workspace-settings.js?v=gear-only", "workspace-settings.js?v=grouped-sidebar-6")
+    markup = markup.replace("calm-palette.css?v=opposite-sidebar", "calm-palette.css?v=grouped-sidebar-6")
     return adaptive_navigation_page(markup) if ADAPTIVE_NAVIGATION_ENABLED else HTMLResponse(markup)
 
 
