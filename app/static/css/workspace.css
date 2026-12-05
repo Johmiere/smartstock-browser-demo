@@ -838,3 +838,6 @@ body.admin-body {
   }
   @keyframes receipt-print-light { from { opacity: .35; } to { opacity: 1; } }
 }
+
+fieldset#new-product-fields { border: 0; padding: 0; margin: 0; min-width: 0; }
+fieldset#new-product-fields[hidden] { display: none; }
