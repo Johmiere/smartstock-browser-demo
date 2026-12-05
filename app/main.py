@@ -1217,9 +1217,10 @@ def previous_checkout(
 ) -> dict | None:
     receipt = db.execute(
         text(
-            "SELECT transaction_id, users_id, checkout_fingerprint, subtotal, "
-            "discount_amount, total_amount FROM sale_transaction "
-            "WHERE store_id=:store_id AND checkout_id=:checkout_id"
+            "SELECT t.transaction_id, t.users_id, t.checkout_fingerprint, t.subtotal, "
+            "t.discount_amount, t.total_amount, t.discount_type, t.created_at, p.method AS payment_method "
+            "FROM sale_transaction t LEFT JOIN sale_payment p ON p.transaction_id = t.transaction_id "
+            "WHERE t.store_id=:store_id AND t.checkout_id=:checkout_id"
         ),
         {"store_id": store_id, "checkout_id": checkout_id},
     ).mappings().first()
@@ -1240,6 +1241,9 @@ def previous_checkout(
         "subtotal": float(receipt["subtotal"]),
         "discount": float(receipt["discount_amount"]),
         "total": float(receipt["total_amount"]),
+        "discount_type": receipt["discount_type"],
+        "payment_method": receipt["payment_method"],
+        "sold_at": datetime.fromisoformat(str(receipt["created_at"])).astimezone().isoformat(),
         "message": "This sale was already recorded.",
     }
 
@@ -1413,6 +1417,9 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
             "subtotal": float(subtotal),
             "discount": float(discount),
             "total": float(total),
+            "discount_type": payload.discount_type,
+            "payment_method": payload.payment_method,
+            "sold_at": sale_time.astimezone().isoformat(),
             "message": "Sale completed and stock was deducted from the nearest-expiry batches.",
         }
     except HTTPException:
