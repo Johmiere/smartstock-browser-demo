@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=brand-home-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=teal-bars-1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=focus-3"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=brand-home-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=clickable-cards"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"><script defer src="/assets/js/chart-motion.js?v=1"></script><link rel="stylesheet" href="/assets/css/dashboard-overview.css?v=1"></head>
 <body class="admin-body" data-page="dashboard">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -16,14 +16,28 @@
           <a href="/low-stock.html?alert=reorder"><span>↓ Reorder review</span><strong id="priority-reorder">—</strong></a>
         </div>
       </section>
-      <div class="metrics-grid">
-        <article class="metric-card"><p>Units sold</p><h2 id="weekly-sales">—</h2><span class="metric-tag">Last 7 days</span></article>
-        <article class="metric-card"><p>Sale lines</p><h2 id="weekly-orders">—</h2><span class="metric-tag">Last 7 days</span></article>
-        <article class="metric-card"><p>Products</p><h2 id="products-count">—</h2><span class="metric-tag">Active catalog</span></article>
-        <article class="metric-card"><p>Units on hand</p><h2 id="stock-units">—</h2><span class="metric-tag">Across all batches</span></article>
-      </div>
-      <div class="compact-tasks" aria-label="Dashboard details">
-        <button type="button" class="compact-task" data-review-open="dashboard-sales-dialog"><strong>Sales activity</strong><span>7-day sales chart</span></button>
+      <div class="dashboard-overview">
+        <section class="panel-card dashboard-overview-panel" aria-labelledby="dashboard-sales-heading">
+          <div class="panel-header">
+            <div><h3 id="dashboard-sales-heading">Sales activity</h3><p class="muted-text">Last 7 days</p></div>
+          </div>
+          <div class="metrics-grid dashboard-metrics">
+            <article class="metric-card"><p>Units sold</p><h2 id="weekly-sales">—</h2></article>
+            <article class="metric-card"><p>Sale lines</p><h2 id="weekly-orders">—</h2></article>
+          </div>
+          <button type="button" class="compact-task dashboard-chart-link" data-review-open="dashboard-sales-dialog">
+            <strong>View daily sales chart</strong><span>Units sold per day</span>
+          </button>
+        </section>
+        <section class="panel-card dashboard-overview-panel" aria-labelledby="dashboard-stock-heading">
+          <div class="panel-header">
+            <div><h3 id="dashboard-stock-heading">Inventory summary</h3><p class="muted-text">Current store stock</p></div>
+          </div>
+          <div class="metrics-grid dashboard-metrics">
+            <article class="metric-card"><p>Products</p><h2 id="products-count">—</h2><span class="metric-tag">Active catalog</span></article>
+            <article class="metric-card"><p>Units on hand</p><h2 id="stock-units">—</h2><span class="metric-tag">Across all batches</span></article>
+          </div>
+        </section>
       </div>
       <dialog id="dashboard-sales-dialog" class="review-dialog" aria-labelledby="dashboard-sales-title">
         <header class="review-dialog-header"><h3 id="dashboard-sales-title">Sales activity · Last 7 days</h3><button type="button" class="btn btn-secondary" data-review-close>Close</button></header>
