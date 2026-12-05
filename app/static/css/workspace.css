@@ -795,3 +795,16 @@ body.admin-body {
 .stock-review-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .inventory-overview .panel-header { flex-wrap: wrap; gap: 8px; }
 .inventory-overview .watch-stats dd { margin-inline-start: auto; }
+
+#online-payment { display: grid; gap: .65rem; padding: .75rem; border: 1px solid currentColor; border-radius: .75rem; }
+#online-payment[hidden], #cash-payment[hidden] { display: none; }
+#online-payment input[type=checkbox] { width: auto; min-height: 0; }
+#payment-qr-image { background: white; padding: .5rem; max-width: 100%; height: auto; }
+#sale-receipt { width: min(28rem, calc(100% - 2rem)); max-height: 90dvh; }
+.receipt-printer-slot { height: .65rem; border-radius: 1rem; margin-top: 1rem; background: #050c14; box-shadow: inset 0 1px 0 #597488; }
+.receipt-paper-window { margin: -.15rem .65rem 1rem; }
+#sale-receipt-details { margin: 0; padding: 1rem; white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.6; color: #102031; background: #f7fafc; border-bottom: 4px dotted #98abba; }
+@media (prefers-reduced-motion: no-preference) {
+  #sale-receipt[open] .receipt-paper-window { animation: smartstock-receipt-print .95s cubic-bezier(.22,.7,.28,1) both; }
+  @keyframes smartstock-receipt-print { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+}
