@@ -1009,10 +1009,14 @@ def adjust_stock(
     db: Session = Depends(get_db),
 ) -> dict:
     require_csrf(request)
+    if payload.price is not None and payload.action != "increase":
+        raise HTTPException(422, "Price can only be set when receiving stock.")
     if payload.action == "decrease" and not (payload.notes or "").strip():
         raise HTTPException(422, "Enter a reason for reducing stock.")
     user = current_user(request, db)
     store_id = int(user["store_id"])
+    if payload.price is not None:
+        require_owner(user)
     try:
         product_row = db.execute(
             text(
@@ -1048,8 +1052,9 @@ def adjust_stock(
             )
             batch_id = int(batch_result.lastrowid)
             db.execute(
-                text("UPDATE product SET product_quantity = :quantity WHERE product_id = :id"),
-                {"quantity": after, "id": product_id},
+                text("UPDATE product SET product_quantity = :quantity, "
+                     "product_price = COALESCE(:price, product_price) WHERE product_id = :id AND store_id = :store"),
+                {"quantity": after, "price": str(payload.price) if payload.price is not None else None, "id": product_id, "store": store_id},
             )
             db.execute(
                 text(

@@ -74,6 +74,8 @@ class StockAdjustment(BaseModel):
     notes: str = Field(default="", max_length=180)
     expiry_date: date | None = None
 
+    price: Decimal | None = Field(default=None, ge=0, max_digits=10, decimal_places=2)
+
 
 class SaleLine(BaseModel):
     product_id: int | None = Field(default=None, gt=0)
