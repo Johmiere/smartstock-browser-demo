@@ -740,8 +740,45 @@ def product_sale_type(product: dict, sale_date: date) -> SaleType:
     return "general"
 
 
+def public_product_details(barcode: str) -> dict:
+    # Only send a valid retail GTIN to the public catalog. Store SKUs stay local.
+    if not re.fullmatch(r"[0-9]{8}|[0-9]{12,14}", barcode):
+        return {"status": "manual"}
+    checksum = sum(int(digit) * (3 if index % 2 else 1)
+                   for index, digit in enumerate(reversed(barcode)))
+    if checksum % 10:
+        return {"status": "manual"}
+    try:
+        response = httpx.get(
+            f"https://world.openfoodfacts.org/api/v2/product/{barcode}",
+            params={"fields": "product_name,brands,quantity"},
+            headers={"User-Agent": "SmartStockAI/1.0 (github.com/Johmiere/smartstock-browser-demo)"},
+            timeout=3.0,
+        )
+        if response.status_code == 404:
+            return {"status": "not_found"}
+        response.raise_for_status()
+        payload = response.json()
+        product = payload.get("product") if isinstance(payload, dict) else None
+        if not isinstance(product, dict):
+            return {"status": "not_found"}
+    except (httpx.HTTPError, ValueError):
+        return {"status": "unavailable"}
+
+    def label(field: str, limit: int) -> str:
+        value = product.get(field)
+        return " ".join(value.split())[:limit] if isinstance(value, str) else ""
+
+    name = label("product_name", 100)
+    brand = label("brands", 100)
+    size = label("quantity", 44)
+    if not any((name, brand, size)):
+        return {"status": "not_found"}
+    return {"status": "found", "name": name, "brand": brand, "pack_size": size}
+
+
 @app.get("/api/products/lookup")
-def lookup_product(barcode: str, request: Request, db: Session = Depends(get_db)) -> dict:
+def lookup_product(barcode: str, request: Request, db: Session = Depends(get_db), catalog: bool = False) -> dict:
     user = current_user(request, db)
     today = date.today()
     row = db.execute(
@@ -757,6 +794,9 @@ def lookup_product(barcode: str, request: Request, db: Session = Depends(get_db)
         {"store_id": int(user["store_id"]), "barcode": barcode.strip(), "today": today},
     ).mappings().first()
     if not row:
+        if catalog:
+            require_owner(user)
+            return public_product_details(barcode.strip())
         raise HTTPException(status_code=404, detail="Unknown barcode. Ask the store owner to register this product.")
     product = dict(row)
     product["sellable_quantity"] = min(int(product["product_quantity"]), int(product.pop("batch_quantity")))
