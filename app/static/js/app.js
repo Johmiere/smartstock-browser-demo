@@ -62,12 +62,13 @@ function showMessage(target, message, kind) {
     announcement.setAttribute("role", kind === "error" ? "alert" : "status");
     const dismiss = document.createElement("button");
     dismiss.type = "button";
-    dismiss.textContent = "Dismiss";
+    dismiss.textContent = "×";
+    dismiss.setAttribute("aria-label", "Dismiss notification");
     dismiss.addEventListener("click", () => toast.remove());
     toast.append(announcement, dismiss);
     host.append(toast);
     announcement.textContent = message;
-    if (kind === "success") setTimeout(() => toast.remove(), 5000);
+    if (kind === "success") setTimeout(() => toast.remove(), 2400);
     return;
   }
   target.textContent = message || "";
@@ -1056,14 +1057,7 @@ async function loadSalesPage() {
       } else {
         cart.push({ product: product, quantity: quantity });
       }
-      const seasonal = product.sale_type === "seasonal" ? "In season" :
-        product.season_start_month == null ? "General product" : "Off-season product";
-      return {
-        success: true,
-        message: [product.product_name, product.product_category, seasonal,
-          stock + " " + (product.product_unit || "units") + " available for sale",
-          "₱" + Number(product.product_price || 0).toFixed(2)].join(" · ")
-      };
+      return { success: true, message: 'Added ' + quantity + ' × ' + product.product_name + ' to cart.' };
     } catch (error) {
       if (!isCurrent()) return null;
       return {
@@ -1176,7 +1170,7 @@ async function loadSalesPage() {
       reference.value = "";
       discount.value = "none";
       if (cash) cash.value = "";
-      showMessage(message, result.message + " Receipt #" + result.transaction_id + " · Total ₱" + Number(result.total).toFixed(2), "success");
+      showMessage(message, "Sale complete · " + pesos(total), "success");
       refreshStockAlerts();
       loadSalesHistory();
       loadSalesOverview();
