@@ -221,6 +221,13 @@
     host.insertBefore(trigger, logout?.parentElement === host ? logout : null);
     const menu = document.querySelector('.sidebar .menu');
     if (menu) {
+      const brandLink = document.querySelector('.sidebar a.brand-home');
+      if (brandLink) {
+        const brand = document.createElement('div');
+        brand.className = 'brand';
+        brand.append(...brandLink.childNodes);
+        brandLink.replaceWith(brand);
+      }
       const sections = [
         ['Overview', ['daily-digest', 'dashboard']],
         ['Sales', ['sales']],
