@@ -31,7 +31,22 @@
       <div class="table-responsive" id="products-table"></div>
       <p id="mobile-item-empty" class="mobile-catalog-empty muted-text" hidden>No items match this filter. Try a different status.</p>
     </section>
-    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Scan or add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><form id="product-form" class="panel-form">
+    <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Scan or add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><button id="phone-scan-start" class="btn btn-secondary" type="button" aria-controls="phone-scan-panel" aria-expanded="false" disabled>Connect phone</button>
+<section id="phone-scan-panel" class="pos-phone-panel" aria-label="Phone scanner" hidden>
+  <p id="phone-scan-status" class="notice" role="status"></p>
+  <div id="phone-scan-pairing" class="pos-phone-pairing" hidden>
+    <canvas id="phone-scan-qr" class="pos-phone-qr" role="img" aria-label="Phone pairing QR code"></canvas>
+    <div class="pos-phone-instructions">
+      <p id="phone-scan-instructions"></p>
+      <button id="phone-scan-copy" class="btn btn-secondary" type="button">Copy scanner link</button>
+      <button id="phone-scan-stop" class="btn btn-secondary" type="button">Disconnect phone</button>
+      <label id="phone-scan-link-label" for="phone-scan-link" hidden>Scanner link</label>
+      <input id="phone-scan-link" type="text" readonly hidden>
+    </div>
+  </div>
+  <p id="phone-scan-result" class="notice" role="status" hidden></p>
+</section>
+<form id="product-form" class="panel-form">
       <p class="muted-text">Scan or type a barcode. If you’re adding a new item, fill in any missing details below.</p>
       <div class="form-row">
         <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="120" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
@@ -112,4 +127,6 @@
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
 </main></div><script src="/assets/js/app.js?v=alerts-page-only"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=catalog-classification-1" defer></script></body></html>
+<script src="/assets/js/vendor/qrcode.js"></script>
+<script src="/assets/js/pos-phone.js?v=product-pairing"></script>
+<script src="/assets/js/product-barcode-lookup.js?v=product-phone-1" defer></script></body></html>
