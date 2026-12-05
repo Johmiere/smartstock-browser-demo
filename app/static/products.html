@@ -41,7 +41,8 @@
       <p class="muted-text" id="product-barcode-source" hidden>Product details from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>. Pack size describes one package. Enter stock as the number of packages when sold per piece.</p>
       <button class="btn btn-secondary" id="product-barcode-adjust" type="button" hidden>Adjust stock</button>
       <label for="product-name">Product name</label><input id="product-name" maxlength="100" required>
-      <div class="form-row"><div><label for="product-category">Category</label><select id="product-category"><option>Food</option><option>Non-Food</option><option>Beverage</option><option>Other</option></select></div><div><label for="product-unit">Unit</label><select id="product-unit"><option>pieces</option><option>grams</option><option>kilograms</option><option>milliliters</option><option>liters</option></select></div></div>
+      <div class="form-row"><div><label for="product-category">Category</label><select id="product-category"><option>Food</option><option>Non-Food</option><option>Beverage</option><option>Other</option></select></div><div><label for="product-unit">Selling unit</label><select id="product-unit"><option>pieces</option><option>grams</option><option>kilograms</option><option>milliliters</option><option>liters</option></select></div></div>
+      <p id="product-pack-size" class="muted-text" hidden></p>
       <div class="form-row"><div><label for="product-price">Current selling price</label><input id="product-price" type="number" min="0" max="99999999.99" step="0.01" value="0" required></div><div><label for="product-projected-price">Projected selling price (optional)</label><input id="product-projected-price" name="projected_price" type="number" min="0" max="99999999.99" step="0.01"></div></div>
       <div id="product-cost-field" hidden><label for="product-cost">Purchase cost per unit (optional)</label><input id="product-cost" name="unit_cost" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="product-cost-help" disabled><p class="muted-text" id="product-cost-help">Enter what the store paid per selling unit. Leave blank if unknown.</p></div>
       <div class="form-row"><div><label for="product-season-start">Season starts</label><select id="product-season-start" name="season_start_month" data-season-month><option value="">No seasonal window</option></select></div><div><label for="product-season-end">Season ends</label><select id="product-season-end" name="season_end_month" data-season-month><option value="">No seasonal window</option></select></div></div>
@@ -111,4 +112,4 @@
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
 </main></div><script src="/assets/js/app.js?v=alerts-page-only"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=single-entry-1" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?v=catalog-classification-1" defer></script></body></html>
