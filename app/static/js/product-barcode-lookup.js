@@ -18,8 +18,6 @@ function isRetailBarcode(code) {
 }
 
 function initProductCatalogLookup(form) {
-  const scanButton = document.getElementById("product-lookup-scan");
-  if (!scanButton) return;
   const barcode = document.getElementById("product-barcode");
   const name = document.getElementById("product-name");
   const status = document.getElementById("product-barcode-status");
@@ -34,17 +32,13 @@ function initProductCatalogLookup(form) {
   let lastLookup = "";
   let suggestedName = "";
   let registeredProduct = null;
-  const scanEntry = document.getElementById("catalog-scan-product");
-  const addEntry = document.getElementById("catalog-add-product");
-  if (scanEntry && addEntry) {
-    const syncAccess = () => { scanEntry.hidden = addEntry.hidden; };
-    syncAccess();
-    new MutationObserver(syncAccess).observe(addEntry, {attributes: true, attributeFilter: ["hidden"]});
-    scanEntry.addEventListener("click", () => {
-      form.closest("dialog").showModal();
-      scanButton.click();
+  document.getElementById("catalog-add-product")?.addEventListener("click", () => {
+    queueMicrotask(() => {
+      if (!form.closest("dialog").open) return;
+      barcode.focus();
+      barcode.select();
     });
-  }
+  });
 
   function clearBarcodeCheck() {
     clearTimeout(lookupTimer);
@@ -76,11 +70,6 @@ function initProductCatalogLookup(form) {
     lookupVersion++;
     lookupButton.disabled = false;
   });
-  scanButton.addEventListener("click", () => {
-    barcode.focus();
-    barcode.select();
-    showMessage(status, "Scan with Barcode to PC or type a retail barcode. Details will load automatically.");
-  });
   const receiving = document.getElementById("scan-receive-panel");
   const receiveForm = document.getElementById("scan-receive-form");
   const receivePrice = document.getElementById("scan-receive-price");
@@ -96,8 +85,25 @@ function initProductCatalogLookup(form) {
     receivePrice.placeholder = Number(product.product_price || 0).toFixed(2);
     receiveExpiry.value = expiry.value;
     receiveStatus.textContent = "";
-    document.getElementById("scan-receive-product").textContent =
-      product.product_name + " · " + product.product_barcode + " · " + product.product_quantity + " on hand";
+    document.getElementById("scan-receive-product").textContent = product.product_name;
+    const amount = Number(product.product_price);
+    const money = new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"});
+    const details = document.getElementById("scan-receive-details");
+    details?.replaceChildren(...[
+      ["Barcode", product.product_barcode],
+      ["Category", product.product_category || "Other"],
+      ["Unit", product.product_unit || "pieces"],
+      ["On hand", product.product_quantity],
+      ["Selling price", Number.isFinite(amount) ? money.format(amount) : "—"],
+    ].map(([label, value]) => {
+      const entry = document.createElement("div");
+      const term = document.createElement("dt");
+      const description = document.createElement("dd");
+      term.textContent = label;
+      description.textContent = value;
+      entry.append(term, description);
+      return entry;
+    }));
     form.closest("dialog").close();
     receiving.showModal();
     receiveQuantity.focus();
