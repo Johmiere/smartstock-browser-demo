@@ -19,6 +19,17 @@ function isRetailBarcode(code) {
 
 function initProductCatalogLookup(form) {
   const barcode = document.getElementById("product-barcode");
+  const newFields = document.getElementById("new-product-fields");
+  function showNewProduct(visible) {
+    newFields.hidden = !visible;
+    newFields.disabled = !visible;
+  }
+  form.addEventListener("submit", event => {
+    if (!newFields.disabled) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    void lookup(true);
+  }, true);
   const name = document.getElementById("product-name");
   const status = document.getElementById("product-barcode-status");
   const lookupButton = document.getElementById("product-barcode-lookup");
@@ -40,12 +51,13 @@ function initProductCatalogLookup(form) {
   document.getElementById("catalog-add-product")?.addEventListener("click", () => {
     queueMicrotask(() => {
       if (!form.closest("dialog").open) return;
+      form.reset();
       barcode.focus();
-      barcode.select();
     });
   });
 
   function clearBarcodeCheck() {
+    showNewProduct(false);
     clearTimeout(lookupTimer);
     lookupVersion++;
     if (suggestedName && name.value === suggestedName) name.value = "";
@@ -94,7 +106,7 @@ function initProductCatalogLookup(form) {
     receivingProduct = product;
     receiveForm.reset();
     receivePrice.placeholder = Number(product.product_price || 0).toFixed(2);
-    receiveExpiry.value = expiry.value;
+    receiveExpiry.value = scannedExpiry;
     receiveStatus.textContent = "";
     document.getElementById("scan-receive-product").textContent = product.product_name;
     const amount = Number(product.product_price);
@@ -183,7 +195,8 @@ function initProductCatalogLookup(form) {
     const version = ++lookupVersion;
     const originalName = name.value;
     lookupButton.disabled = true;
-    showMessage(status, "Looking up barcode…");
+    showNewProduct(false);
+    showMessage(status, "Checking your store catalog…");
     try {
       const result = await api("/api/products/lookup?catalog=true&barcode=" +
         encodeURIComponent(barcode.value), {timeoutMs: 6500});
@@ -196,6 +209,7 @@ function initProductCatalogLookup(form) {
         adjustButton.hidden = false;
         showMessage(status, message);
       } else if (result.status === "found") {
+        showNewProduct(true);
         const brand = result.brand?.split(",")[0].trim();
         let label = result.name || "";
         if (label && brand && !label.toLowerCase().includes(brand.toLowerCase())) label = brand + " " + label;
@@ -218,14 +232,15 @@ function initProductCatalogLookup(form) {
         }
         const details = [result.name, result.brand, size].filter(Boolean).join(" · ");
         source.hidden = false;
-        showMessage(status, details + ". Review the package details, then enter your price and stock.");
+        showMessage(status, details + ". New barcode in this store. Review the package details and enter your price and stock.");
       } else {
+        showNewProduct(true);
         showMessage(status, result.status === "unavailable"
-          ? "Public lookup is unavailable. Your barcode is ready for manual entry."
-          : "No product details found. Enter the details manually and save this barcode.");
+          ? "New barcode in this store. Enter the product details manually."
+          : "New barcode in this store. Enter the product details manually.");
       }
     } catch (error) {
-      if (version === lookupVersion) showMessage(status, "Lookup unavailable. You can still enter details manually.", "error");
+      if (version === lookupVersion) showMessage(status, "Could not check your store catalog. Choose Check barcode to retry.", "error");
     } finally {
       if (version === lookupVersion) lookupButton.disabled = false;
     }
