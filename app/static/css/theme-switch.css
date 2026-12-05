@@ -9,8 +9,9 @@ html body dialog.ss-settings[open][aria-labelledby="ss-settings-title"] {
   width: min(22rem, calc(100% - 24px)); max-width: 22rem;
   min-width: 0; max-height: calc(100dvh - 24px);
   padding: 16px; overflow: auto; border-radius: 14px;
-  border: 1px solid #8da0bc; background: #f8faff; color: #172844;
+  border: 1px solid #8da0bc;
 }
+dialog.ss-settings[open] { background: #f8faff; color: #172844; }
 html[data-theme="dark"] dialog.ss-settings[open] { background: #132548; color: #f4f8ff; }
 dialog.ss-settings::backdrop { background: #071125a8; }
 .ss-settings header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
