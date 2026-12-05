@@ -1137,15 +1137,34 @@ async function loadSalesPage() {
       const result = await api("/api/sales", { method: "POST", body: pending });
       if (!result.transaction_id) throw new Error("Checkout confirmation was unavailable.");
       const paidCents = pending.cash_cents;
-      const receiptLines = cart.map(line => line.quantity + ' × ' + line.product.product_name);
-      document.getElementById('sale-receipt-details').textContent = [
-        'Receipt #' + result.transaction_id, '', ...receiptLines, '',
-        'Subtotal  ' + pesos(Math.round(result.subtotal * 100)),
-        'Discount  ' + pesos(Math.round(result.discount * 100)),
-        'Total  ' + pesos(Math.round(result.total * 100)),
-        paidCents === null ? 'Online payment · Confirmed by cashier' : 'Cash received  ' + pesos(paidCents),
-        ...(paidCents === null ? [] : ['Change  ' + pesos(paidCents - Math.round(result.total * 100))])
-      ].join('\n');
+      document.getElementById('receipt-number').textContent = 'Receipt #' + result.transaction_id;
+      const receiptItems = document.getElementById('receipt-items');
+      receiptItems.replaceChildren();
+      for (const line of cart) {
+        const item = document.createElement('li');
+        item.textContent = line.quantity + ' × ' + line.product.product_name;
+        receiptItems.append(item);
+      }
+      const total = Math.round(result.total * 100);
+      const rows = [
+        ['Subtotal', pesos(Math.round(result.subtotal * 100))],
+        ['Discount', pesos(Math.round(result.discount * 100))],
+        ['Total paid', pesos(total), 'receipt-total'],
+        ['Payment', paidCents === null ? 'Online payment' : 'Cash']
+      ];
+      if (paidCents !== null) rows.push(['Cash received', pesos(paidCents)], ['Change', pesos(paidCents - total)]);
+      const receiptTotals = document.getElementById('receipt-totals');
+      receiptTotals.replaceChildren();
+      for (const [label, value, emphasis] of rows) {
+        const row = document.createElement('div');
+        const term = document.createElement('dt');
+        const amount = document.createElement('dd');
+        term.textContent = label;
+        amount.textContent = value;
+        if (emphasis) row.className = emphasis;
+        row.append(term, amount);
+        receiptTotals.append(row);
+      }
       pending = null;
       cart = [];
       onlineReceived.checked = false;
