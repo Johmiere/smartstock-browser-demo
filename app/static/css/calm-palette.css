@@ -359,3 +359,20 @@ body.admin-body {
 .admin-body .ss-nav-group > summary { padding: 8px 9px; cursor: pointer; color: var(--sidebar-muted); font-size: .75rem; font-weight: 700; letter-spacing: .045em; text-transform: uppercase; }
 .admin-body .ss-nav-settings { width: 100%; border: 0; background: transparent; cursor: pointer; text-align: start; }
 @media (min-width: 761px) { .admin-body .ss-mobile-settings { display: none; } }
+
+.admin-body .sidebar .menu:has(.ss-nav-group) { gap: 5px; }
+.admin-body .sidebar .ss-nav-group { margin: 0; min-width: 0; }
+.admin-body .ss-nav-group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  list-style: none;
+  padding: 5px 10px 4px;
+  font-size: .68rem;
+}
+.admin-body .ss-nav-group > summary::-webkit-details-marker { display: none; }
+.admin-body .ss-nav-group > summary::after { content: '›'; font-size: .95rem; }
+.admin-body .ss-nav-group[open] > summary::after { transform: rotate(90deg); }
+.admin-body .sidebar .ss-nav-group .menu-item { min-height: 44px; padding-block: 5px; margin-block: 0; }
+.admin-body .sidebar .ss-nav-settings { display: flex; justify-content: flex-start; align-items: center; font: inherit; font-size: .94rem; }
+.admin-body .ss-nav-settings .menu-icon { flex-shrink: 0; }
