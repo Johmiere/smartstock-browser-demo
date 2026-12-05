@@ -390,11 +390,15 @@ body.admin-body {
   bottom: calc(80px + env(safe-area-inset-bottom));
   display: flex;
   align-items: center;
-  gap: 12px;
-  width: min(390px, calc(100vw - 32px));
+  gap: 8px;
+  width: max-content;
+  max-width: min(19rem, calc(100vw - 32px));
+  font-size: .875rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
   box-sizing: border-box;
-  padding: 12px 16px;
-  border-inline-start: 4px solid #ff8996;
+  padding: 6px 8px 6px 10px;
+  border-inline-start: 3px solid #ff8996;
   border-radius: 12px;
   color: #fff;
   background: #12254d;
@@ -402,12 +406,16 @@ body.admin-body {
 }
 .product-notice-toast.success { border-inline-start-color: #61dfa7; }
 .product-notice-toast button {
-  min-height: 44px;
+  flex: none;
+  width: 32px;
+  min-height: 32px;
+  padding: 0;
+  font: 1.25rem/1 system-ui;
   margin-inline-start: auto;
   cursor: pointer;
   color: inherit;
   background: transparent;
-  border: 1px solid #a8bad8;
+  border: 1px solid transparent;
   border-radius: 6px;
 }
 
