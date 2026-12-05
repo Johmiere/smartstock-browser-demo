@@ -24,6 +24,11 @@ function initProductCatalogLookup(form) {
   const lookupButton = document.getElementById("product-barcode-lookup");
   const adjustButton = document.getElementById("product-barcode-adjust");
   const source = document.getElementById("product-barcode-source");
+  const category = document.getElementById("product-category");
+  const packSize = document.getElementById("product-pack-size");
+  let manualCategory = false;
+  let suggestedCategory = "";
+  category?.addEventListener("change", () => { manualCategory = true; });
   const expiry = document.getElementById("product-expiry");
   const expiryNote = document.getElementById("product-expiry-note");
   let lookupVersion = 0;
@@ -45,6 +50,9 @@ function initProductCatalogLookup(form) {
     lookupVersion++;
     if (suggestedName && name.value === suggestedName) name.value = "";
     suggestedName = "";
+    if (category && suggestedCategory && category.value === suggestedCategory && !manualCategory) category.selectedIndex = 0;
+    suggestedCategory = "";
+    if (packSize) packSize.hidden = true;
     if (scannedExpiry && expiry.value === scannedExpiry) expiry.value = "";
     scannedExpiry = "";
     expiryNote.hidden = true;
@@ -64,7 +72,10 @@ function initProductCatalogLookup(form) {
       lookupTimer = setTimeout(() => void lookup(false), 600);
     }
   });
-  form.addEventListener("reset", clearBarcodeCheck);
+  form.addEventListener("reset", () => {
+    manualCategory = false;
+    clearBarcodeCheck();
+  });
   form.closest("dialog").addEventListener("close", () => {
     clearTimeout(lookupTimer);
     lookupVersion++;
@@ -189,6 +200,14 @@ function initProductCatalogLookup(form) {
         let label = result.name || "";
         if (label && brand && !label.toLowerCase().includes(brand.toLowerCase())) label = brand + " " + label;
         const size = result.pack_size || "";
+        if (category && !manualCategory && [...category.options].some(option => option.value === result.category)) {
+          category.value = result.category;
+          suggestedCategory = result.category;
+        }
+        if (packSize && size) {
+          packSize.textContent = "Pack size: " + size + ". Use pieces when selling this product by pack.";
+          packSize.hidden = false;
+        }
         const compact = (value) => value.toLowerCase().replace(/\s+/g, "");
         if (label && size && !compact(label).includes(compact(size)) && label.length + size.length < name.maxLength) {
           label += " " + size;
