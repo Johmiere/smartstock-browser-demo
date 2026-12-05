@@ -343,16 +343,18 @@ async function loadDashboard() {
   const chart = document.getElementById("sales-chart");
   chart.replaceChildren();
   const max = Math.max(1, ...summary.chart.map(function (d) { return d.quantity; }));
-  summary.chart.forEach(function (day) {
+  summary.chart.forEach(function (day, index) {
     const col = document.createElement("div");
     col.className = "chart-column";
+    const change = index ? day.quantity - summary.chart[index - 1].quantity : 0;
+    col.dataset.trend = change > 0 ? "up" : change < 0 ? "down" : "steady";
     const value = document.createElement("strong");
     value.textContent = day.quantity;
     const bar = document.createElement("div");
     bar.className = "chart-bar";
     bar.style.height = Math.max(3, Math.round((day.quantity / max) * 100)) + "px";
     const label = document.createElement("span");
-    label.textContent = day.label;
+    label.textContent = day.label + (index ? (change > 0 ? " ↑" : change < 0 ? " ↓" : " =") : "");
     col.append(value, bar, label);
     chart.appendChild(col);
   });
