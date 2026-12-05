@@ -230,6 +230,25 @@ function initProductCatalogLookup(form) {
       if (version === lookupVersion) lookupButton.disabled = false;
     }
   }
+  const productDialog = form.closest("dialog");
+  if (document.getElementById("phone-scan-start")) {
+    const phoneScanner = initPosPhoneScanner({
+      isCheckoutLocked: () => false,
+      isAdding: () => lookupButton.disabled,
+      async addBarcode(value, _quantity, isCurrent) {
+        if (!productDialog.open || !isCurrent()) return null;
+        barcode.value = value;
+        clearBarcodeCheck();
+        await lookup(true);
+        return {success: false, message: status.textContent};
+      },
+    });
+    phoneScanner.update();
+    productDialog.addEventListener("close", () => {
+      document.getElementById("phone-scan-stop").click();
+    });
+  }
+
   lookupButton.addEventListener("click", () => void lookup(true));
   barcode.addEventListener("keydown", (event) => {
     if (event.key !== "Enter" || event.isComposing) return;
