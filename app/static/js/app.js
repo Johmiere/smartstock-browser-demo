@@ -937,6 +937,7 @@ async function loadSalesPage() {
     isAdding: function () { return lookingUp; },
     addBarcode: addBarcodeToCart
   };
+  const phoneScanner = typeof initPosPhoneScanner === "function" ? initPosPhoneScanner(scannerOptions) : null;
   const pcScanner = typeof initPosCameraScanner === "function" ? initPosCameraScanner(scannerOptions) : null;
 
   function updateControls() {
@@ -949,6 +950,7 @@ async function loadSalesPage() {
     addItem.disabled = locked || lookingUp;
     complete.disabled = sending || lookingUp || !cart.length;
     complete.textContent = sending ? "Recording sale…" : locked ? "Retry checkout" : "Complete sale";
+    phoneScanner?.update();
     pcScanner?.update();
     paintCart(cart, locked, function (index) {
       cart.splice(index, 1);
@@ -1044,6 +1046,7 @@ async function loadSalesPage() {
         discount_type: discount.value,
         discount_reference: reference.value
       };
+      phoneScanner?.pauseForCheckout();
       pcScanner?.pauseForCheckout();
     }
     sending = true;
