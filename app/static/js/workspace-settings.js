@@ -9,7 +9,7 @@
     ["Product Maintenance", "Mga produkto"], ["Stock History", "Galaw ng stock"],
     ["Sales Transactions", "Mga benta"], ["Low Stock Alerts", "Mga alert sa stock"],
     ["Suggested Purchase Orders", "Mga suggested order"], ["Suggested purchase orders", "Mga suggested order"],
-    ["Reports & AI", "Reports at AI"], ["User Management", "Mga account"],
+    ["Reports & AI", "Reports at AI"], ["Users", "Mga account"], ["Overview", "Pangkalahatan"], ["Inventory", "Imbentaryo"], ["Insights", "Mga ulat"],
     ["Main navigation", "Pangunahing menu"], ["Home", "Simula"], ["More", "Higit pa"],
     ["Sign in", "Mag-sign in"], ["Create account", "Gumawa ng account"], ["Logout", "Mag-sign out"],
     ["Email", "Email"], ["Password", "Password"], ["Confirm password", "Ulitin ang password"], ["Store name", "Pangalan ng tindahan"],
@@ -219,6 +219,47 @@
     trigger.textContent = "⚙";
     const logout = host.querySelector("[data-logout]");
     host.insertBefore(trigger, logout?.parentElement === host ? logout : null);
+    const menu = document.querySelector('.sidebar .menu');
+    if (menu) {
+      const sections = [
+        ['Overview', ['daily-digest', 'dashboard']],
+        ['Sales', ['sales']],
+        ['Inventory', ['low-stock', 'products', 'stock-history', 'reorder']],
+        ['Insights', ['reports']],
+        ['Admin', ['users']],
+      ];
+      const links = [...menu.querySelectorAll('a.menu-item')];
+      for (const [title, pages] of sections) {
+        const group = document.createElement('details');
+        group.className = 'ss-nav-group';
+        group.open = true;
+        const heading = document.createElement('summary');
+        heading.textContent = title;
+        group.append(heading);
+        for (const page of pages) {
+          const link = links.find(item => item.pathname === '/' + page + '.html');
+          if (!link) continue;
+          if (page === 'users') {
+            const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
+            for (let label = walker.nextNode(); label; label = walker.nextNode()) {
+              label.nodeValue = label.nodeValue.replace('User Management', 'Users');
+            }
+          }
+          group.append(link);
+        }
+        if (title === 'Admin') {
+          const settings = trigger.cloneNode();
+          settings.className = 'menu-item ss-nav-settings';
+          settings.textContent = '⚙ Settings';
+          settings.addEventListener('click', open);
+          group.append(settings);
+        }
+        menu.append(group);
+      }
+      trigger.classList.add('ss-mobile-settings');
+      const usersHeading = document.querySelector('body[data-page="users"] .topbar h2');
+      if (usersHeading?.textContent.trim() === 'User Management') usersHeading.textContent = 'Users';
+    }
     let opener = trigger;
     const theme = dialog.querySelector("#ss-setting-theme");
     const languageField = dialog.querySelector("#ss-setting-language");
