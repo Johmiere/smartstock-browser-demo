@@ -33,7 +33,7 @@
     </section>
     <div class="page-grid"><dialog class="panel-card" id="add-product-panel" aria-labelledby="add-product-heading"><div class="panel-header"><h3 id="add-product-heading">Add product</h3><button class="btn btn-secondary" id="add-product-close" type="button">Close</button></div><form id="product-form" class="panel-form">
       <div class="form-row">
-        <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="50" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
+        <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="120" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
         <div class="align-end"><button class="btn btn-secondary" id="product-lookup-scan" type="button">Scan barcode</button> <button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find details</button></div>
       </div>
       <p class="notice" id="product-barcode-status" role="status"></p>
@@ -45,7 +45,7 @@
       <div id="product-cost-field" hidden><label for="product-cost">Purchase cost per unit (optional)</label><input id="product-cost" name="unit_cost" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="product-cost-help" disabled><p class="muted-text" id="product-cost-help">Enter what the store paid per selling unit. Leave blank if unknown.</p></div>
       <div class="form-row"><div><label for="product-season-start">Season starts</label><select id="product-season-start" name="season_start_month" data-season-month><option value="">No seasonal window</option></select></div><div><label for="product-season-end">Season ends</label><select id="product-season-end" name="season_end_month" data-season-month><option value="">No seasonal window</option></select></div></div>
       <label for="product-quantity">Starting quantity</label><input id="product-quantity" type="number" min="0" max="1000000" value="0">
-      <label for="product-expiry">Initial batch expiry (optional)</label><input id="product-expiry" type="date">
+      <label for="product-expiry">Initial batch expiry (optional)</label><input id="product-expiry" type="date"><p class="muted-text" id="product-expiry-note" hidden>Expiry read from the batch barcode. Confirm it against the package.</p>
       <div class="form-row"><div><label for="reorder-level">Reorder level</label><input id="reorder-level" type="number" min="0" value="0"></div><div><label for="lead-time">Supplier lead time (days)</label><input id="lead-time" type="number" min="0" value="0"></div></div>
       <label for="safety-stock">Safety stock (units)</label><input id="safety-stock" type="number" min="0" value="0">
       <p class="notice" id="product-form-message" role="status"></p>
@@ -93,4 +93,4 @@
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
 </main></div><script src="/assets/js/app.js?v=alerts-page-only"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=1" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?v=2" defer></script></body></html>
