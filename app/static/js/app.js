@@ -922,8 +922,6 @@ async function loadSalesPage() {
     "%. Confirm the store's required discount and tax policy before real transactions.";
   const barcode = document.getElementById("sale-barcode");
   const quantityField = document.getElementById("sale-quantity");
-  const scannerAppStart = document.getElementById("scanner-app-start");
-  const scannerAppGuide = document.getElementById("scanner-app-guide");
   const preview = document.getElementById("scan-preview");
   const addItem = document.getElementById("add-cart-item");
   const complete = document.getElementById("complete-sale");
@@ -968,7 +966,6 @@ async function loadSalesPage() {
     const locked = Boolean(pending);
     barcode.disabled = locked;
     quantityField.disabled = locked;
-    scannerAppStart.disabled = locked || lookingUp;
     discount.disabled = locked;
     reference.disabled = locked;
     addItem.disabled = locked || lookingUp;
@@ -1046,13 +1043,6 @@ async function loadSalesPage() {
       if (quantityField.valueAsNumber === quantity) quantityField.value = "1";
     }
     barcode.focus();
-  });
-  scannerAppStart.addEventListener("click", function () {
-    scannerAppGuide.hidden = false;
-    scannerAppStart.setAttribute("aria-expanded", "true");
-    quantityField.value = "1";
-    barcode.focus();
-    barcode.select();
   });
   barcode.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
