@@ -51,7 +51,7 @@ async function refreshCsrf() {
 
 function showMessage(target, message, kind) {
   if (!target) return;
-  if (document.body.dataset.page === "products" && message && ["error", "success"].includes(kind)
+  if ((document.body.dataset.page === "products" || (document.body.dataset.page === "sales" && kind === "success")) && message && ["error", "success"].includes(kind)
       && target.id !== "product-barcode-status") {
     target.textContent = "";
     const host = target.closest("dialog[open]") || document.body;
@@ -900,7 +900,9 @@ function paintCart(cart, locked, removeLine) {
   const discountCents = discountType === "none" ? 0 : Math.round(subtotalCents * specialDiscountRate);
   document.getElementById("cart-breakdown").textContent = totalUnits + " units · Subtotal ₱" +
     (subtotalCents / 100).toFixed(2) + " · Discount ₱" + (discountCents / 100).toFixed(2);
-  document.getElementById("cart-total").textContent = "Total ₱" + ((subtotalCents - discountCents) / 100).toFixed(2);
+  const totalCents = subtotalCents - discountCents;
+  document.getElementById("cart-total").textContent = "Total ₱" + (totalCents / 100).toFixed(2);
+  return totalCents;
 }
 
 function newCheckoutId() {
@@ -940,6 +942,28 @@ async function loadSalesPage() {
   const phoneScanner = typeof initPosPhoneScanner === "function" ? initPosPhoneScanner(scannerOptions) : null;
   const pcScanner = typeof initPosCameraScanner === "function" ? initPosCameraScanner(scannerOptions) : null;
 
+  const cash = document.getElementById('cash-tendered');
+  const change = document.getElementById('cash-change');
+  const vat = document.getElementById('vat-preview-mode');
+  const vatStatus = document.getElementById('vat-preview-result');
+  let totalCents = 0;
+  const pesos = cents => '₱' + (cents / 100).toFixed(2);
+  function updatePayment() {
+    if (!cash || !vat) return true;
+    const paid = Math.round(cash.valueAsNumber * 100);
+    const covered = cash.validity.valid && Number.isSafeInteger(paid) && paid >= totalCents;
+    cash.disabled = Boolean(pending);
+    change.textContent = !cart.length ? '' : covered ? 'Change: ' + pesos(paid - totalCents) : 'Enter cash that covers the total.';
+    complete.disabled = sending || lookingUp || !cart.length || (!pending && !covered);
+    const vatCents = vat.value === 'inclusive' ? Math.round(totalCents * 12 / 112) : 0;
+    vatStatus.textContent = !cart.length || !vat.value ? '' : discount.value !== 'none'
+      ? 'This preview covers undiscounted sales. Statutory discounts depend on item eligibility.'
+      : 'Before VAT: ' + pesos(totalCents - vatCents) + ' · VAT included: ' + pesos(vatCents);
+    return covered;
+  }
+  cash?.addEventListener('input', updatePayment);
+  vat?.addEventListener('change', updatePayment);
+
   function updateControls() {
     const locked = Boolean(pending);
     barcode.disabled = locked;
@@ -952,10 +976,11 @@ async function loadSalesPage() {
     complete.textContent = sending ? "Recording sale…" : locked ? "Retry checkout" : "Complete sale";
     phoneScanner?.update();
     pcScanner?.update();
-    paintCart(cart, locked, function (index) {
+    totalCents = paintCart(cart, locked, function (index) {
       cart.splice(index, 1);
       updateControls();
     });
+    updatePayment();
   }
 
   async function addBarcodeToCart(value, quantity, isCurrent = function () { return true; }) {
@@ -1039,7 +1064,8 @@ async function loadSalesPage() {
   complete.addEventListener("click", async function () {
     const retrying = Boolean(pending);
     if (!retrying) {
-      if (!confirm("Has checkout been completed? Record this sale?")) return;
+      if (!updatePayment()) return;
+      if (!confirm("Record this sale?")) return;
       pending = {
         checkout_id: newCheckoutId(),
         items: cart.map(function (line) { return { product_id: line.product.product_id, quantity: line.quantity }; }),
@@ -1060,6 +1086,7 @@ async function loadSalesPage() {
       preview.className = "muted-text";
       reference.value = "";
       discount.value = "none";
+      if (cash) cash.value = "";
       showMessage(message, result.message + " Receipt #" + result.transaction_id + " · Total ₱" + Number(result.total).toFixed(2), "success");
       refreshStockAlerts();
       loadSalesHistory();
