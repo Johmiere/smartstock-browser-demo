@@ -55,8 +55,12 @@
         <h4>Order summary</h4>
         <div id="cart-table" class="table-responsive"></div>
         <p id="cart-breakdown" class="muted-text" aria-live="polite"></p>
-        <p class="pos-total"><strong id="cart-total">Total ₱0.00</strong></p>
-        <div class="checkout-row"><label for="discount-type">Discount type</label><select id="discount-type"><option value="none">None</option><option value="pwd">PWD</option><option value="senior">Senior Citizen</option></select><label for="discount-reference">Optional discount note</label><input id="discount-reference" maxlength="40" placeholder="Enter a non-sensitive note"><button id="complete-sale" class="btn btn-primary" type="button" disabled>Complete sale</button></div>
+        <details><summary>Philippine VAT preview</summary>
+<label for="vat-preview-mode">Tax treatment for this preview</label>
+<select id="vat-preview-mode"><option value="">Select tax treatment</option><option value="inclusive">All items VATable · prices include 12% VAT</option><option value="exempt">All items VAT-exempt</option><option value="nonvat">Non-VAT store</option></select>
+<p id="vat-preview-result" class="muted-text" role="status"></p></details>
+<p class="pos-total"><strong id="cart-total">Total ₱0.00</strong></p>
+        <div class="checkout-row"><label for="discount-type">Discount type</label><select id="discount-type"><option value="none">None</option><option value="pwd">PWD</option><option value="senior">Senior Citizen</option></select><label for="discount-reference">Optional discount note</label><input id="discount-reference" maxlength="40" placeholder="Enter a non-sensitive note"><label for="cash-tendered">Cash received</label><input id="cash-tendered" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0.00"><p id="cash-change" class="muted-text" role="status"></p><button id="complete-sale" class="btn btn-primary" type="button" disabled>Complete sale</button></div>
         <p class="muted-text small-note"></p>
       </section>
     </div></section>
@@ -81,6 +85,6 @@
     <section class="panel-card"><div class="panel-header"><h3>Best sellers · last 30 days</h3></div><p id="best-sellers-status" class="notice" role="status">Loading best sellers…</p><button type="button" class="btn btn-secondary" data-sales-overview-retry hidden>Retry</button><div class="table-responsive" id="best-sellers"></div></section>
     <section class="panel-card"><div class="panel-header"><h3>Product monitoring</h3><span class="muted-text" id="sales-model-label"></span></div><p id="sales-monitoring-status" class="notice" role="status">Loading product monitoring…</p><button type="button" class="btn btn-secondary" data-sales-overview-retry hidden>Retry</button><div class="table-responsive" id="sales-ai-table"></div></section>
   </main></div>
-  <script src="/assets/js/vendor/qrcode.js"></script><script src="/assets/js/pos-phone.js"></script><script src="/assets/js/app.js?v=phone-pairing-1"></script>
+  <script src="/assets/js/vendor/qrcode.js"></script><script src="/assets/js/pos-phone.js"></script><script src="/assets/js/app.js?v=pos-cash-vat-1"></script>
   <script src="/assets/js/mobile-pos-items.js?v=record-pages-2"></script>
 </body></html>
