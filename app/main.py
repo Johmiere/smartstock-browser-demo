@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from base64 import b64decode, b64encode
 import csv
 import io
 import json
@@ -157,6 +158,8 @@ async def invalid_request(_request: Request, exc: RequestValidationError) -> JSO
 def load_ai_model() -> None:
     with engine.begin() as connection:
         account_admin.migrate(connection)
+        connection.execute(text("CREATE TABLE IF NOT EXISTS store_payment_qr (store_id INTEGER PRIMARY KEY, image TEXT NOT NULL)"))
+        connection.execute(text("CREATE TABLE IF NOT EXISTS sale_payment (transaction_id INTEGER PRIMARY KEY, method VARCHAR(12) NOT NULL, cash_cents BIGINT)"))
     forecast_engine.load(CHRONOS_ENABLED, CHRONOS_MODEL, CHRONOS_DEVICE)
 
 
@@ -1241,6 +1244,39 @@ def previous_checkout(
     }
 
 
+@app.get("/api/store/payment-qr")
+def payment_qr_status(request: Request, db: Session = Depends(get_db)) -> dict:
+    user = current_user(request, db)
+    found = db.execute(text("SELECT 1 FROM store_payment_qr WHERE store_id=:store"), {"store": user["store_id"]}).scalar()
+    return {"available": bool(found), "can_edit": user["users_role"] == "owner"}
+
+
+@app.get("/api/store/payment-qr/image")
+def payment_qr_image(request: Request, db: Session = Depends(get_db)) -> Response:
+    user = current_user(request, db)
+    image = db.execute(text("SELECT image FROM store_payment_qr WHERE store_id=:store"), {"store": user["store_id"]}).scalar()
+    if not image:
+        raise HTTPException(status_code=404, detail="No payment QR is configured.")
+    return Response(b64decode(image), media_type="image/png", headers={"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"})
+
+
+@app.post("/api/store/payment-qr")
+async def save_payment_qr(request: Request, file: UploadFile, db: Session = Depends(get_db)) -> dict:
+    require_csrf(request)
+    user = current_user(request, db)
+    if user["users_role"] != "owner":
+        raise HTTPException(status_code=403, detail="Only the store owner can update the payment QR.")
+    image = await file.read(40001)
+    if len(image) < 33 or len(image) > 40000 or image[:16] != bytes.fromhex("89504e470d0a1a0a0000000d49484452"):
+        raise HTTPException(status_code=400, detail="Upload a PNG image up to 40 KB.")
+    if any(not 1 <= int.from_bytes(image[offset:offset + 4], "big") <= 2048 for offset in (16, 20)):
+        raise HTTPException(status_code=400, detail="Use a PNG up to 2048 pixels wide and tall.")
+    upsert = " ON DUPLICATE KEY UPDATE image = VALUES(image)" if db.bind.dialect.name in {"mysql", "mariadb"} else " ON CONFLICT (store_id) DO UPDATE SET image = excluded.image"
+    db.execute(text("INSERT INTO store_payment_qr (store_id, image) VALUES (:store, :image)" + upsert), {"store": user["store_id"], "image": b64encode(image).decode("ascii")})
+    commit_or_rollback(db)
+    return {"available": True, "can_edit": True}
+
+
 @app.post("/api/sales")
 def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(get_db)) -> dict:
     require_csrf(request)
@@ -1250,7 +1286,7 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
     checkout_id = str(payload.checkout_id) if payload.checkout_id is not None else None
     fingerprint = ""
     if checkout_id is not None:
-        fingerprint = sha256(payload.model_dump_json(exclude={"checkout_id"}).encode()).hexdigest()
+        fingerprint = sha256(payload.model_dump_json(exclude={"checkout_id"}, exclude_none=True).encode()).hexdigest()
         previous = previous_checkout(db, store_id, user_id, checkout_id, fingerprint)
         if previous is not None:
             return previous
@@ -1289,6 +1325,10 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
     rate = Decimal(str(DISCOUNT_RATE)) if payload.discount_type in {"pwd", "senior"} else Decimal("0")
     discount = (subtotal * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
     total = max(Decimal("0.00"), subtotal - discount)
+    if payload.payment_method == "cash" and (payload.cash_cents is None or payload.cash_cents < int(total * 100)):
+        raise HTTPException(status_code=400, detail="Cash received must cover the total.")
+    if payload.payment_method == "online" and payload.cash_cents is not None:
+        raise HTTPException(status_code=400, detail="Cash received applies to cash payments.")
     try:
         transaction_result = db.execute(
             text(
@@ -1311,6 +1351,9 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
             },
         )
         transaction_id = int(transaction_result.lastrowid)
+        if payload.payment_method:
+            db.execute(text("INSERT INTO sale_payment (transaction_id, method, cash_cents) VALUES (:id, :method, :cash)"),
+                       {"id": transaction_id, "method": payload.payment_method, "cash": payload.cash_cents})
         sale_ids = []
         cumulative_total = Decimal("0.00")
         allocated_discount = Decimal("0.00")
