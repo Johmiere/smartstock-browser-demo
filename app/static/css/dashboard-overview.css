@@ -36,3 +36,71 @@
 @media (max-width: 840px) {
   .admin-body[data-page="dashboard"] .dashboard-overview { grid-template-columns: minmax(0, 1fr); }
 }
+
+.admin-body .daily-sales-breakdown {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(140px, .8fr);
+  align-items: center;
+  gap: clamp(12px, 4vw, 40px);
+  padding: 10px 0;
+}
+.admin-body .daily-sales-breakdown #sales-chart {
+  display: grid;
+  align-items: stretch;
+  min-height: auto;
+  padding: 0;
+  border-bottom: 0;
+}
+.admin-body .daily-sales-breakdown #sales-chart > .chart-column:nth-child(n) {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: .9rem;
+}
+.admin-body .daily-sales-breakdown .chart-column::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--sales-bar-top, var(--brand-accent));
+  grid-column: 1;
+  grid-row: 1;
+}
+.admin-body .daily-sales-breakdown .chart-column strong { grid-column: 3; grid-row: 1; }
+.admin-body .daily-sales-breakdown .chart-column span { grid-column: 2; grid-row: 1; }
+.admin-body .daily-sales-breakdown .chart-bar { display: none; }
+.daily-sales-donut {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 204px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  isolation: isolate;
+}
+.daily-sales-ring {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 50%;
+  background-color: var(--line);
+  mask-image: radial-gradient(circle, transparent 0 58%, #000 58.5%);
+}
+.daily-sales-center {
+  min-width: 0;
+  text-align: center;
+}
+.daily-sales-center strong {
+  display: block;
+  font-size: clamp(1.55rem, 4vw, 2.5rem);
+  font-variant-numeric: tabular-nums;
+}
+.daily-sales-center span { font-size: .78rem; color: var(--muted); }
+@media (max-width: 520px) {
+  .admin-body .daily-sales-breakdown { grid-template-columns: minmax(0, 1fr); }
+  .daily-sales-donut { grid-row: 1; width: min(45vw, 152px); }
+}
