@@ -1132,6 +1132,20 @@ async function loadSalesPage() {
       if (!result.transaction_id) throw new Error("Checkout confirmation was unavailable.");
       const paidCents = pending.cash_cents;
       document.getElementById('receipt-number').textContent = 'Receipt #' + result.transaction_id;
+      const receiptDate = document.getElementById('receipt-date');
+      const soldAt = new Date(result.sold_at || '');
+      if (Number.isFinite(soldAt.getTime())) {
+        receiptDate.dateTime = result.sold_at;
+        receiptDate.textContent = new Intl.DateTimeFormat('en-PH', {
+          year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+          timeZone: 'Asia/Manila', timeZoneName: 'short'
+        }).format(soldAt);
+      } else {
+        receiptDate.removeAttribute('datetime');
+        receiptDate.textContent = 'Sale date unavailable';
+      }
+      const discountType = { none: 'None', pwd: 'PWD', senior: 'Senior Citizen' }[result.discount_type ?? pending.discount_type];
+      const paymentType = { cash: 'Cash', online: 'Online payment (QR)' }[result.payment_method ?? pending.payment_method];
       const receiptItems = document.getElementById('receipt-items');
       receiptItems.replaceChildren();
       for (const line of cart) {
@@ -1142,9 +1156,10 @@ async function loadSalesPage() {
       const total = Math.round(result.total * 100);
       const rows = [
         ['Subtotal', pesos(Math.round(result.subtotal * 100))],
-        ['Discount', pesos(Math.round(result.discount * 100))],
+        ['Discount type', discountType || 'Unspecified'],
+        ['Discount amount', pesos(Math.round(result.discount * 100))],
         ['Total paid', pesos(total), 'receipt-total'],
-        ['Payment', paidCents === null ? 'Online payment' : 'Cash']
+        ['Payment method', paymentType || 'Unspecified']
       ];
       if (paidCents !== null) rows.push(['Cash received', pesos(paidCents)], ['Change', pesos(paidCents - total)]);
       const receiptTotals = document.getElementById('receipt-totals');
