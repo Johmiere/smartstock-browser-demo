@@ -25,9 +25,9 @@
     const nav = element("nav", "mobile-tabbar");
     nav.setAttribute("aria-label", "Store navigation");
     const tabs = [
-      ["Home", "⌂", "/daily-digest.html", page === "dashboard" || page === "daily-digest"],
-      ["Items", "▦", "/products.html", page === "products"],
-      ["POS", "+", "/sales.html", page === "sales", "mobile-sale-tab"],
+      ["Home", "⌂", "/dashboard.html", page === "dashboard"],
+      ["Products", "▦", "/products.html", page === "products"],
+      ["Checkout", "+", "/sales.html", page === "sales", "mobile-sale-tab"],
     ];
     for (const [title, symbol, href, active, style] of tabs) {
       const anchor = element("a", style);
@@ -70,7 +70,7 @@
     more.addEventListener("click", () => {
       links.replaceChildren();
       for (const anchor of menu.querySelectorAll("a[href]")) {
-        if (["/products.html", "/sales.html", "/daily-digest.html"].includes(new URL(anchor.href).pathname)) continue;
+        if (["/products.html", "/sales.html", "/dashboard.html"].includes(new URL(anchor.href).pathname)) continue;
         const copy = element("a", "", anchor.textContent.trim());
         copy.href = anchor.href;
         if (anchor.hasAttribute("aria-current")) copy.setAttribute("aria-current", "page");
