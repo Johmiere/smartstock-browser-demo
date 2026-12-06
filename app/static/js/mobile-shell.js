@@ -62,6 +62,16 @@
     header.append(title, closeForm);
     const links = element("nav", "mobile-more-links");
     links.setAttribute("aria-label", "Other store pages");
+    const settings = element("button", "mobile-more-settings");
+    settings.type = "button";
+    settings.setAttribute("aria-haspopup", "dialog");
+    const settingsIcon = element("span", "", "\u2699");
+    settingsIcon.setAttribute("aria-hidden", "true");
+    settings.append(settingsIcon, document.createTextNode("Settings"));
+    settings.addEventListener("click", () => {
+      dialog.close();
+      document.dispatchEvent(new CustomEvent("smart-stock:open-settings", {detail: more}));
+    });
     const logOut = element("button", "btn btn-secondary", "Logout");
     logOut.type = "button";
     dialog.append(header, links, logOut);
@@ -70,12 +80,12 @@
     more.addEventListener("click", () => {
       links.replaceChildren();
       for (const anchor of menu.querySelectorAll("a[href]")) {
-        if (["/products.html", "/sales.html", "/daily-digest.html"].includes(new URL(anchor.href).pathname)) continue;
         const copy = element("a", "", anchor.textContent.trim());
         copy.href = anchor.href;
         if (anchor.hasAttribute("aria-current")) copy.setAttribute("aria-current", "page");
         links.append(copy);
       }
+      links.append(settings);
       dialog.showModal();
     });
     logOut.addEventListener("click", () => {
@@ -83,7 +93,11 @@
       document.querySelector(".workspace-profile-actions [data-logout]:not([data-switch-account])")?.click();
     });
     const desktop = window.matchMedia("(min-width: 761px)");
-    desktop.addEventListener("change", (event) => { if (event.matches && dialog.open) dialog.close(); });
+    desktop.addEventListener("change", (event) => {
+      if (!event.matches || !dialog.open) return;
+      dialog.close();
+      (menu.querySelector('[aria-current="page"]') || menu.querySelector("a[href]"))?.focus();
+    });
     document.documentElement.dataset.mobileShell = "ready";
   });
   document.addEventListener("smart-stock:ready", () => {

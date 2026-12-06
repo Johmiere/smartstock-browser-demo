@@ -225,15 +225,18 @@
     let opener = trigger;
     const theme = dialog.querySelector("#ss-setting-theme");
     const languageField = dialog.querySelector("#ss-setting-language");
-    function open(event) {
-      opener = event.currentTarget;
+    function open(button) {
+      opener = button;
       theme.value = document.documentElement.dataset.theme || "light";
       languageField.value = language;
       dialog.showModal();
     }
-    trigger.addEventListener("click", open);
+    trigger.addEventListener("click", () => open(trigger));
+    document.addEventListener("smart-stock:open-settings", (event) => open(event.detail));
     dialog.querySelector("header button").addEventListener("click", () => dialog.close());
-    dialog.addEventListener("close", () => opener.focus({preventScroll: true}));
+    dialog.addEventListener("close", () => {
+      (opener.getClientRects().length ? opener : trigger).focus({preventScroll: true});
+    });
     theme.addEventListener("change", () => window.smartStockTheme?.set(theme.value));
     languageField.addEventListener("change", () => {
       language = languageField.value;
