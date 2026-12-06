@@ -177,13 +177,6 @@ async function loadProfile() {
   if (manageAccounts) manageAccounts.hidden = currentUser.role !== "owner";
   const menu = document.querySelector(".menu");
   if (currentUser.role !== "owner") menu?.querySelectorAll('a[href="/users.html"], a[href="/reports.html"]').forEach(link => link.remove());
-  if (menu && !menu.querySelector('[href="/daily-digest.html"]')) {
-    const digest = document.createElement("a");
-    digest.className = "menu-item";
-    digest.href = "/daily-digest.html";
-    digest.textContent = "Daily Digest";
-    menu.firstElementChild.after(digest);
-  }
   if (currentUser.role === "owner") {
     const lowStockLink = document.querySelector('.menu a[href="/low-stock.html"]');
     if (lowStockLink && !document.querySelector('.menu a[href$="/reorder.html"]')) {
