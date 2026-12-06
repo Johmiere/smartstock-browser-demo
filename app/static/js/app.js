@@ -866,6 +866,24 @@ function initProducts() {
   });
 }
 
+function isRetailBarcode(code) {
+  return /^(?:\d{8}|\d{12,14})$/.test(code)
+    && [...code].reverse().reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0) % 10 === 0;
+}
+
+async function lookupScannedProduct(code, isCurrent) {
+  const path = "/api/products/lookup?barcode=";
+  const options = {timeoutMs: 6500};
+  try {
+    return await api(path + encodeURIComponent(code), options);
+  } catch (error) {
+    // UPC-A and its zero-padded EAN-13 can come from different readers.
+    if (error.status !== 404 || !isCurrent() || !/^0?[0-9]{12}$/.test(code) || !isRetailBarcode(code)) throw error;
+    const equivalent = code.length === 12 ? "0" + code : code.slice(1);
+    return api(path + encodeURIComponent(equivalent), options);
+  }
+}
+
 function saleTypeLabel(type) {
   return type === "seasonal" ? "Seasonal" : "General";
 }
@@ -954,6 +972,7 @@ async function loadSalesPage() {
     addBarcode: addBarcodeToCart
   };
   const pcScanner = typeof initPosCameraScanner === "function" ? initPosCameraScanner(scannerOptions) : null;
+  const phoneScanner = initPosPhoneScanner(scannerOptions);
 
   function updateControls() {
     const locked = Boolean(pending);
@@ -966,6 +985,7 @@ async function loadSalesPage() {
     complete.disabled = sending || lookingUp || !cart.length;
     complete.textContent = sending ? "Recording sale…" : locked ? "Retry checkout" : "Complete sale";
     pcScanner?.update();
+    phoneScanner.update();
     paintCart(cart, locked, function (index) {
       cart.splice(index, 1);
       updateControls();
@@ -977,7 +997,7 @@ async function loadSalesPage() {
     lookingUp = true;
     updateControls();
     try {
-      const product = await api("/api/products/lookup?barcode=" + encodeURIComponent(value));
+      const product = await lookupScannedProduct(value, isCurrent);
       if (!isCurrent()) return null;
       const found = cart.find(function (line) { return line.product.product_id === product.product_id; });
       const inCart = found ? found.quantity : 0;
@@ -1061,6 +1081,7 @@ async function loadSalesPage() {
         discount_reference: reference.value
       };
       pcScanner?.pauseForCheckout();
+      phoneScanner.pauseForCheckout();
     }
     sending = true;
     updateControls();

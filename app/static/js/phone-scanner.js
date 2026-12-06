@@ -126,11 +126,11 @@
 
   function pairEnded(error) {
     if (error.status === 401 || error.status === 404 || error.status === 410) {
-      endPair("This scanner link has expired or the register disconnected it. Open a fresh link from Sales.");
+      endPair("This scanner link has ended. Open a new scanner link from SmartStock.");
       return true;
     }
     if (error.status === 400) {
-      endPair("The scanner needs a trusted HTTPS connection. Open the HTTPS link from Sales.");
+      endPair("The scanner needs a trusted HTTPS connection. Open the HTTPS scanner link from SmartStock.");
       return true;
     }
     return false;
@@ -149,7 +149,7 @@
       connected = true;
       expiresAt = Date.now() + result.expires_in * 1000;
       expirationTimer = setTimeout(
-        () => endPair("This scanner session expired. Open a fresh link from Sales."), result.expires_in * 1000
+        () => endPair("This scanner session expired. Open a new scanner link from SmartStock."), result.expires_in * 1000
       );
       announce(connection, "Connected to the register.", "success");
       if (!availableCamera) {
@@ -184,7 +184,7 @@
       const result = await phoneRequest("scans", pendingScan);
       if (ended) return;
       if (result?.id == null) throw new Error("The register did not confirm the barcode.");
-      announce(message, "Sent " + pendingScan.barcode + ". Check the register for the item.", "success");
+      announce(message, "Sent " + pendingScan.barcode + ". Check SmartStock on your computer.", "success");
       pendingScan = null;
       barcodeInput.value = "";
     } catch (error) {
@@ -391,7 +391,7 @@
       stopCamera();
       if (!pendingScan) announce(message, "The camera paused while this page was in the background.");
     } else if (connected && Date.now() >= expiresAt) {
-      endPair("This scanner session expired. Open a fresh link from Sales.");
+      endPair("This scanner session expired. Open a new scanner link from SmartStock.");
     }
   });
   addEventListener("pagehide", stopCamera);
@@ -400,7 +400,7 @@
   if (!secureLink) {
     announce(connection, "Camera access needs trusted HTTPS. Use the store’s Smart Stock certificate and reopen the QR link in Chrome or Safari.", "error");
   } else if (!token) {
-    announce(connection, "Open a fresh scanner link from Sales to connect to the register.");
+    announce(connection, "Open a scanner link from SmartStock to connect.");
   } else {
     void connect();
   }

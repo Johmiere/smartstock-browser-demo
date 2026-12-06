@@ -26,6 +26,9 @@
   background: rgba(7, 11, 23, 0.65);
 }
 
+#phone-scan-panel[hidden],
+#phone-scan-panel [hidden] { display: none; }
+
 .pos-phone-pairing {
   display: flex;
   flex-wrap: wrap;

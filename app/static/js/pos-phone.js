@@ -95,7 +95,7 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
     const discardBatch = startedLocked || drainCheckoutScans;
     let delay = 800;
     try {
-      const incoming = await api(pathFor(session) + "?after=" + session.after);
+      const incoming = await api(pathFor(session) + "?after=" + session.after, {timeoutMs: 5000});
       if (active !== session) return;
       delay = incoming.phone_connected ? 800 : 1300;
       if (incoming.phone_connected && session.url) {
@@ -147,7 +147,7 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
       }
     } catch (error) {
       if (active !== session) return;
-      if (error.status === 404 || error.status === 401 || error.status === 403) {
+      if ([401, 403, 404, 410].includes(error.status)) {
         clearPairing();
         setNotice(status, "This phone link has ended. Pair your phone again to continue.");
         return;
@@ -168,7 +168,7 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
     setNotice(status, "Creating your phone link…");
 
     try {
-      const created = await api(basePath, { method: "POST" });
+      const created = await api(basePath, { method: "POST", timeoutMs: 5000 });
       const session = { id: created.pairing_id, url: created.phone_url, after: 0 };
       if (attempt !== generation) {
         await api(pathFor(session), { method: "DELETE" }).catch(function () {});
@@ -182,7 +182,7 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
       }
       canvas.hidden = !qrAvailable;
       instructions.textContent = qrAvailable
-        ? "Scan this QR code with your phone’s camera and open the link."
+        ? "Scan this QR code or copy the link and open it on your phone."
         : "Copy the scanner link and open it on your phone.";
       instructions.hidden = false;
       copy.hidden = false;
@@ -220,6 +220,9 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
 
   stop.addEventListener("click", async function () {
     const session = clearPairing();
+    panel.hidden = true;
+    start.setAttribute("aria-expanded", "false");
+    if (!start.disabled) start.focus();
     if (!session) return;
     const attempt = generation;
     setNotice(status, "Disconnecting your phone…");
@@ -236,6 +239,8 @@ function initPosPhoneScanner({ isCheckoutLocked, isAdding, addBarcode }) {
 
   window.addEventListener("pagehide", function () {
     const session = clearPairing();
+    panel.hidden = true;
+    start.setAttribute("aria-expanded", "false");
     if (!session) return;
     setNotice(status, "Pair your phone again to scan on this page.");
     if (csrfValue) {
