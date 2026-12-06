@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=mono-bell-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=horizontal-nav-1"><script src="/assets/js/mobile-shell.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=horizontal-nav-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=mono-bell-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=product-camera-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=horizontal-nav-1"><script src="/assets/js/mobile-shell.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=horizontal-nav-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
 <body class="admin-body" data-page="products">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -73,7 +73,10 @@
       <p class="muted-text">Scan a registered barcode to receive stock. For a new product, enter its barcode and fill in the details below.</p>
       <div class="form-row">
         <div><label for="product-barcode">Barcode / SKU</label><input id="product-barcode" maxlength="120" pattern="[A-Za-z0-9_\-]{3,50}" autocomplete="off" spellcheck="false" aria-describedby="product-barcode-status" required></div>
-        <div class="align-end"><button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find details</button></div>
+        <div class="align-end catalog-actions">
+          <button class="btn btn-secondary" id="product-barcode-camera" type="button" aria-haspopup="dialog">Scan barcode</button>
+          <button class="btn btn-secondary" id="product-barcode-lookup" type="button">Find details</button>
+        </div>
       </div>
       <p class="notice" id="product-barcode-status" role="status"></p>
       <p class="muted-text" id="product-barcode-source" hidden>Product details from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>. Pack size describes one package. Enter stock as the number of packages when sold per piece.</p>
@@ -91,6 +94,22 @@
       <p class="notice" id="product-form-message" role="status"></p>
       <button class="btn btn-primary" type="submit">Save product</button>
     </form></dialog>
+    <dialog class="panel-card product-scanner" id="product-scanner" aria-labelledby="product-scanner-title">
+      <h3 id="product-scanner-title">Open camera?</h3>
+      <p class="notice" id="product-scanner-status" role="status"></p>
+      <video id="product-scanner-video" aria-label="Barcode camera preview" autoplay muted playsinline hidden></video>
+      <div class="product-phone-pair" id="product-phone-pair" hidden>
+        <canvas id="product-phone-qr" role="img" aria-label="Phone scanner pairing QR code" hidden></canvas>
+        <button id="product-phone-copy" class="btn btn-secondary" type="button">Copy scanner link</button>
+        <input id="product-phone-link" type="url" aria-label="Scanner link" readonly hidden>
+      </div>
+      <div class="product-scanner-actions">
+        <button class="btn btn-primary" id="product-scanner-camera" type="button">Open camera</button>
+        <button class="btn btn-secondary" id="product-scanner-phone" type="button">Connect phone</button>
+        <button class="btn btn-secondary" id="product-scanner-manual" type="button">Enter manually</button>
+        <button class="btn btn-secondary" id="product-scanner-cancel" type="button" autofocus>Cancel</button>
+      </div>
+    </dialog>
     <dialog class="panel-card" id="scan-receive-panel" aria-labelledby="scan-receive-title">
       <div class="panel-header"><h3 id="scan-receive-title">Receive scanned product</h3>
         <button type="button" class="btn btn-secondary" id="scan-receive-close">Close</button></div>
@@ -149,5 +168,9 @@
   <div id="product-csv-preview" class="table-responsive"></div>
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
-</main></div><script src="/assets/js/app.js?v=mono-bell-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
-<script src="/assets/js/product-barcode-lookup.js?v=store-barcode-2" defer></script></body></html>
+</main></div><script src="/assets/js/app.js?v=product-camera-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
+<script src="/assets/js/vendor/qrcode.js" defer></script>
+<script src="/assets/js/pos-phone.js" defer></script>
+<script src="/assets/js/product-device-camera.js?v=1" defer></script>
+<script src="/assets/js/product-phone-scanner.js?v=1" defer></script>
+<script src="/assets/js/product-barcode-lookup.js?v=product-camera-1" defer></script></body></html>

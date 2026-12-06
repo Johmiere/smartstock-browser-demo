@@ -131,7 +131,6 @@ html[data-theme="dark"] .admin-body :is(.compact-task, .priority-grid > a)::afte
 /* Show the scanning task first; the catalog remains available just below it. */
 .admin-body[data-page="sales"] .mobile-pos-scan { margin: 0 0 16px; }
 .admin-body[data-page="sales"] .mobile-pos-scan .panel-form { margin-top: 0; }
-.admin-body[data-page="sales"] #scanner-app-start { margin-top: 10px; }
 .admin-body[data-page="sales"] .mobile-pos-picker { padding-top: 2px; }
 
 /* Fit more product cards on wide screens without shrinking their controls. */

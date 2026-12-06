@@ -317,3 +317,47 @@
   .mobile-cart-dialog #complete-sale { min-height: 48px; background: var(--checkout); color: var(--checkout-ink); }
   .mobile-cart-dialog #mobile-cart-result { margin-top: .6rem; }
 }
+
+.admin-body .product-scanner[open] {
+  width: min(470px, calc(100% - 24px));
+  display: grid;
+  gap: .85rem;
+  margin: auto;
+  overflow: auto;
+}
+
+.product-scanner [hidden] { display: none; }
+.product-scanner h3,
+.product-scanner .notice { margin: 0; }
+
+.product-scanner-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.product-scanner video {
+  width: 100%;
+  max-height: min(45vh, 300px);
+  object-fit: contain;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.product-phone-pair:not([hidden]) {
+  display: grid;
+  justify-items: center;
+  gap: .65rem;
+}
+
+.product-phone-pair canvas {
+  width: min(100%, 200px);
+  height: auto;
+  border-radius: 5px;
+  image-rendering: pixelated;
+}
+
+@media (max-width: 520px) {
+  .product-scanner-actions > .btn { flex: 1 1 auto; }
+}

@@ -12,11 +12,6 @@ function scanBatchDetails(value) {
   };
 }
 
-function isRetailBarcode(code) {
-  return /^(?:\d{8}|\d{12,14})$/.test(code)
-    && [...code].reverse().reduce((total, digit, index) => total + Number(digit) * (index % 2 ? 3 : 1), 0) % 10 === 0;
-}
-
 function initProductCatalogLookup(form) {
   const barcode = document.getElementById("product-barcode");
   const name = document.getElementById("product-name");
@@ -64,6 +59,20 @@ function initProductCatalogLookup(form) {
     source.hidden = true;
     showMessage(status, "");
   }
+
+  initProductScanner({
+    formDialog: form.closest("dialog"),
+    onOpen: clearBarcodeCheck,
+    onManual() {
+      (barcode.value.trim() ? name : barcode).focus();
+    },
+    onBarcode(value) {
+      barcode.value = value;
+      clearBarcodeCheck();
+      barcode.focus();
+      void lookup(true);
+    }
+  });
 
   barcode.addEventListener("input", () => {
     clearBarcodeCheck();
@@ -185,8 +194,7 @@ function initProductCatalogLookup(form) {
     lookupButton.disabled = true;
     showMessage(status, "Looking up barcode…");
     try {
-      const result = await api("/api/products/lookup?barcode=" +
-        encodeURIComponent(barcode.value), {timeoutMs: 6500});
+      const result = await lookupScannedProduct(barcode.value, () => version === lookupVersion);
       if (version !== lookupVersion) return;
       if (result.product_id) {
         registeredProduct = result;
@@ -198,8 +206,12 @@ function initProductCatalogLookup(form) {
       }
     } catch (error) {
       if (version !== lookupVersion) return;
-      if (error.status === 404) showMessage(status, "New barcode. Enter the product details below, then save.");
-      else showMessage(status, "Could not check inventory. Select Find details to retry.", "error");
+      if (error.status === 404) {
+        showMessage(status, "New barcode. Enter the product details below, then save.");
+        if (document.activeElement === barcode) name.focus();
+      } else {
+        showMessage(status, "Could not check inventory. Select Find details to retry.", "error");
+      }
     } finally {
       if (version === lookupVersion) lookupButton.disabled = false;
     }
@@ -212,6 +224,94 @@ function initProductCatalogLookup(form) {
   });
 }
 
+
+function initProductScanner({ formDialog, onOpen, onManual, onBarcode }) {
+  const scanner = document.getElementById("product-scanner");
+  const get = (id) => document.getElementById("product-scanner-" + id);
+  const title = get("title");
+  const status = get("status");
+  const cameraButton = get("camera");
+  const phoneButton = get("phone");
+  const cancel = get("cancel");
+  let cameraActive = false;
+
+  function setChoices(visible) {
+    cameraButton.hidden = !visible;
+    phoneButton.hidden = !visible;
+  }
+
+  function report(message, kind) {
+    status.textContent = message;
+    status.className = kind ? "notice " + kind : "notice";
+    if (kind === "error") {
+      cameraActive = false;
+      setChoices(true);
+    }
+  }
+
+  function useBarcode(value) {
+    if (!scanner.open || !formDialog.open) return;
+    close();
+    onBarcode(value);
+  }
+
+  const camera = createProductDeviceCamera({ video: get("video"), report, onBarcode: useBarcode });
+  const phone = createProductPhoneScanner({
+    panel: document.getElementById("product-phone-pair"),
+    qr: document.getElementById("product-phone-qr"),
+    copy: document.getElementById("product-phone-copy"),
+    link: document.getElementById("product-phone-link"),
+    report,
+    onBarcode: useBarcode
+  });
+
+  function stop() {
+    cameraActive = false;
+    camera.stop();
+    phone.stop();
+  }
+
+  function close() {
+    stop();
+    if (scanner.open) scanner.close();
+  }
+
+  function begin(controller, heading) {
+    stop();
+    cameraActive = controller === camera;
+    title.textContent = heading;
+    cancel.focus();
+    setChoices(false);
+    void controller.start();
+  }
+
+  document.getElementById("product-barcode-camera").addEventListener("click", () => {
+    onOpen();
+    title.textContent = "Open camera?";
+    setChoices(true);
+    report("Use this device's camera or pair a phone to scan a product barcode.");
+    scanner.showModal();
+  });
+  cameraButton.addEventListener("click", () => begin(camera, "Scan barcode"));
+  phoneButton.addEventListener("click", () => begin(phone, "Scan with your phone"));
+  get("manual").addEventListener("click", () => {
+    close();
+    onManual();
+  });
+  cancel.addEventListener("click", close);
+  scanner.addEventListener("cancel", (event) => {
+    event.preventDefault();
+    close();
+  });
+  scanner.addEventListener("close", () => { if (!scanner.open) stop(); });
+  formDialog.addEventListener("close", () => { if (!formDialog.open) close(); });
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden || !cameraActive) return;
+    camera.stop();
+    report("Camera paused. Choose Open camera to continue.", "error");
+  });
+  window.addEventListener("pagehide", close);
+}
 
 document.addEventListener("DOMContentLoaded", () => {
   const form = document.getElementById("product-form");
