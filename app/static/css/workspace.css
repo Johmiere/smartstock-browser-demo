@@ -112,23 +112,32 @@ body.admin-body {
 }
 
 .workspace-header {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: center;
+  width: 100%;
   padding-inline: clamp(14px, 3vw, 42px);
 }
 
+.workspace-toolbar {
+  display: grid;
+  grid-template-columns: minmax(14rem, 1fr) minmax(0, max-content) minmax(14rem, 1fr);
+  align-items: center;
+  gap: 8px 14px;
+  padding-block-end: 6px;
+}
+
 .workspace-account {
-  grid-area: 1 / 1;
-  justify-self: start;
+  grid-column: 3;
+  grid-row: 1;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-self: end;
+  gap: 8px;
   max-width: 100%;
   min-width: 0;
 }
 
 .workspace-account > details { margin: 0; }
+.workspace-account > .topbar-actions { flex: none; }
+.workspace-account > .topbar-actions:empty { display: none; }
 
 .workspace-profile { position: relative; min-width: 0; max-width: 100%; }
 
@@ -137,11 +146,12 @@ body.admin-body {
   align-items: center;
   gap: 8px;
   min-width: 0;
-  padding: 0;
+  min-height: 44px;
+  padding: 5px 10px 5px 6px;
   margin: 0;
-  border: 0;
-  border-radius: 8px;
-  background: none;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
   box-shadow: none;
   cursor: pointer;
   list-style: none;
@@ -155,7 +165,7 @@ body.admin-body {
   position: absolute;
   z-index: 71;
   inset-block-start: calc(100% + 8px);
-  inset-inline-start: 0;
+  inset-inline-end: 0;
   width: min(12rem, calc(100vw - 28px));
   padding: 5px;
   border: 1px solid var(--line);
@@ -218,58 +228,8 @@ body.admin-body {
   text-transform: capitalize;
 }
 
-.workspace-navigation { position: relative; flex: none; }
-.workspace-navigation > summary {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  list-style: none;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--ink);
-  cursor: pointer;
-}
-
-.workspace-navigation > summary::-webkit-details-marker { display: none; }
-.workspace-navigation > summary span {
-  width: 19px;
-  height: 2px;
-  border-radius: 2px;
-  background: currentColor;
-  box-shadow: 0 -6px currentColor, 0 6px currentColor;
-}
-
-.workspace-navigation > summary:hover,
-.workspace-navigation[open] > summary {
-  border-color: var(--line);
-  background: var(--accent-soft);
-}
-
-.workspace-navigation > summary:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.workspace-navigation > .menu {
-  position: absolute;
-  z-index: 70;
-  inset-block-start: calc(100% + 6px);
-  inset-inline-start: 0;
-  width: min(17rem, calc(100vw - 28px));
-  max-height: min(31rem, calc(100dvh - 9rem));
-  padding: 6px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--sidebar-line);
-  border-radius: 12px;
-  background: var(--sidebar-surface);
-  box-shadow: 0 12px 32px #06122144;
-}
-
 .workspace-brand {
   display: grid;
-  grid-area: 1 / 2;
   place-items: center;
   min-block-size: var(--workspace-brand-height);
   text-align: center;
@@ -311,37 +271,72 @@ body.admin-body {
   line-height: 1.35;
 }
 
-@media (max-width: 600px) {
-  .workspace-header { grid-template-columns: minmax(0, 1fr); }
-  .workspace-brand { grid-area: 1 / 1; }
-  .workspace-account { grid-area: 2 / 1; position: relative; }
-  .workspace-account .profile-card strong { font-size: .8rem; }
-  .workspace-navigation { position: static; }
+.admin-body .workspace-navigation {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
 }
 
-.admin-body .menu { display: grid; gap: 4px; }
-.admin-body .menu-item {
-  display: block;
-  min-width: 0;
-  padding: 11px 12px;
+@media (max-width: 1200px) {
+  .workspace-toolbar { grid-template-columns: minmax(0, 1fr); }
+  .workspace-account { grid-column: 1; }
+  .admin-body .workspace-navigation { grid-area: 2 / 1; }
+}
+
+.admin-body .workspace-navigation .menu-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   min-height: 44px;
+  max-width: 100%;
+  padding: 6px clamp(7px, .8vw, 11px);
   border: 1px solid transparent;
-  border-radius: 8px;
+  border-radius: 9px;
   background: transparent;
-  color: var(--sidebar-muted);
-  font-size: 14px;
-  font-weight: 600;
-  line-height: 1.35;
+  color: var(--muted);
+  font: inherit;
+  font-size: .875rem;
+  font-weight: 625;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-decoration: none;
+  cursor: pointer;
 }
-.admin-body .menu-item:hover { background: var(--sidebar-hover); color: var(--sidebar-ink); }
-.admin-body .menu-item.active {
-  background: var(--sidebar-active);
-  border-color: var(--sidebar-line);
-  color: var(--sidebar-active-ink);
-  box-shadow: inset 3px 0 var(--sidebar-indicator), 0 0 18px var(--sidebar-glow);
-  font-weight: 720;
+
+.admin-body .workspace-navigation .menu-item:hover {
+  background: var(--surface);
+  color: var(--ink);
 }
-.workspace-navigation .menu-item:focus-visible { outline-color: var(--sidebar-focus); }
+
+.admin-body .workspace-navigation [aria-current="page"] {
+  background: var(--accent-soft);
+  color: var(--nav-active-ink);
+  font-weight: 750;
+}
+
+.workspace-navigation .menu-item:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 1px;
+}
+
+.workspace-navigation a.menu-item::before {
+  content: "";
+  flex: 0 0 17px;
+  height: 17px;
+  background: currentColor;
+  mask: var(--nav-icon) center / contain no-repeat;
+}
+
+.workspace-navigation [data-workspace-settings] span::before {
+  content: "\2699";
+  font-size: 1.05rem;
+  line-height: 1;
+}
 
 .admin-body .main-content { min-width: 0; width: 100%; max-width: 1540px; margin-inline: auto; padding: 34px clamp(20px, 4vw, 55px) 56px; }
 .admin-body .topbar { gap: 16px; margin-bottom: 24px; }
@@ -837,6 +832,14 @@ body.admin-body {
   position: relative; min-width: 44px; min-height: 38px; padding: 6px 9px;
   color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
   font: inherit; cursor: pointer;
+}
+.stock-alert-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url("/assets/icons/stock-alerts.svg") center / contain no-repeat;
 }
 .stock-alert-toggle:hover, .stock-alert-toggle[aria-expanded="true"] { background: var(--accent-soft); }
 .stock-alert-count {

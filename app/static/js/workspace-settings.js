@@ -9,6 +9,7 @@
     ["Product Maintenance", "Mga produkto"], ["Stock History", "Galaw ng stock"],
     ["Sales Transactions", "Mga benta"], ["Low Stock Alerts", "Mga alert sa stock"],
     ["Suggested Purchase Orders", "Mga suggested order"], ["Suggested purchase orders", "Mga suggested order"],
+    ["Purchase Orders", "Mga order"], ["Users", "Mga account"],
     ["Reports & AI", "Reports at AI"], ["User Management", "Mga account"],
     ["Main navigation", "Pangunahing menu"], ["Home", "Simula"], ["More", "Higit pa"],
     ["Sign in", "Mag-sign in"], ["Create account", "Gumawa ng account"], ["Logout", "Mag-sign out"],
@@ -199,8 +200,9 @@
   }
 
   document.addEventListener("DOMContentLoaded", () => {
-    const host = document.querySelector(".topbar-actions") || document.querySelector(".auth-brand, .topbar");
-    if (!host) return;
+    const navigationTrigger = document.querySelector("[data-workspace-settings]");
+    const host = document.querySelector(".auth-brand, .topbar");
+    if (!navigationTrigger && !host) return;
     const dialog = document.createElement("dialog");
     dialog.className = "ss-settings";
     dialog.setAttribute("aria-labelledby", "ss-settings-title");
@@ -210,15 +212,16 @@
       <label>Language <select id="ss-setting-language"><option value="en">English</option><option value="tl">Tagalog</option></select></label>
       <p>Saved on this browser.</p>`;
     document.body.append(dialog);
-    const trigger = document.createElement("button");
-    trigger.type = "button";
-    trigger.className = "ss-settings-trigger";
-    trigger.setAttribute("aria-label", "Settings");
-    trigger.setAttribute("title", "Settings");
-    trigger.setAttribute("aria-haspopup", "dialog");
-    trigger.textContent = "⚙";
-    const logout = host.querySelector("[data-logout]");
-    host.insertBefore(trigger, logout?.parentElement === host ? logout : null);
+    const trigger = navigationTrigger || document.createElement("button");
+    if (!navigationTrigger) {
+      trigger.type = "button";
+      trigger.className = "ss-settings-trigger";
+      trigger.setAttribute("aria-label", "Settings");
+      trigger.setAttribute("title", "Settings");
+      trigger.setAttribute("aria-haspopup", "dialog");
+      trigger.textContent = "\u2699";
+      host.append(trigger);
+    }
     let opener = trigger;
     const theme = dialog.querySelector("#ss-setting-theme");
     const languageField = dialog.querySelector("#ss-setting-language");
