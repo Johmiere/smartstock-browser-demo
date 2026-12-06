@@ -651,6 +651,9 @@ def login(payload: LoginRequest, request: Request, db: Session = Depends(get_db)
     ).mappings().first()
     if not row or not verify_password(payload.password, row["cre_password"]):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
+    if payload.expected_role is not None and row["users_role"] != payload.expected_role:
+        expected = "Owner" if payload.expected_role == "owner" else "Staff"
+        raise HTTPException(status_code=403, detail=f"Enter the email and password for a {expected} account.")
     scanner_pairings.close_browser(request.session["csrf_token"])
     request.session.clear()
     request.session["user_id"] = int(row["users_id"])

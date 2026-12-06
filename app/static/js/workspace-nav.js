@@ -1,6 +1,22 @@
 (() => {
   "use strict";
 
+  for (const navigation of document.querySelectorAll(".workspace-profile, .workspace-navigation")) {
+    const toggle = navigation.querySelector("summary");
+    function closeOutside(event) {
+      if (navigation.open && !navigation.contains(event.target)) navigation.open = false;
+    }
+    document.addEventListener("pointerdown", closeOutside);
+    document.addEventListener("focusin", closeOutside);
+    navigation.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !navigation.open) return;
+      event.preventDefault();
+      navigation.open = false;
+      toggle.focus();
+    });
+    window.addEventListener("pagehide", () => { navigation.open = false; });
+  }
+
   const help = {
     dashboard: [
       ["Sales summary", "See how many units sold in the last 7 days and how much stock is available.", "Buod ng benta", "Tingnan kung ilang piraso ang nabenta sa huling 7 araw at kung ilan ang stock na puwedeng ibenta."],
