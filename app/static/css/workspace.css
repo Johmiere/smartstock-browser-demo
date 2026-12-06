@@ -114,20 +114,21 @@ body.admin-body {
 .workspace-header {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-  align-items: start;
+  align-items: center;
   padding-inline: clamp(14px, 3vw, 42px);
 }
 
 .workspace-account {
   grid-area: 1 / 1;
   justify-self: start;
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  max-width: min(100%, 16rem);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
   min-width: 0;
-  padding-block-start: 9px;
 }
+
+.workspace-account > details { margin: 0; }
 
 .workspace-profile { position: relative; min-width: 0; max-width: 100%; }
 
@@ -217,7 +218,7 @@ body.admin-body {
   text-transform: capitalize;
 }
 
-.workspace-navigation { position: relative; }
+.workspace-navigation { position: relative; flex: none; }
 .workspace-navigation > summary {
   display: grid;
   place-items: center;
@@ -266,11 +267,6 @@ body.admin-body {
   box-shadow: 0 12px 32px #06122144;
 }
 
-@media (max-width: 600px) {
-  .workspace-account .profile-avatar { display: none; }
-  .workspace-account .profile-card strong { font-size: .75rem; }
-}
-
 .workspace-brand {
   display: grid;
   grid-area: 1 / 2;
@@ -313,6 +309,14 @@ body.admin-body {
   font-size: .875rem;
   font-weight: 500;
   line-height: 1.35;
+}
+
+@media (max-width: 600px) {
+  .workspace-header { grid-template-columns: minmax(0, 1fr); }
+  .workspace-brand { grid-area: 1 / 1; }
+  .workspace-account { grid-area: 2 / 1; position: relative; }
+  .workspace-account .profile-card strong { font-size: .8rem; }
+  .workspace-navigation { position: static; }
 }
 
 .admin-body .menu { display: grid; gap: 4px; }

@@ -80,7 +80,7 @@
     });
     logOut.addEventListener("click", () => {
       dialog.close();
-      main.querySelector("[data-logout]")?.click();
+      document.querySelector(".workspace-profile-actions [data-logout]:not([data-switch-account])")?.click();
     });
     const desktop = window.matchMedia("(min-width: 761px)");
     desktop.addEventListener("change", (event) => { if (event.matches && dialog.open) dialog.close(); });
