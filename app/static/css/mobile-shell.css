@@ -194,22 +194,6 @@ body.admin-body {
 }
 
 @media (max-width: 760px) {
-  .workspace-brand a {
-    grid-template-columns: auto auto;
-    column-gap: 9px;
-  }
-  .workspace-brand a::before {
-    content: "";
-    grid-row: 1 / span 2;
-    align-self: center;
-    width: 48px;
-    aspect-ratio: 1;
-    border-radius: 9px;
-    background: url("/assets/icons/smartstock-logo-light.png") center / cover no-repeat;
-  }
-  [data-theme="dark"] .workspace-brand a::before {
-    background-image: url("/assets/icons/smartstock-logo-dark.png");
-  }
   [data-mobile-shell] .admin-body .workspace-navigation { display: none; }
   [data-mobile-shell] .admin-body .main-content {
     padding: 13px 14px calc(var(--mobile-nav-height) + env(safe-area-inset-bottom, 0px) + 28px);

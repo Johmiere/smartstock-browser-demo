@@ -245,6 +245,21 @@ body.admin-body {
   text-decoration: none;
 }
 
+.workspace-brand a {
+  grid-template-columns: auto auto;
+  column-gap: 10px;
+}
+
+.workspace-brand a::before {
+  content: "";
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: clamp(44px, 5vw, 60px);
+  aspect-ratio: 641 / 452;
+  border-radius: 5px;
+  background: url("/assets/icons/smartstock-logo.png") center / contain no-repeat;
+}
+
 .workspace-brand a:is(:hover, :focus-visible) {
   border-color: var(--field-line);
   background: var(--accent-soft);
