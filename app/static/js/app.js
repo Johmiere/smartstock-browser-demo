@@ -1318,7 +1318,7 @@ function initStockAlerts(page) {
   toggle.setAttribute("aria-expanded", "false");
   toggle.setAttribute("aria-controls", "stock-alert-popover");
   toggle.setAttribute("aria-label", "Low stock notifications");
-  const bell = stockAlertNode("span", "", "🔔");
+  const bell = stockAlertNode("span", "stock-alert-icon");
   bell.setAttribute("aria-hidden", "true");
   const count = stockAlertNode("span", "stock-alert-count");
   count.hidden = true;

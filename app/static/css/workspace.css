@@ -833,6 +833,14 @@ body.admin-body {
   color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 9px;
   font: inherit; cursor: pointer;
 }
+.stock-alert-icon {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  background: currentColor;
+  mask: url("/assets/icons/stock-alerts.svg") center / contain no-repeat;
+}
 .stock-alert-toggle:hover, .stock-alert-toggle[aria-expanded="true"] { background: var(--accent-soft); }
 .stock-alert-count {
   position: absolute; top: -7px; right: -6px; min-width: 19px; padding: 1px 4px;
