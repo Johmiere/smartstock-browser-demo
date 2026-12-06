@@ -251,11 +251,11 @@ body.admin-body {
     background: var(--accent-soft);
   }
   .mobile-tab-icon { display: grid; place-items: center; width: 22px; height: 23px; font-size: 1.4rem; line-height: 1; }
-  .mobile-tabbar a[href="/daily-digest.html"] { --nav-icon: url("/assets/icons/dashboard.svg"); }
-  .mobile-tabbar a:is([href="/daily-digest.html"], [href="/products.html"], [href="/sales.html"]) .mobile-tab-icon {
+  .mobile-tabbar a[href="/dashboard.html"] { --nav-icon: url("/assets/icons/dashboard.svg"); }
+  .mobile-tabbar a:is([href="/dashboard.html"], [href="/products.html"], [href="/sales.html"]) .mobile-tab-icon {
     font-size: 0;
   }
-  .mobile-tabbar a:is([href="/daily-digest.html"], [href="/products.html"], [href="/sales.html"]) .mobile-tab-icon::after {
+  .mobile-tabbar a:is([href="/dashboard.html"], [href="/products.html"], [href="/sales.html"]) .mobile-tab-icon::after {
     content: "";
     width: 19px;
     height: 19px;
