@@ -359,9 +359,6 @@ async function initReorder() {
     const reviewed = data.drafts.filter((row) => row.status !== "pending");
     byId("reorder-pending-count").textContent = format(pending.length);
     byId("reorder-review-count").textContent = format(reviewed.length);
-    byId("reorder-review-bar-count").textContent = format(pending.length) +
-      (pending.length === 1 ? " pending draft" : " pending drafts");
-    byId("reorder-review-bar").hidden = !pending.length;
     groupedCards(byId("reorder-drafts"), pending, (row) => row.snapshot.supplier, draftCard,
       ["No pending drafts", "Create suggested drafts when you have items to reorder."]);
     groupedCards(byId("reorder-reviewed"), reviewed, (row) => row.snapshot.supplier, draftCard,
@@ -404,11 +401,6 @@ async function initReorder() {
     return result.created ? "Created " + result.created + " purchase drafts." : "No new eligible drafts for today.";
   }));
   byId("reorder-search").addEventListener("input", renderRecommendations);
-  byId("reorder-jump").addEventListener("click", () => {
-    const title = byId("pending-orders-heading");
-    title.focus({ preventScroll: true });
-    title.scrollIntoView({ block: "center" });
-  });
   byId("reorder-supplier").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!selected || selected.saved) return;
