@@ -178,12 +178,12 @@ html[data-theme="dark"] body.admin-body {
   --hierarchy-field-line: var(--field-line);
   --hierarchy-ink: var(--ink);
 }
-html[data-theme="dark"] .admin-body .sidebar .menu-item { color: var(--hierarchy-sidebar-muted); }
-html[data-theme="dark"] .admin-body .sidebar .menu-item:hover {
+html[data-theme="dark"] .admin-body .workspace-navigation .menu-item { color: var(--hierarchy-sidebar-muted); }
+html[data-theme="dark"] .admin-body .workspace-navigation .menu-item:hover {
   background: var(--hierarchy-sidebar-hover);
   color: var(--hierarchy-sidebar-ink);
 }
-html[data-theme="dark"] .admin-body .sidebar .menu-item.active {
+html[data-theme="dark"] .admin-body .workspace-navigation .menu-item.active {
   background: var(--hierarchy-sidebar-active);
   border-color: var(--hierarchy-sidebar-line);
   color: var(--hierarchy-sidebar-active-ink);

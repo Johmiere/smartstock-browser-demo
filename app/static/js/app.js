@@ -173,6 +173,8 @@ async function loadProfile() {
   if (name) name.textContent = (currentUser.first_name + " " + currentUser.last_name).trim();
   if (role) role.textContent = currentUser.role;
   if (avatar) avatar.textContent = (currentUser.first_name || "S").slice(0, 1).toUpperCase();
+  const manageAccounts = document.querySelector("[data-manage-accounts]");
+  if (manageAccounts) manageAccounts.hidden = currentUser.role !== "owner";
   const menu = document.querySelector(".menu");
   if (currentUser.role !== "owner") menu?.querySelectorAll('a[href="/users.html"], a[href="/reports.html"]').forEach(link => link.remove());
   if (menu && !menu.querySelector('[href="/daily-digest.html"]')) {
@@ -197,12 +199,19 @@ async function loadProfile() {
 }
 
 function attachLogout() {
+  let signingOut = false;
   document.querySelectorAll("[data-logout]").forEach(function (button) {
     button.addEventListener("click", async function () {
+      if (signingOut) return;
+      signingOut = true;
+      button.disabled = true;
       try {
         await api("/api/auth/logout", { method: "POST" });
-        window.location.href = "/";
+        const role = button.dataset.switchAccount;
+        window.location.href = role ? "/?switch=" + encodeURIComponent(role) : "/";
       } catch (error) {
+        signingOut = false;
+        button.disabled = false;
         alert(error.message);
       }
     });
@@ -215,6 +224,17 @@ async function initAuthPage() {
   const loginForm = document.getElementById("login-form");
   const registerForm = document.getElementById("register-form");
   const message = document.getElementById("auth-message");
+  const requestedRole = new URLSearchParams(location.search).get("switch");
+  const expectedRole = ["owner", "clerk"].includes(requestedRole) ? requestedRole : undefined;
+  if (expectedRole) {
+    const header = loginForm.querySelector(".form-header");
+    header.querySelector("h2").textContent = expectedRole === "owner" ? "Sign in as Owner" : "Sign in as Staff";
+    header.querySelector("p").textContent = "Enter the email and password for that account.";
+    const standardLogin = document.createElement("a");
+    standardLogin.href = "/";
+    standardLogin.textContent = "Use standard sign-in";
+    header.append(standardLogin);
+  }
   document.querySelectorAll("[data-auth-tab]").forEach(function (button) {
     button.addEventListener("click", function () {
       const register = button.dataset.authTab === "register";
@@ -293,7 +313,8 @@ async function initAuthPage() {
         method: "POST",
         body: {
           email: document.getElementById("login-email").value,
-          password: document.getElementById("login-password").value
+          password: document.getElementById("login-password").value,
+          expected_role: expectedRole
         }
       });
       window.location.href = data.next || "/dashboard.html";

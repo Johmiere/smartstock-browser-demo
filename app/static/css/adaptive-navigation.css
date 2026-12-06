@@ -8,22 +8,6 @@ html[data-adaptive-navigation] .admin-body .table-responsive:not(#products-table
   overflow-x: auto;
 }
 
-@media (min-width: 761px) and (max-width: 1100px) {
-  html[data-adaptive-navigation] .admin-body .app-shell {
-    grid-template-columns: clamp(10rem, 17.5vw, 12rem) minmax(0, 1fr);
-  }
-
-  html[data-adaptive-navigation] .admin-body .sidebar {
-    flex-direction: column;
-    gap: 0;
-    padding-inline: clamp(.65rem, 1.4vw, 1rem);
-  }
-
-  html[data-adaptive-navigation] .sidebar .menu-item {
-    overflow-wrap: anywhere;
-  }
-}
-
 @media (max-width: 1100px) {
   html[data-adaptive-navigation] .admin-body .main-content {
     padding-inline: clamp(.75rem, 2.6vw, 1.65rem);

@@ -1,9 +1,38 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=brand-home-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=direct-navigation" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=drag-bubble-1"><script src="/assets/js/mobile-shell.js?v=3" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=focus-3"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=opposite-sidebar"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=account-actions-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=account-actions-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=workspace-menu-1"><script src="/assets/js/mobile-shell.js?v=workspace-menu-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=workspace-menu-1"><script defer src="/assets/js/workspace-settings.js?v=gear-only"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=workspace-menu-1"></head>
 <body class="admin-body" data-page="reorder">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
-<div class="app-shell"><aside class="sidebar"><a class="brand brand-home" href="/daily-digest.html" aria-label="Smart Stock AI, Daily Digest"><div class="brand-logo" aria-hidden="true">SS</div><div><h1>Smart Stock AI</h1><p>Inventory &amp; POS</p></div></a><div class="profile-card"><div class="profile-avatar" id="avatar">S</div><div><strong id="profile-name">Loading…</strong><p id="profile-role">Store</p></div></div><nav class="menu" aria-label="Main navigation"><a class="menu-item" href="/daily-digest.html">Daily Digest</a><a class="menu-item" href="/dashboard.html">Dashboard</a><a class="menu-item" href="/low-stock.html">Low Stock Alerts</a><a class="menu-item" href="/sales.html">Sales Transactions</a><a class="menu-item active" aria-current="page" href="/reorder.html">Suggested Purchase Orders</a><a class="menu-item" href="/products.html">Product Maintenance</a><a class="menu-item" href="/stock-history.html">Stock History</a><a class="menu-item" href="/reports.html">Reports &amp; AI</a><a class="menu-item" href="/users.html">User Management</a></nav></aside><main class="main-content" id="main-content" tabindex="-1">
+<div class="app-shell">
+    <header class="workspace-header">
+      <div class="workspace-account">
+        <details class="workspace-profile">
+          <summary class="profile-card" aria-controls="workspace-profile-actions"><div class="profile-avatar" id="avatar">S</div><div><strong id="profile-name">Loading…</strong><p id="profile-role">Store</p></div></summary>
+          <div class="workspace-profile-actions" id="workspace-profile-actions">
+            <a class="profile-action" href="/users.html" data-manage-accounts hidden>Manage accounts</a>
+            <details>
+              <summary class="profile-action">Switch account</summary>
+              <div class="profile-switch-options">
+                <button class="profile-action" type="button" data-logout data-switch-account="owner">Owner</button>
+                <button class="profile-action" type="button" data-logout data-switch-account="clerk">Staff</button>
+              </div>
+            </details>
+            <button class="profile-action" type="button" data-logout>Logout</button>
+          </div>
+        </details>
+        <details class="workspace-navigation">
+          <summary aria-label="Menu" aria-controls="workspace-menu"><span aria-hidden="true"></span></summary>
+          <nav id="workspace-menu" class="menu" aria-label="Main navigation"><a class="menu-item" href="/daily-digest.html">Daily Digest</a><a class="menu-item" href="/dashboard.html">Dashboard</a><a class="menu-item" href="/low-stock.html">Low Stock Alerts</a><a class="menu-item" href="/sales.html">Sales Transactions</a><a class="menu-item active" aria-current="page" href="/reorder.html">Suggested Purchase Orders</a><a class="menu-item" href="/products.html">Product Maintenance</a><a class="menu-item" href="/stock-history.html">Stock History</a><a class="menu-item" href="/reports.html">Reports &amp; AI</a><a class="menu-item" href="/users.html">User Management</a></nav>
+        </details>
+      </div>
+      <div class="workspace-brand">
+        <a href="/daily-digest.html" aria-label="Smart Stock AI, Daily Digest">
+          <h1>Smart Stock AI</h1>
+          <p>Inventory &amp; POS</p>
+        </a>
+      </div>
+    </header>
+    <main class="main-content" id="main-content" tabindex="-1">
 <header class="topbar"><div><h2>Suggested purchase orders</h2><p id="reorder-branch">Store purchase planning</p></div><button class="btn btn-logout" data-logout>Logout</button></header>
 <p id="page-message" class="notice" role="status"></p>
 <div id="reorder-skeleton" class="orders-grid orders-skeleton" aria-hidden="true"><div></div><div></div><div></div></div>
@@ -84,5 +113,5 @@
 </dialog>
 </main></div>
 <script src="/assets/js/reorder.js?v=compact-1-consultation-1"></script>
-<script src="/assets/js/app.js?v=alerts-page-only"></script>
+<script src="/assets/js/app.js?v=account-actions-1"></script>
 </body></html>

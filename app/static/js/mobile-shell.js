@@ -11,7 +11,7 @@
   document.addEventListener("DOMContentLoaded", () => {
     const page = document.body.dataset.page;
     const main = document.querySelector(".admin-body .main-content");
-    const menu = document.querySelector(".sidebar .menu");
+    const menu = document.querySelector(".workspace-navigation .menu");
     if (!page || !main || !menu) return;
 
     const offline = element("p", "mobile-offline", "Offline · Check your connection before saving.");

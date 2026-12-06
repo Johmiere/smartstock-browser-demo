@@ -25,6 +25,7 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: str = Field(min_length=3, max_length=100)
     password: str = Field(min_length=1, max_length=128)
+    expected_role: Literal["owner", "clerk"] | None = None
 
 
 class ProductPlanning(BaseModel):

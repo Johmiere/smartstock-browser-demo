@@ -93,8 +93,6 @@ body.admin-body {
   --sidebar-glow: #24549713;
   color-scheme: dark;
 }
-.admin-body .sidebar { color-scheme: dark; background: var(--sidebar-surface); }
-[data-theme="dark"] .admin-body .sidebar { color-scheme: light; }
 .admin-body .topbar, .admin-body .panel-card, .admin-body .metric-card {
   box-shadow: 0 1px 2px #18263512;
 }
@@ -290,11 +288,11 @@ body.admin-body {
 .admin-body .mobile-pos-product:not(:disabled) .mobile-pos-product-price {
   color: var(--link);
 }
-.admin-body .sidebar .menu-item {
+.admin-body .workspace-navigation .menu-item {
   min-height: 44px;
   word-break: normal;
 }
-.admin-body .sidebar .menu-item.active {
+.admin-body .workspace-navigation .menu-item.active {
   box-shadow: inset 3px 0 var(--sidebar-indicator), 0 5px 15px var(--sidebar-glow);
 }
 .admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product, .btn):focus-visible {
