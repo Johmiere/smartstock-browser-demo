@@ -5,7 +5,7 @@
     ["Settings", "Settings"], ["Appearance", "Theme"], ["Language", "Wika"],
     ["Light", "Light"], ["Dark", "Dark"], ["Dark mode", "Madilim na mode"],
     ["Saved on this browser.", "Naka-save sa browser na ito."],
-    ["Dashboard", "Buod ng tindahan"], ["Store dashboard", "Buod ng tindahan"], ["Daily Digest", "Buod ngayong araw"],
+    ["Checkout", "Bayaran"], ["Purchase Orders", "Mga order"], ["Reports and settings", "Mga ulat at settings"], ["Dashboard", "Buod ng tindahan"], ["Store dashboard", "Buod ng tindahan"], ["Daily Digest", "Buod ngayong araw"],
     ["Product Maintenance", "Mga produkto"], ["Stock History", "Galaw ng stock"],
     ["Sales Transactions", "Mga benta"], ["Low Stock Alerts", "Mga alert sa stock"],
     ["Suggested Purchase Orders", "Mga suggested order"], ["Suggested purchase orders", "Mga suggested order"],
@@ -229,32 +229,28 @@
         brandLink.replaceWith(brand);
       }
       const sections = [
-        ['Overview', ['daily-digest', 'dashboard']],
-        ['Sales', ['sales']],
-        ['Inventory', ['low-stock', 'products', 'stock-history', 'reorder']],
-        ['Insights', ['reports']],
-        ['Admin', ['users']],
+        ['Overview', [['dashboard', 'Dashboard'], ['daily-digest', 'Daily Digest']]],
+        ['Sales', [['sales', 'Checkout']]],
+        ['Inventory', [['products', 'Products'], ['low-stock', 'Stock Alerts'], ['stock-history', 'Stock History'], ['reorder', 'Purchase Orders']]],
+        ['Reports and settings', [['reports', 'Reports & AI'], ['users', 'Users']]],
       ];
       const links = [...menu.querySelectorAll('a.menu-item')];
       for (const [title, pages] of sections) {
-        const group = document.createElement('details');
+        const group = document.createElement('div');
         group.className = 'ss-nav-group';
-        group.open = true;
-        const heading = document.createElement('summary');
+        const heading = document.createElement('p');
+        heading.className = 'ss-nav-label';
         heading.textContent = title;
         group.append(heading);
-        for (const page of pages) {
+        for (const [page, label] of pages) {
           const link = links.find(item => item.pathname === '/' + page + '.html');
           if (!link) continue;
-          if (page === 'users') {
-            const walker = document.createTreeWalker(link, NodeFilter.SHOW_TEXT);
-            for (let label = walker.nextNode(); label; label = walker.nextNode()) {
-              label.nodeValue = label.nodeValue.replace('User Management', 'Users');
-            }
-          }
+          const name = document.createElement('span');
+          name.textContent = label;
+          link.replaceChildren(name);
           group.append(link);
         }
-        if (title === 'Admin') {
+        if (title === 'Reports and settings') {
           const settings = trigger.cloneNode();
           settings.className = 'menu-item ss-nav-settings';
           const icon = document.createElement('span');
