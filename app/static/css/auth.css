@@ -132,6 +132,7 @@ body.auth-workspace {
 }
 
 .auth-workspace .brand-mark {
+  object-fit: contain;
   display: grid;
   flex: 0 0 36px;
   width: 36px;
