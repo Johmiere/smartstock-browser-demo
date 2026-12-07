@@ -83,7 +83,7 @@
     ["Retry", "Subukan ulit"], ["Search products", "Maghanap ng produkto"], ["Search by name or barcode", "Hanapin gamit ang pangalan o barcode"],
     ["Find an item", "Maghanap ng produkto"], ["Choose an item", "Pumili ng produkto"],
     ["Point of Sale", "Checkout"], ["Barcode / SKU", "Barcode / SKU"], ["Scan barcode", "I-scan ang barcode"],
-    ["Use scanner app", "Gamitin ang scanner app"], ["Add to cart", "Idagdag sa cart"],
+    ["Add to cart", "Idagdag sa cart"],
     ["Cart", "Cart"], ["Order summary", "Buod ng benta"], ["Discount type", "Uri ng diskwento"],
     ["Optional discount note", "Tala sa diskwento (opsyonal)"], ["None", "Wala"], ["Complete sale", "Tapusin ang benta"],
     ["Sales history", "Kasaysayan ng benta"], ["Find completed sales and imported records", "Hanapin ang natapos na benta at inangkat na tala"],
