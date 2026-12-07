@@ -157,6 +157,13 @@ async def invalid_request(_request: Request, exc: RequestValidationError) -> JSO
 def load_ai_model() -> None:
     with engine.begin() as connection:
         account_admin.migrate(connection)
+        connection.execute(text("""
+            CREATE TABLE IF NOT EXISTS checkout_details (
+                transaction_id INTEGER PRIMARY KEY,
+                payment_method VARCHAR(20),
+                vat_exemption DECIMAL(14, 2) NOT NULL
+            )
+        """))
     forecast_engine.load(CHRONOS_ENABLED, CHRONOS_MODEL, CHRONOS_DEVICE)
 
 
@@ -1219,9 +1226,10 @@ def previous_checkout(
 ) -> dict | None:
     receipt = db.execute(
         text(
-            "SELECT transaction_id, users_id, checkout_fingerprint, subtotal, "
-            "discount_amount, total_amount FROM sale_transaction "
-            "WHERE store_id=:store_id AND checkout_id=:checkout_id"
+            "SELECT t.transaction_id, t.users_id, t.checkout_fingerprint, t.subtotal, "
+            "t.discount_amount, t.total_amount, d.payment_method, d.vat_exemption "
+            "FROM sale_transaction t LEFT JOIN checkout_details d ON d.transaction_id=t.transaction_id "
+            "WHERE t.store_id=:store_id AND t.checkout_id=:checkout_id"
         ),
         {"store_id": store_id, "checkout_id": checkout_id},
     ).mappings().first()
@@ -1240,7 +1248,9 @@ def previous_checkout(
         "transaction_id": receipt["transaction_id"],
         "sales_ids": sale_ids,
         "subtotal": float(receipt["subtotal"]),
-        "discount": float(receipt["discount_amount"]),
+        "discount": round(float(receipt["discount_amount"]) - float(receipt["vat_exemption"] or 0), 2),
+        "vat_exemption": float(receipt["vat_exemption"] or 0),
+        "payment_method": receipt["payment_method"],
         "total": float(receipt["total_amount"]),
         "message": "This sale was already recorded.",
     }
@@ -1253,9 +1263,16 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
     store_id = int(user["store_id"])
     user_id = int(user["users_id"])
     checkout_id = str(payload.checkout_id) if payload.checkout_id is not None else None
+    if payload.vat_exempt and payload.discount_type == "none":
+        raise HTTPException(422, "Select Senior Citizen or PWD to apply the VAT exemption.")
     fingerprint = ""
     if checkout_id is not None:
-        fingerprint = sha256(payload.model_dump_json(exclude={"checkout_id"}).encode()).hexdigest()
+        excluded = {"checkout_id"}
+        if not payload.vat_exempt:
+            excluded.add("vat_exempt")
+        if payload.payment_method is None:
+            excluded.add("payment_method")
+        fingerprint = sha256(payload.model_dump_json(exclude=excluded).encode()).hexdigest()
         previous = previous_checkout(db, store_id, user_id, checkout_id, fingerprint)
         if previous is not None:
             return previous
@@ -1292,8 +1309,13 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
         subtotal += line_total
         cart.append({"product": product, "quantity": line.quantity, "unit_price": unit_price, "line_total": line_total})
     rate = Decimal(str(DISCOUNT_RATE)) if payload.discount_type in {"pwd", "senior"} else Decimal("0")
-    discount = (subtotal * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
-    total = max(Decimal("0.00"), subtotal - discount)
+    discount_base = subtotal
+    if payload.vat_exempt:
+        discount_base = (subtotal / Decimal("1.12")).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    vat_exemption = subtotal - discount_base
+    discount = (discount_base * rate).quantize(Decimal("0.01"), rounding=ROUND_HALF_UP)
+    reduction = vat_exemption + discount
+    total = max(Decimal("0.00"), subtotal - reduction)
     try:
         transaction_result = db.execute(
             text(
@@ -1308,7 +1330,7 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
                 "subtotal": subtotal,
                 "discount_type": payload.discount_type,
                 "reference": payload.discount_reference.strip() or None,
-                "discount": discount,
+                "discount": reduction,
                 "total": total,
                 "sale_time": sale_time,
                 "checkout_id": checkout_id,
@@ -1316,6 +1338,13 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
             },
         )
         transaction_id = int(transaction_result.lastrowid)
+        if payload.payment_method is not None or payload.vat_exempt:
+            db.execute(
+                text("INSERT INTO checkout_details (transaction_id, payment_method, vat_exemption) "
+                     "VALUES (:transaction_id, :payment_method, :vat_exemption)"),
+                {"transaction_id": transaction_id, "payment_method": payload.payment_method,
+                 "vat_exemption": vat_exemption},
+            )
         sale_ids = []
         cumulative_total = Decimal("0.00")
         allocated_discount = Decimal("0.00")
@@ -1323,7 +1352,7 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
             product = entry["product"]
             cumulative_total += entry["line_total"]
             if subtotal:
-                cumulative_discount = (cumulative_total / subtotal * discount).quantize(
+                cumulative_discount = (cumulative_total / subtotal * reduction).quantize(
                     Decimal("0.01"), rounding=ROUND_HALF_UP
                 )
                 line_discount = cumulative_discount - allocated_discount
@@ -1374,6 +1403,8 @@ def checkout(payload: CheckoutRequest, request: Request, db: Session = Depends(g
             "sales_ids": sale_ids,
             "subtotal": float(subtotal),
             "discount": float(discount),
+            "vat_exemption": float(vat_exemption),
+            "payment_method": payload.payment_method,
             "total": float(total),
             "message": "Sale completed and stock was deducted from the nearest-expiry batches.",
         }
@@ -1425,10 +1456,11 @@ def get_sales(
                 "s.sale_discount_amount, s.sale_transaction_id, s.sale_type, "
                 "s.import_batch_id, CASE WHEN s.import_batch_id IS NOT NULL THEN 'history' "
                 "WHEN s.sale_transaction_id IS NULL THEN 'legacy' ELSE 'pos' END AS sale_source, "
-                "p.product_name, p.product_barcode, t.discount_type, t.total_amount, "
+                "p.product_name, p.product_barcode, t.discount_type, t.total_amount, d.payment_method, "
                 "COALESCE(s.sale_quantity,0)*s.sale_unit_price-s.sale_discount_amount AS line_total "
                 "FROM sales s JOIN product p ON p.product_id=s.product_id AND p.store_id=s.store_id "
                 "LEFT JOIN sale_transaction t ON t.transaction_id=s.sale_transaction_id AND t.store_id=s.store_id "
+                "LEFT JOIN checkout_details d ON d.transaction_id=t.transaction_id "
                 "WHERE " + " AND ".join(clauses) + " ORDER BY s.sale_date DESC, s.sales_id DESC LIMIT :limit"
             ),
             params,

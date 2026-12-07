@@ -888,6 +888,8 @@ function saleTypeLabel(type) {
   return type === "seasonal" ? "Seasonal" : "General";
 }
 
+const paymentMethodLabels = {cash: "Cash", gcash: "GCash", maya: "Maya", bank_transfer: "Online bank transfer", card: "Card", other: "Other"};
+
 function paintCart(cart, locked, removeLine) {
   const wrap = document.getElementById("cart-table");
   wrap.replaceChildren();
@@ -931,10 +933,13 @@ function paintCart(cart, locked, removeLine) {
   }
   table.append(head, body); wrap.appendChild(table);
   const discountType = document.getElementById("discount-type").value;
-  const discountCents = discountType === "none" ? 0 : Math.round(subtotalCents * specialDiscountRate);
+  const hasVatExemption = discountType !== "none" && document.getElementById("vat-exempt").checked;
+  const discountBaseCents = hasVatExemption ? Math.round(subtotalCents * 100 / 112) : subtotalCents;
+  const vatCents = subtotalCents - discountBaseCents;
+  const discountCents = discountType === "none" ? 0 : Math.round(discountBaseCents * specialDiscountRate);
   document.getElementById("cart-breakdown").textContent = totalUnits + " units · Subtotal ₱" +
-    (subtotalCents / 100).toFixed(2) + " · Discount ₱" + (discountCents / 100).toFixed(2);
-  document.getElementById("cart-total").textContent = "Total ₱" + ((subtotalCents - discountCents) / 100).toFixed(2);
+    (subtotalCents / 100).toFixed(2) + (hasVatExemption ? " · VAT exemption ₱" + (vatCents / 100).toFixed(2) : "") + " · Discount ₱" + (discountCents / 100).toFixed(2);
+  document.getElementById("cart-total").textContent = "Total ₱" + ((discountBaseCents - discountCents) / 100).toFixed(2);
 }
 
 function newCheckoutId() {
@@ -954,20 +959,25 @@ async function loadSalesPage() {
     "%. Confirm the store's required discount and tax policy before real transactions.";
   const barcode = document.getElementById("sale-barcode");
   const quantityField = document.getElementById("sale-quantity");
-  const scannerAppStart = document.getElementById("scanner-app-start");
-  const scannerAppGuide = document.getElementById("scanner-app-guide");
   const preview = document.getElementById("scan-preview");
   const addItem = document.getElementById("add-cart-item");
   const complete = document.getElementById("complete-sale");
   const discount = document.getElementById("discount-type");
   const reference = document.getElementById("discount-reference");
+  const vatExempt = document.getElementById("vat-exempt");
+  const vatField = document.getElementById("vat-exemption-field");
+  const payment = document.getElementById("payment-method");
+  const confirmation = document.getElementById("checkout-confirmation");
+  const confirmPayment = document.getElementById("checkout-confirmation-payment");
+  const confirmTotal = document.getElementById("checkout-confirmation-total");
+  const recordSaleButton = document.getElementById("confirm-record-sale");
   const message = document.getElementById("page-message");
   let cart = [];
   let pending = null;
   let sending = false;
   let lookingUp = false;
   const scannerOptions = {
-    isCheckoutLocked: function () { return Boolean(pending); },
+    isCheckoutLocked: function () { return Boolean(pending) || confirmation.open; },
     isAdding: function () { return lookingUp; },
     addBarcode: addBarcodeToCart
   };
@@ -978,8 +988,10 @@ async function loadSalesPage() {
     const locked = Boolean(pending);
     barcode.disabled = locked;
     quantityField.disabled = locked;
-    scannerAppStart.disabled = locked || lookingUp;
     discount.disabled = locked;
+    vatField.hidden = discount.value === "none";
+    vatExempt.disabled = locked || vatField.hidden;
+    payment.disabled = locked;
     reference.disabled = locked;
     addItem.disabled = locked || lookingUp;
     complete.disabled = sending || lookingUp || !cart.length;
@@ -993,7 +1005,7 @@ async function loadSalesPage() {
   }
 
   async function addBarcodeToCart(value, quantity, isCurrent = function () { return true; }) {
-    if (pending || lookingUp) return null;
+    if (pending || confirmation.open || lookingUp) return null;
     lookingUp = true;
     updateControls();
     try {
@@ -1056,29 +1068,42 @@ async function loadSalesPage() {
     }
     barcode.focus();
   });
-  scannerAppStart.addEventListener("click", function () {
-    scannerAppGuide.hidden = false;
-    scannerAppStart.setAttribute("aria-expanded", "true");
-    quantityField.value = "1";
-    barcode.focus();
-    barcode.select();
-  });
   barcode.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
       event.preventDefault();
       addItem.click();
     }
   });
-  discount.addEventListener("change", updateControls);
-  complete.addEventListener("click", async function () {
+  discount.addEventListener("change", function () {
+    if (discount.value === "none") vatExempt.checked = false;
+    updateControls();
+  });
+  vatExempt.addEventListener("change", updateControls);
+  complete.addEventListener("click", function () {
+    if (pending) {
+      recordSale();
+      return;
+    }
+    confirmPayment.textContent = paymentMethodLabels[payment.value];
+    confirmTotal.textContent = document.getElementById("cart-total").textContent.replace(/^Total\s+/, "");
+    confirmation.showModal();
+  });
+  recordSaleButton.addEventListener("click", function () {
+    confirmation.close();
+    recordSale();
+  });
+
+  async function recordSale() {
+    if (sending || lookingUp || !cart.length) return;
     const retrying = Boolean(pending);
     if (!retrying) {
-      if (!confirm("Has checkout been completed? Record this sale?")) return;
       pending = {
         checkout_id: newCheckoutId(),
         items: cart.map(function (line) { return { product_id: line.product.product_id, quantity: line.quantity }; }),
         discount_type: discount.value,
-        discount_reference: reference.value
+        discount_reference: reference.value,
+        vat_exempt: vatExempt.checked,
+        payment_method: payment.value
       };
       pcScanner?.pauseForCheckout();
       phoneScanner.pauseForCheckout();
@@ -1094,7 +1119,9 @@ async function loadSalesPage() {
       preview.className = "muted-text";
       reference.value = "";
       discount.value = "none";
-      showMessage(message, result.message + " Receipt #" + result.transaction_id + " · Total ₱" + Number(result.total).toFixed(2), "success");
+      vatExempt.checked = false;
+      payment.value = "cash";
+      showMessage(message, result.message + " Receipt #" + result.transaction_id + " · " + paymentMethodLabels[result.payment_method] + " · Total ₱" + Number(result.total).toFixed(2), "success");
       refreshStockAlerts();
       loadSalesHistory();
       loadSalesOverview();
@@ -1112,7 +1139,7 @@ async function loadSalesPage() {
       updateControls();
       if (!pending) barcode.focus();
     }
-  });
+  }
   document.getElementById("sales-filter-form").addEventListener("submit", function (event) {
     event.preventDefault();
     loadSalesHistory();
@@ -1184,9 +1211,9 @@ async function loadSalesHistory() {
     const sales = await api("/api/sales?" + params);
     if (request !== salesHistoryRequest) return;
     showMessage(message, sales.length === 100 ? "Showing the latest 100 matching items." : "", "");
-    buildTable(table, ["Date & time", "Source", "Receipt", "Product", "Barcode", "Sale type", "Quantity", "Unit price", "Line total"], sales.map(function (item) {
+    buildTable(table, ["Date & time", "Source", "Receipt", "Payment", "Product", "Barcode", "Sale type", "Quantity", "Unit price", "Line total"], sales.map(function (item) {
       const source = {pos: "POS checkout", historical_import: "Imported history", history: "Imported history", legacy: "Legacy record"}[item.sale_source];
-      return [item.sale_date, source, item.sale_transaction_id, item.product_name, item.product_barcode,
+      return [item.sale_date, source, item.sale_transaction_id, paymentMethodLabels[item.payment_method], item.product_name, item.product_barcode,
         saleTypeLabel(item.sale_type), item.sale_quantity,
         item.sale_source === "history" || item.sale_source === "historical_import" ? null : "₱" + Number(item.sale_unit_price).toFixed(2),
         item.sale_source === "history" || item.sale_source === "historical_import" ? null : "₱" + Number(item.line_total).toFixed(2)];

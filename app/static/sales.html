@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/pos-phone.css?v=phone-checkout-1"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=report-feedback"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=phone-checkout-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/pos-phone.css?v=checkout-confirmation-1"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=report-feedback"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=phone-checkout-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
 <body class="admin-body" data-page="sales">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -55,7 +55,6 @@
         </div>
       <div class="pos-phone-actions">
         <button id="phone-scan-start" class="btn btn-secondary" type="button" aria-controls="phone-scan-panel" aria-expanded="false" disabled>Connect phone</button>
-        <button id="scanner-app-start" class="btn btn-secondary" type="button" aria-controls="scanner-app-guide" aria-expanded="false" disabled>Use scanner app</button>
       </div>
       <section id="phone-scan-panel" class="pos-phone-panel" aria-label="Phone scanner" hidden>
         <p id="phone-scan-status" class="notice" role="status"></p>
@@ -71,11 +70,6 @@
         <p id="phone-scan-result" class="notice" role="status" hidden></p>
         <button id="phone-scan-stop" class="btn btn-secondary" type="button">Disconnect phone</button>
       </section>
-    <section id="scanner-app-guide" class="pos-phone-panel" aria-label="Barcode to PC" hidden>
-      <p><strong>Barcode to PC</strong></p>
-      <p>Pair the phone with Barcode to PC Server and choose <strong>Barcode + Enter</strong> in the app. For a USB or Bluetooth barcode scanner, use keyboard mode with Enter after each scan.</p>
-      <p>Keep <strong>Barcode / SKU</strong> focused. Wait for the item to appear in the cart before scanning again.</p>
-    </section>
     </fieldset>
     <section id="pos-product-picker" class="mobile-pos-picker" aria-labelledby="pos-products-heading" hidden>
       <div class="mobile-pos-heading">
@@ -96,7 +90,13 @@
         <div id="cart-table" class="table-responsive"></div>
         <p id="cart-breakdown" class="muted-text" aria-live="polite"></p>
         <p class="pos-total"><strong id="cart-total">Total ₱0.00</strong></p>
-        <div class="checkout-row"><label for="discount-type">Discount type</label><select id="discount-type"><option value="none">None</option><option value="pwd">PWD</option><option value="senior">Senior Citizen</option></select><label for="discount-reference">Optional discount note</label><input id="discount-reference" maxlength="40" placeholder="Enter a non-sensitive note"><button id="complete-sale" class="btn btn-primary" type="button" disabled>Complete sale</button></div>
+        <div class="checkout-row"><label for="discount-type">Discount type</label><select id="discount-type"><option value="none">None</option><option value="pwd">PWD</option><option value="senior">Senior Citizen</option></select><label for="discount-reference">Optional discount note</label><input id="discount-reference" maxlength="40" placeholder="Enter a non-sensitive note"><div id="vat-exemption-field" hidden>
+          <label><input type="checkbox" id="vat-exempt"> Apply VAT exemption</label>
+          <p class="muted-text">Select only if all items qualify and prices include VAT.</p>
+        </div><label for="payment-method">Payment method</label><select id="payment-method">
+          <option value="cash">Cash</option><option value="gcash">GCash</option><option value="maya">Maya</option>
+          <option value="bank_transfer">Online bank transfer</option><option value="card">Card</option><option value="other">Other</option>
+        </select><button id="complete-sale" aria-haspopup="dialog" class="btn btn-primary" type="button" disabled>Complete sale</button></div>
         <p class="muted-text small-note"></p>
       </section>
     </div></section>
@@ -107,6 +107,18 @@
       <div class="mobile-cart-heading"><h3 id="mobile-pos-cart-title">Cart</h3><button type="button" class="btn btn-secondary" id="mobile-cart-close">Close</button></div>
       <p id="mobile-cart-result" class="notice" role="status"></p>
       <div id="mobile-cart-content"></div>
+    </dialog>
+    <dialog id="checkout-confirmation" aria-labelledby="checkout-confirmation-title" aria-describedby="checkout-confirmation-description">
+      <h2 id="checkout-confirmation-title">Confirm sale</h2>
+      <p id="checkout-confirmation-description">Confirm you’ve received payment before recording this sale.</p>
+      <dl class="checkout-confirmation-summary">
+        <div><dt>Payment method</dt><dd id="checkout-confirmation-payment"></dd></div>
+        <div><dt>Total</dt><dd id="checkout-confirmation-total"></dd></div>
+      </dl>
+      <form method="dialog" class="checkout-confirmation-actions">
+        <button type="submit" class="btn btn-secondary" value="cancel" autofocus>Cancel</button>
+        <button type="button" class="btn btn-primary" id="confirm-record-sale">Record sale</button>
+      </form>
     </dialog>
     <section class="panel-card"><div class="panel-header"><div><h3>Sales history</h3><p class="muted-text">Review checkout records and imported sales history.</p></div></div>
       <form id="sales-filter-form" class="filter-row">
@@ -123,6 +135,6 @@
   </main></div>
   <script src="/assets/js/vendor/qrcode.js"></script>
   <script src="/assets/js/pos-phone.js?v=phone-checkout-1"></script>
-  <script src="/assets/js/app.js?v=phone-checkout-1"></script>
+  <script src="/assets/js/app.js?v=checkout-confirmation-1"></script>
   <script src="/assets/js/mobile-pos-items.js?v=record-pages-2"></script>
 </body></html>

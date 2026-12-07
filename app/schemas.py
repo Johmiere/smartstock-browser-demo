@@ -92,6 +92,8 @@ class CheckoutRequest(BaseModel):
     discount_type: Literal["none", "pwd", "senior"] = "none"
     discount_reference: str = Field(default="", max_length=40)
     checkout_id: UUID | None = None
+    vat_exempt: bool = False
+    payment_method: Literal["cash", "gcash", "maya", "bank_transfer", "card", "other"] | None = None
 
 
 class AssistantRequest(BaseModel):
