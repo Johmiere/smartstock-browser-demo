@@ -208,9 +208,9 @@
     dialog.setAttribute("aria-labelledby", "ss-settings-title");
     dialog.innerHTML = `
       <header><h2 id="ss-settings-title">Settings</h2><button type="button" class="btn btn-secondary">Close</button></header>
-      <label>Appearance <select id="ss-setting-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
+      <label>Display and brightness <select id="ss-setting-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
       <label>Language <select id="ss-setting-language"><option value="en">English</option><option value="tl">Tagalog</option></select></label>
-      <p>Saved on this browser.</p>`;
+      <p>Saved on this browser.</p><p id="ss-settings-account" hidden><a href="/users.html">Manage store accounts</a></p>`;
     document.body.append(dialog);
     const trigger = navigationTrigger || document.createElement("button");
     if (!navigationTrigger) {
@@ -229,6 +229,7 @@
       opener = button;
       theme.value = document.documentElement.dataset.theme || "light";
       languageField.value = language;
+      dialog.querySelector("#ss-settings-account").hidden = typeof currentUser === "undefined" || currentUser?.role !== "owner";
       dialog.showModal();
     }
     trigger.addEventListener("click", () => open(trigger));
