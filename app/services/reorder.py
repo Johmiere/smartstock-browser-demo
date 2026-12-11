@@ -49,6 +49,12 @@ class Decision(BaseModel):
     quantity: int | None = Field(default=None, ge=1, le=1_000_000)
     note: str = Field(default="", max_length=240)
 
+class DraftReceipt(BaseModel):
+    version: int = Field(ge=1)
+    expiry_date: date | None = None
+    note: str = Field(default="", max_length=180)
+
+
 class SupplierSettings(BaseModel):
     supplier: str = Field(min_length=1, max_length=100, pattern=r"\S")
     lead: int = Field(ge=1, le=60)
@@ -170,7 +176,7 @@ def recommendations(db, store_id, engine, seasonal_item, today):
     return rows
 
 
-def create_router(engine, seasonal_item):
+def create_router(engine, seasonal_item, receive_inventory=None):
     router = APIRouter(prefix="/api/reorder", tags=["reorder trial"])
 
     def owner(request, db, write=False):
@@ -271,5 +277,44 @@ def create_router(engine, seasonal_item):
         ))
         db.commit()
         return {"status": status, "quantity": quantity, "version": payload.version + 1}
+
+    if receive_inventory is not None:
+        @router.post("/drafts/{draft_id}/receive")
+        def receive(draft_id: int, payload: DraftReceipt, request: Request, db: Session = Depends(get_db)):
+            user = owner(request, db, True)
+            store = int(user["store_id"])
+            scope = (drafts.c.id == draft_id, drafts.c.store_id == store)
+            row = db.execute(drafts.select().where(*scope)).mappings().first()
+            if row is None:
+                raise HTTPException(404, "Draft not found in your store.")
+            if payload.expiry_date and payload.expiry_date < date.today():
+                raise HTTPException(422, "Enter an expiry date that has not passed.")
+            if row["status"] != "approved" or row["version"] != payload.version:
+                raise HTTPException(409, "Only an approved draft can be received once. Refresh the worksheet.")
+            try:
+                changed = db.execute(drafts.update().where(
+                    *scope, drafts.c.version == payload.version, drafts.c.status == "approved",
+                ).values(status="received", version=payload.version + 1))
+                if changed.rowcount != 1:
+                    raise HTTPException(409, "The draft changed. Refresh the worksheet.")
+                quantity = row["quantity"]
+                if quantity < 1:
+                    raise HTTPException(409, "The approved quantity must be greater than zero.")
+                note = f"Received purchase draft #{draft_id}"
+                if payload.note.strip():
+                    note += " · " + payload.note.strip()
+                before, after = receive_inventory(
+                    db, row["product_id"], store, int(user["users_id"]), quantity, payload.expiry_date, note,
+                )
+                db.execute(decisions.insert().values(
+                    draft_id=draft_id, store_id=store, user_id=user["users_id"], action="receive",
+                    previous_quantity=quantity, quantity=quantity, note=note,
+                    recorded_at=datetime.now().isoformat(timespec="seconds"),
+                ))
+                db.commit()
+            except Exception:
+                db.rollback()
+                raise
+            return {"status": "received", "quantity": quantity, "previous_stock": before, "new_stock": after}
 
     return router
