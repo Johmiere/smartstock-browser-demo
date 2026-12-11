@@ -18,19 +18,16 @@
   color: #fff;
   font: 700 1.45rem/1 system-ui, sans-serif;
   box-shadow: 0 0 0 4px #7558d334, 0 8px 20px #24165366;
-  cursor: grab;
-  touch-action: none;
+  cursor: pointer;
   user-select: none;
 }
-.floating-ai-launch[data-positioned] { right: auto; bottom: auto; }
-.floating-ai-launch:is(:active, [data-dragging]) { cursor: grabbing; }
 .floating-ai-launch:focus-visible { outline: 2px solid var(--focus, #7c59ed); outline-offset: 5px; }
 .floating-ai-launch svg { width: 25px; height: 25px; pointer-events: none; }
 .floating-ai-panel {
   z-index: 81;
-  inset: 0;
-  margin: auto;
-  width: min(540px, calc(100% - 32px));
+  inset: 12px 12px 12px auto;
+  margin: auto 0;
+  width: min(430px, calc(100% - 24px));
   max-height: calc(100dvh - 32px);
   overflow: auto;
   padding: 14px;
@@ -70,3 +67,5 @@ html[data-theme=dark] .floating-ai-panel { background: #171432; color: #f5f0ff; 
     bottom: calc(86px + env(safe-area-inset-bottom));
   }
 }
+
+.admin-body dialog#floating-ai-panel[open] { inset: 12px 12px 12px auto; margin: auto 0; width: min(430px, calc(100% - 24px)); max-width: 430px; }
