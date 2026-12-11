@@ -836,7 +836,13 @@ function initProducts() {
   });
   document.getElementById("stock-dialog-close").addEventListener("click", () => stockDialog.close());
   stockAction.addEventListener("change", () => {
-    document.getElementById("adjust-notes").required = stockAction.value === "decrease";
+    const disposal = document.getElementById("adjust-disposal");
+    if (disposal && stockAction.value !== "decrease") disposal.value = "";
+    if (disposal) document.getElementById("adjust-disposal-field").hidden = stockAction.value !== "decrease";
+    document.getElementById("adjust-notes").required = stockAction.value === "decrease" && !disposal?.value;
+  });
+  document.getElementById("adjust-disposal")?.addEventListener("change", event => {
+    document.getElementById("adjust-notes").required = !event.currentTarget.value;
   });
   document.getElementById("adjust-action").addEventListener("change", syncStockExpiry);
   document.getElementById("adjust-form").addEventListener("submit", async function (event) {
@@ -852,14 +858,15 @@ function initProducts() {
         body: {
           action: action,
           quantity: Number(document.getElementById("adjust-quantity").value),
-          notes: document.getElementById("adjust-notes").value,
+          notes: [action === "decrease" && document.getElementById("adjust-disposal")?.value,
+            document.getElementById("adjust-notes").value.trim()].filter(Boolean).join(" · ").slice(0, 180),
           expiry_date: action === "increase" ? document.getElementById("adjust-expiry").value || null : null
         }
       });
       showMessage(adjustMessage, "Stock updated.", "success");
       refreshStockAlerts();
       form.reset();
-      syncStockExpiry();
+      stockAction.dispatchEvent(new Event("change"));
       await loadProducts();
     } catch (error) { showMessage(adjustMessage, error.message, "error"); }
     finally { submit.disabled = false; }
@@ -1190,7 +1197,7 @@ async function loadSalesOverview() {
         }
         buildTable(table, ["Product", "Barcode", "Units sold"],
           items.map(item => [item.product_name, item.product_barcode, item.sold_last_30_days]));
-        return "Top products by units sold in the last 30 days.";
+        return "Top 10 products by units sold in the last 30 days.";
       }),
   ]);
 }
