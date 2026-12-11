@@ -126,12 +126,13 @@ async function initReorder() {
   const number = new Intl.NumberFormat("en-PH", { maximumFractionDigits: 2 });
   const format = (value) => value == null ? "—" : number.format(value);
   const actions = {
+    receive: { title: "Receive stock", button: "Confirm receipt", help: "Confirm only when all units in this approved draft have arrived. This adds the stock and marks the draft Received." },
     approve: { title: "Approve draft", button: "Confirm approval", help: "Save this store approval. Place the order directly with your supplier." },
     edit: { title: "Edit quantity", button: "Save quantity", help: "Change the quantity and leave a note for the next reviewer." },
     reject: { title: "Reject draft", button: "Confirm rejection", help: "Give a reason to close this draft and record the decision." },
   };
   const states = {
-    pending: ["◷", "Pending"], approved: ["✓", "Approved"], rejected: ["×", "Rejected"],
+    pending: ["◷", "Pending"], approved: ["✓", "Approved"], received: ["✓", "Received"], rejected: ["×", "Rejected"],
     suggested: ["✦", "Suggested"], supplier: ["!", "Set supplier"], hold: ["○", "Review stock"],
   };
   let selected;
@@ -247,6 +248,9 @@ async function initReorder() {
         button("Reject", "orders-reject", () => beginReview(row, "reject"), "Reject draft " + row.id)
       );
     }
+    if (row.status === "approved") {
+      controls.push(button("Receive stock", "btn-primary", () => beginReview(row, "receive"), "Receive stock for " + item.name));
+    }
     if (!(row.status === "pending" && low)) {
       controls.push(button("See purchase details", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
     }
@@ -350,8 +354,10 @@ async function initReorder() {
     byId("review-quantity-field").hidden = action !== "edit";
     byId("review-quantity").required = action === "edit";
     byId("review-quantity").value = row.quantity;
-    byId("review-note").required = action !== "approve";
-    byId("review-note-label").textContent = action === "approve" ? "Decision note (optional)" : "Reason";
+    byId("review-expiry-field").hidden = action !== "receive";
+    byId("review-note").required = action === "edit" || action === "reject";
+    byId("review-note-label").textContent = action === "receive" ? "Delivery note (optional)" :
+      action === "approve" ? "Decision note (optional)" : "Reason";
     reviewDialog.showModal();
     if (action === "edit") byId("review-quantity").focus();
     if (action === "reject") byId("review-note").focus();
@@ -556,6 +562,16 @@ async function initReorder() {
     const { row, action } = reviewing;
     const control = event.submitter || byId("review-submit");
     void submit(control, reviewMessage, async () => {
+      if (action === "receive") {
+        const receipt = await api("/api/reorder/drafts/" + row.id + "/receive", {
+          method: "POST", body: {
+            version: row.version, expiry_date: byId("review-expiry").value || null,
+            note: byId("review-note").value,
+          },
+        });
+        return "Received " + format(receipt.quantity) + " units of " + row.snapshot.name +
+          ". Stock: " + format(receipt.previous_stock) + " → " + format(receipt.new_stock) + ".";
+      }
       await api("/api/reorder/drafts/" + row.id + "/decision", {
         method: "POST", body: {
           action, version: row.version, note: byId("review-note").value,
@@ -565,7 +581,7 @@ async function initReorder() {
       return "Decision recorded.";
     }, () => {
       reviewDialog.close();
-      byId("pending-orders-heading").focus();
+      (action === "receive" ? byId("reorder-review-count").closest("summary") : byId("pending-orders-heading")).focus();
     });
   });
   [detail, reviewDialog].forEach((dialog) => {
