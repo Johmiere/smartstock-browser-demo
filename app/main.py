@@ -413,7 +413,56 @@ def get_ai_item(db: Session, store_id: int, product_id: int, *, include_regressi
     return result
 
 
-app.include_router(create_reorder_router(forecast_engine, get_ai_item))
+def receive_inventory(db, product_id, store_id, user_id, quantity, expiry_date, notes, *, price=None):
+    product = db.execute(
+        text("SELECT product_quantity FROM product WHERE product_id=:id AND store_id=:store" + mysql_for_update(db)),
+        {"id": product_id, "store": store_id},
+    ).mappings().first()
+    if product is None:
+        raise HTTPException(404, "Product not found in your store.")
+    before = int(product["product_quantity"] or 0)
+    after = before + quantity
+    if after > 2147483647:
+        raise HTTPException(status_code=422, detail="That quantity is too large.")
+    batch_result = db.execute(
+        text(
+            "INSERT INTO stock_batch (product_id, store_id, quantity_received, quantity_remaining, "
+            "received_at, expiry_date, notes, created_by) "
+            "VALUES (:product_id, :store_id, :quantity, :quantity, :received, :expiry, :notes, :user_id)"
+        ),
+        {
+            "product_id": product_id,
+            "store_id": store_id,
+            "quantity": quantity,
+            "received": datetime.now(),
+            "expiry": expiry_date,
+            "notes": notes or "Manual stock increase; expiry unknown",
+            "user_id": user_id,
+        },
+    )
+    batch_id = int(batch_result.lastrowid)
+    db.execute(
+        text("UPDATE product SET product_quantity = :quantity, "
+             "product_price = COALESCE(:price, product_price) WHERE product_id = :id AND store_id = :store"),
+        {"quantity": after, "price": str(price) if price is not None else None, "id": product_id, "store": store_id},
+    )
+    db.execute(
+        text(
+            "INSERT INTO stock_movement (product_id, store_id, users_id, movement_type, quantity, "
+            "previous_quantity, new_quantity, notes, batch_id) "
+            "VALUES (:product_id, :store_id, :user_id, 'add', :quantity, :before, :after, :notes, :batch_id)"
+        ),
+        {
+            "product_id": product_id, "store_id": store_id, "user_id": user_id,
+            "quantity": quantity, "before": before, "after": after,
+            "notes": notes or "Manual stock increase",
+            "batch_id": batch_id,
+        },
+    )
+    return before, after
+
+
+app.include_router(create_reorder_router(forecast_engine, get_ai_item, receive_inventory))
 CONFIDENCE_ENABLED = confidence_enabled()
 if CONFIDENCE_ENABLED:
     app.include_router(create_confidence_router(forecast_engine, get_ai_item))
@@ -432,7 +481,7 @@ def check_database(db: Session) -> None:
 def adaptive_navigation_page(markup: str) -> HTMLResponse:
     markup = re.sub(
         r'(/assets/(?:js/(?:workspace-nav|workspace-settings|mobile-shell|floating-assistant|app|reorder)|css/(?:workspace|mobile-pos-items|floating-assistant|calm-palette|mobile-orders))\.(?:js|css))(?:\?[^"\s]*)?',
-        r'\1?v=purchase-actions-2',
+        r'\1?v=draft-receiving-1',
         markup,
     )
     markup = markup.replace('<html lang="en">', '<html lang="en" data-adaptive-navigation>', 1)
@@ -1054,43 +1103,9 @@ def adjust_stock(
         product = dict(product_row)
         before = int(product.get("product_quantity") or 0)
         if payload.action == "increase":
-            after = before + payload.quantity
-            if after > 2147483647:
-                raise HTTPException(status_code=422, detail="That quantity is too large.")
-            batch_result = db.execute(
-                text(
-                    "INSERT INTO stock_batch (product_id, store_id, quantity_received, quantity_remaining, "
-                    "received_at, expiry_date, notes, created_by) "
-                    "VALUES (:product_id, :store_id, :quantity, :quantity, :received, :expiry, :notes, :user_id)"
-                ),
-                {
-                    "product_id": product_id,
-                    "store_id": store_id,
-                    "quantity": payload.quantity,
-                    "received": datetime.now(),
-                    "expiry": payload.expiry_date,
-                    "notes": payload.notes.strip() or "Manual stock increase; expiry unknown",
-                    "user_id": int(user["users_id"]),
-                },
-            )
-            batch_id = int(batch_result.lastrowid)
-            db.execute(
-                text("UPDATE product SET product_quantity = :quantity, "
-                     "product_price = COALESCE(:price, product_price) WHERE product_id = :id AND store_id = :store"),
-                {"quantity": after, "price": str(payload.price) if payload.price is not None else None, "id": product_id, "store": store_id},
-            )
-            db.execute(
-                text(
-                    "INSERT INTO stock_movement (product_id, store_id, users_id, movement_type, quantity, "
-                    "previous_quantity, new_quantity, notes, batch_id) "
-                    "VALUES (:product_id, :store_id, :user_id, 'add', :quantity, :before, :after, :notes, :batch_id)"
-                ),
-                {
-                    "product_id": product_id, "store_id": store_id, "user_id": int(user["users_id"]),
-                    "quantity": payload.quantity, "before": before, "after": after,
-                    "notes": payload.notes.strip() or "Manual stock increase",
-                    "batch_id": batch_id,
-                },
+            before, after = receive_inventory(
+                db, product_id, store_id, int(user["users_id"]), payload.quantity,
+                payload.expiry_date, payload.notes.strip(), price=payload.price,
             )
         else:
             if before < payload.quantity:
