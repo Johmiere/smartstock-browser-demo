@@ -1487,7 +1487,7 @@ def get_best_sellers(request: Request, db: Session = Depends(get_db)) -> list[di
                 "FROM sales s JOIN product p ON p.product_id=s.product_id "
                 "WHERE s.store_id=:store_id AND s.sale_date>=:start "
                 "GROUP BY p.product_id, p.product_name, p.product_barcode "
-                "ORDER BY sold_last_30_days DESC, p.product_name LIMIT 5"
+                "ORDER BY sold_last_30_days DESC, p.product_name, p.product_id LIMIT 10"
             ),
             {"store_id": int(user["store_id"]), "start": start},
         )
