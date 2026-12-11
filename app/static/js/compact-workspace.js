@@ -14,7 +14,7 @@ const compactTasks = {
   ],
   reorder: [
     ["#pending-orders-heading", "Pending drafts", "Review or approve draft orders"],
-    ["#forecast-orders-heading", "Stock and forecasts", "Look up a product or supplier"],
+    ["#forecast-orders-heading", "What to order", "See which products need stock and why"],
   ],
   reports: [
     ["#sales-performance", "Sales & gross profit", "Compare 28-day periods"],
