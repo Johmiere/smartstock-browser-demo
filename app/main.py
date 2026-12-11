@@ -481,7 +481,7 @@ def check_database(db: Session) -> None:
 def adaptive_navigation_page(markup: str) -> HTMLResponse:
     markup = re.sub(
         r'(/assets/(?:js/(?:workspace-nav|workspace-settings|mobile-shell|floating-assistant|app|reorder)|css/(?:workspace|mobile-pos-items|floating-assistant|calm-palette|mobile-orders))\.(?:js|css))(?:\?[^"\s]*)?',
-        r'\1?v=draft-receiving-1',
+        r'\1?v=dashboard-sales-import-1',
         markup,
     )
     markup = markup.replace('<html lang="en">', '<html lang="en" data-adaptive-navigation>', 1)
