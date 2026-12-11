@@ -19,8 +19,9 @@
   }
 
   for (const brand of document.querySelectorAll('.workspace-brand a, .sidebar a.brand-home')) {
-    brand.href = '/dashboard.html';
-    brand.setAttribute('aria-label', 'Smart Stock AI, Dashboard');
+    brand.removeAttribute('href');
+    brand.removeAttribute('aria-label');
+    brand.removeAttribute('aria-current');
   }
 
   document.addEventListener('smart-stock:ready', () => {
@@ -47,21 +48,14 @@
   close.textContent = 'Close menu';
   close.addEventListener('click', () => drawer.close());
   const groups = [
-    ['Overview', ['/dashboard.html', '/daily-digest.html']],
+    ['Overview', ['/dashboard.html']],
     ['POS', ['/sales.html', '/stock-history.html']],
     ['Inventory', ['/products.html', '/low-stock.html', '/reorder.html']],
     ['Reports & AI', ['/reports.html']],
     ['Manage store', ['/users.html']]
   ];
+  menu.querySelectorAll('a[href="/daily-digest.html"]').forEach(link => link.remove());
   const links = [...menu.querySelectorAll('a[href]')];
-  if (!links.some(link => link.pathname === '/daily-digest.html')) {
-    const digest = document.createElement('a');
-    digest.className = 'menu-item';
-    digest.href = '/daily-digest.html';
-    digest.textContent = 'Daily Digest';
-    if (document.body.dataset.page === 'daily-digest') digest.setAttribute('aria-current', 'page');
-    links.push(digest);
-  }
   const settings = menu.querySelector('[data-workspace-settings]');
   for (const [label, paths] of groups) {
     const group = document.createElement('div');
