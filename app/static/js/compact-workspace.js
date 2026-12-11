@@ -17,7 +17,7 @@ const compactTasks = {
     ["#forecast-orders-heading", "What to order", "See which products need stock and why"],
   ],
   reports: [
-    ["#sales-performance", "Sales & gross profit", "Compare 28-day periods"],
+    ["#sales-performance", "Sales report", "Compare 28-day periods"],
     ["#evaluation", "Forecast evaluation", "Compare model accuracy"],
     ["#sources", "Grocery data", "Import and review historical sales"],
     ["#providers", "AI services", "See the active forecast and assistant providers"],
