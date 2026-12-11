@@ -73,7 +73,6 @@
     const groups = [
       ["Expired", days => days < 0],
       ["Next 7 days", days => days >= 0 && days <= expiryDates.thresholds.week],
-      ["In 8–30 days", days => days > expiryDates.thresholds.week && days <= expiryDates.thresholds.month],
     ];
     for (const [label, includes] of groups) {
       const matching = batches.filter(batch => batch.expiry_date && includes(dateOf(batch).days) &&
@@ -90,7 +89,7 @@
       }
       results.append(node("h4", label), list);
     }
-    if (!results.children.length) results.append(node("p", "No batches expiring within 30 days for this selection."));
+    if (!results.children.length) results.append(node("p", "No expired batches or batches due within 7 days for this selection."));
   }
 
   async function refresh() {
