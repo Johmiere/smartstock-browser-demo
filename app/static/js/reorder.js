@@ -196,7 +196,7 @@ async function initReorder() {
     });
   }
 
-  function itemCard(name, context, status, facts, controls, score) {
+  function itemCard(name, context, status, facts, controls) {
     const card = node("article", "orders-card");
     const title = node("div", "orders-card-title");
     const copy = node("div");
@@ -211,26 +211,24 @@ async function initReorder() {
     const row = node("div", "orders-card-actions");
     row.append(...controls);
     card.append(title, list, row);
-    if (score) title.after(confidence.badges(score, status !== "pending"));
     return card;
   }
 
-  function purchaseReason(row) {
-    if (!(row.quantity > 0)) return "Hold for now. No additional units are recommended.";
-    const seller = bestSellers.get(row.product_id);
-    const stock = format(row.stock) + " sellable units left";
-    const evidence = seller ? "Top seller #" + seller.rank + " · " + format(seller.sold_last_30_days) + " sold in 30 days. " : "";
-    const timing = Number.isFinite(row.days_remaining) && Number.isFinite(row.lead)
-      ? " Estimated stock cover: " + format(row.days_remaining) + " days. Supplier delivery: " + format(row.lead) + " days." : "";
-    return evidence + stock + ". Suggested order: " + format(row.quantity) + " units." + timing;
+  function purchaseReason(row, saved = false) {
+    if (!(row.quantity > 0)) return "Wait for now. No extra stock is suggested.";
+    const seller = saved ? null : bestSellers.get(row.product_id);
+    const stock = Number(row.stock) === 0 ? "Out of stock." : format(row.stock) + " units left to sell.";
+    const sales = seller ? "Top seller: " + format(seller.sold_last_30_days) + " sold in the last 30 days. " : "";
+    const timing = Number(row.stock) > 0 && Number.isFinite(row.days_remaining) && Number.isFinite(row.lead) && row.days_remaining < row.lead
+      ? " Stock may run out before delivery." : "";
+    return sales + stock + timing + " Suggested order: " + format(row.quantity) + " units.";
   }
 
   function recommendationCard(row) {
     const status = row.quantity ? row.supplier ? "suggested" : "supplier" : "hold";
     return itemCard(row.name, purchaseReason(row) + " · " + (row.supplier || "No supplier assigned"), status, [
       ["Sellable stock", row.stock], ["Days left", row.days_remaining], ["Suggested qty", row.quantity]
-    ], [button(row.quantity > 0 ? "Why order this?" : "Why hold?", "orders-why", () => openEvidence(row), "Purchase reasoning for " + row.name)],
-    confidence?.forRecommendation(row));
+    ], [button(row.quantity > 0 ? "Why order this?" : "Why hold?", "orders-why", () => openEvidence(row), "Purchase reasoning for " + row.name)]);
   }
 
   function draftCard(row) {
@@ -248,10 +246,10 @@ async function initReorder() {
         button("Reject", "orders-reject", () => beginReview(row, "reject"), "Reject draft " + row.id)
       );
     }
-    controls.push(button("Why?", "orders-why", () => openEvidence(item, true, row), "Why? Evidence for draft " + row.id));
+    controls.push(button("Why order this?", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
     return itemCard(item.name, item.sku + " · Draft #" + row.id + " · " + reorderDateLabel(row.created_day), row.status, [
-      ["Days left", item.days_remaining], ["Suggested qty", item.quantity], ["Draft qty", row.quantity]
-    ], controls, score);
+      ["Stock may last (days)", item.days_remaining], ["Suggested qty", item.quantity], ["Draft qty", row.quantity]
+    ], controls);
   }
 
   function renderRecommendations() {
@@ -305,29 +303,30 @@ async function initReorder() {
   function showEvidence(row, saved, draft) {
     selected = { row, saved };
     byId("reorder-detail-name").textContent = row.name + " · " + row.sku;
-    byId("reorder-explanation").textContent = purchaseReason(row);
+    byId("reorder-explanation").textContent = purchaseReason(row, saved);
     byId("reorder-model-notes").textContent = row.reason + " Forecast: " + row.method +
       ". Safety stock: " + row.buffer_method + " (" + row.sample_blocks + " historical blocks).";
     byId("reorder-supplier").hidden = saved;
     byId("supplier-name").value = row.supplier || "";
     byId("supplier-lead").value = row.lead || "";
-    if (confidence) {
-      const score = draft ? confidence.forDraft(draft) : confidence.forRecommendation(row);
-      const badges = confidence.badges(score);
-      if (draft?.status === "pending" && score.level === "low") {
-        badges.append(button("Continue to approval", "btn-primary", () => {
-          detail.close();
-          beginReview(draft, "approve");
-        }, "Continue to approval for draft " + draft.id));
-      }
-      detail.querySelector(".confidence-summary")?.remove();
-      byId("reorder-chart-heading").closest(".orders-section-header").after(badges);
+    const score = draft ? confidence?.forDraft(draft) : confidence?.forRecommendation(row);
+    const advice = byId("reorder-review-advice");
+    advice.hidden = score?.level !== "low";
+    advice.textContent = advice.hidden ? "" : "The sales estimate is uncertain. Check your shelf stock and recent sales before ordering.";
+    const actions = byId("reorder-detail-actions");
+    actions.replaceChildren();
+    if (draft?.status === "pending" && score?.level === "low") {
+      actions.append(button("Continue to approval", "btn-primary", () => {
+        detail.close();
+        beginReview(draft, "approve");
+      }, "Continue to approval for draft " + draft.id));
     }
     renderForecast(row);
   }
 
   function openEvidence(row, saved = false, draft) {
     period = 7;
+    byId("purchase-forecast-details").open = false;
     showMessage(detailMessage, "", "");
     showEvidence(row, saved, draft);
     detail.showModal();
@@ -354,6 +353,112 @@ async function initReorder() {
     if (action === "edit") byId("review-quantity").focus();
     if (action === "reject") byId("review-note").focus();
   }
+
+
+  const select = byId("report-product");
+  const dates = (start, end) => start ? start + (end && end !== start ? " to " + end : "") : "—";
+  let selection = 0;
+  function facts(target, entries) {
+    byId(target).replaceChildren(...entries.map(([label, value]) => {
+      const node = document.createElement("div");
+      const name = document.createElement("span");
+      const amount = document.createElement("strong");
+      name.textContent = label;
+      amount.textContent = value;
+      node.append(name, amount);
+      return node;
+    }));
+  }
+
+  function loadDecision(item) {
+    const season = item.seasonal_evidence;
+    const factsList = [
+      ["Selling status", productSeasonLabels[item.sale_season] || "General product"],
+      ["Sellable units", format(item.sellable_stock ?? item.current_stock)],
+      ["Sold in last 28 days", format(item.sold_last_28_days)],
+      ["Batch expiry", item.nearest_expiry || "Unknown"],
+    ];
+    if (season) {
+      factsList.push(
+        ["Selling window", dates(season.season_start, season.season_end)],
+        ["Order review date", season.order_by || "—"],
+        ["Estimated opening demand", season.opening_units_estimate == null ? "More history needed" : format(season.opening_units_estimate) + " units"],
+        ["Dated stock through opening", format(season.units_usable_through_opening) + " units"],
+      );
+    }
+    facts("decision-facts", factsList);
+    byId("decision-explanation").textContent = (season?.message || item.suggested_action || "") +
+      (season?.message && item.suggested_action && season.message !== item.suggested_action ? " " + item.suggested_action : "");
+    const nextStockAction = item.low_stock_action ? " " + item.low_stock_action : "";
+    byId("decision-expiry").textContent = (item.expiry_action || "") + nextStockAction;
+    byId("decision-result").hidden = false;
+    byId("season-history").hidden = !season;
+    if (!season) return;
+    const state = { recurring: "Recurring demand observed", limited_history: "Limited comparable history",
+      mixed_evidence: "Inconsistent demand across recorded seasons" };
+    byId("season-history-note").textContent = (state[season.state] || "Seasonal evidence") + ". " + (season.data_caveat || "");
+    buildTable(byId("season-history-table"), ["Selling window", "Units in opening", "Total units", "Prior 28 days", "Season lift", "History coverage"],
+      (season.prior_seasons || []).map((row) => [
+        dates(row.season_start, row.season_end), format(row.opening_units), format(row.recorded_units),
+        format(row.prior_28_day_units), row.season_lift_observed ? "Observed" : "—",
+        row.complete_span ? "Window within recorded span" : "Partial record span"
+      ]));
+    const test = season.opening_backtest;
+    byId("season-test").textContent = test
+      ? "Held-out opening " + dates(test.held_out_start, test.held_out_end) + " recorded " + format(test.actual_units) +
+        " units. Same-season estimate " + format(test.same_season_estimate) + " (" +
+        format(test.same_season_absolute_error) + " units off). Recent 28-day estimate " +
+        format(test.recent_28_day_estimate) + " (" + format(test.recent_28_day_absolute_error) + " units off)."
+      : "A held-out annual comparison appears once there are enough comparable seasons.";
+  }
+
+  async function showDecision(event) {
+    if (event) event.preventDefault();
+    const id = select.value;
+    if (!id) return;
+    const requested = selection;
+    const btn = byId("decision-button");
+    btn.disabled = true;
+    showMessage(byId("decision-message"), "Reading sales and batch evidence…");
+    try {
+      const item = await api("/api/ai/items/" + encodeURIComponent(id));
+      if (selection !== requested) return;
+      loadDecision(item);
+      showMessage(byId("decision-message"), "");
+    } catch (error) {
+      if (selection === requested) showMessage(byId("decision-message"), error.message, "error");
+    } finally {
+      if (selection === requested) btn.disabled = false;
+    }
+  }
+
+  function changeSelection() {
+    selection += 1;
+    byId("decision-button").disabled = !select.value;
+    byId("decision-result").hidden = true;
+    showMessage(byId("decision-message"), "");
+  }
+
+
+  byId("decision-form").addEventListener("submit", showDecision);
+  select.addEventListener("change", changeSelection);
+  const productDecision = byId("decision");
+  async function loadDecisionProducts() {
+    if (select.options.length > 1) return;
+    select.disabled = true;
+    try {
+      const items = await api("/api/products", {timeoutMs: 10000});
+      select.append(...items.map(item => new Option(item.product_name + " · " + item.product_barcode, item.product_id)));
+      const initial = new URLSearchParams(location.search).get("product_id");
+      if (initial && items.some(item => String(item.product_id) === initial)) select.value = initial;
+      changeSelection();
+      if (select.value) void showDecision();
+    } catch (error) {
+      showMessage(byId("decision-message"), "Could not load products. Close and reopen this section to retry.", "error");
+    } finally { select.disabled = false; }
+  }
+  productDecision.addEventListener("toggle", () => { if (productDecision.open && !select.disabled) void loadDecisionProducts(); });
+  if (location.hash === "#decision") productDecision.open = true;
 
   async function load() {
     const [data, sellers] = await Promise.all([
