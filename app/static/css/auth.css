@@ -296,20 +296,20 @@ body.auth-workspace {
 }
 
 body.auth-workspace .auth-intro {
-  --auth-wave-line: #71ddffb8;
-  --auth-wave-glow: #32bdff66;
+  --auth-wave-line: #a8d7a9b8;
+  --auth-wave-glow: #76b98e55;
   background:
-    radial-gradient(ellipse closest-side, #1a96dd63, transparent 100%) 0% 5% / 160% 160% no-repeat,
-    linear-gradient(145deg, #091526, #102b47 64%, #124c71);
+    radial-gradient(ellipse closest-side, #7eb48b63, transparent 100%) 0% 5% / 160% 160% no-repeat,
+    linear-gradient(145deg, #182f25, #24543e 64%, #367452);
 }
 
 html[data-theme="dark"] body.auth-workspace .auth-intro {
   --auth-panel-text: #f6f9ff;
-  --auth-wave-line: #85e5ffd6;
-  --auth-wave-glow: #31c3ff80;
+  --auth-wave-line: #9dd2a5cc;
+  --auth-wave-glow: #6cb38766;
   background:
-    radial-gradient(ellipse closest-side, #147ad76e, transparent 100%) 0% 5% / 160% 160% no-repeat,
-    linear-gradient(145deg, #0b1522, #10304a 64%, #135479);
+    radial-gradient(ellipse closest-side, #559b746e, transparent 100%) 0% 5% / 160% 160% no-repeat,
+    linear-gradient(145deg, #14241c, #1c3c2d 64%, #2c6246);
 }
 
 .auth-workspace .auth-intro::before,
@@ -318,7 +318,7 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
   box-shadow:
     0 0 22px var(--auth-wave-glow),
     inset 0 0 16px var(--auth-wave-glow),
-    0 0 0 12px #5ebeff20;
+    0 0 0 12px #86bf9426;
 }
 
 .auth-intro-copy {
@@ -327,11 +327,11 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
 }
 
 .auth-workspace .auth-intro-title {
-  text-shadow: 0 2px 20px #071629e0;
+  text-shadow: 0 2px 20px #10281ce0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body.auth-workspace .auth-intro { animation: auth-blue-drift 7s ease-in-out infinite; }
+  body.auth-workspace .auth-intro { animation: auth-green-drift 7s ease-in-out infinite; }
   .auth-workspace .auth-intro::before { animation: auth-line-swell-top 5.8s ease-in-out infinite; }
   .auth-workspace .auth-intro::after { animation: auth-line-swell-bottom 6.8s ease-in-out -2s infinite; }
 }
@@ -346,7 +346,7 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
   50% { transform: translate(clamp(-62px, -5vw, -22px), -37px) rotate(-46deg) scale(1.13); border-radius: 34% 56% 29% 47%; }
 }
 
-@keyframes auth-blue-drift {
+@keyframes auth-green-drift {
   0%, 100% { background-position: 0% 5%, 0 0; }
   50% { background-position: 90% 75%, 0 0; }
 }
@@ -358,3 +358,25 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
 .auth-workspace #register-form .form-section { margin-block: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
 .auth-workspace #register-form .form-section > .form-group { margin-bottom: 0; }
 .auth-workspace #register-form :is(#store-select, #new-store-name) { background: var(--field); color: var(--ink); border-color: var(--field-line, var(--line)); }
+
+.auth-workspace .auth-brand--lockup h1 {
+  box-sizing: border-box;
+  width: min(13rem, 100%);
+  aspect-ratio: 2.45;
+  margin: 0;
+  border-radius: 8px;
+  background: url('/assets/icons/smartstock-brand-light.png') 47% 50% / 216% auto no-repeat;
+}
+
+[data-theme="dark"] .auth-workspace .auth-brand--lockup h1 {
+  background-image: url('/assets/icons/smartstock-brand-dark.png');
+}
+
+.auth-brand--lockup span {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
