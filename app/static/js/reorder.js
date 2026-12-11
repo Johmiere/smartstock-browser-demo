@@ -214,14 +214,15 @@ async function initReorder() {
     return card;
   }
 
-  function purchaseReason(row, saved = false) {
+  function purchaseReason(row, saved = false, showQuantity = true) {
     if (!(row.quantity > 0)) return "Wait for now. No extra stock is suggested.";
     const seller = saved ? null : bestSellers.get(row.product_id);
     const stock = Number(row.stock) === 0 ? "Out of stock." : format(row.stock) + " units left to sell.";
     const sales = seller ? "Top seller: " + format(seller.sold_last_30_days) + " sold in the last 30 days. " : "";
     const timing = Number(row.stock) > 0 && Number.isFinite(row.days_remaining) && Number.isFinite(row.lead) && row.days_remaining < row.lead
       ? " Stock may run out before delivery." : "";
-    return sales + stock + timing + " Suggested order: " + format(row.quantity) + " units.";
+    const quantity = showQuantity ? " Suggested order: " + format(row.quantity) + " units." : "";
+    return sales + stock + timing + quantity;
   }
 
   function recommendationCard(row) {
@@ -249,7 +250,7 @@ async function initReorder() {
     if (!(row.status === "pending" && low)) {
       controls.push(button("See purchase details", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
     }
-    return itemCard(item.name, purchaseReason(item, true), row.status, [
+    return itemCard(item.name, purchaseReason(item, false, false), row.status, [
       ["Days of stock left", item.days_remaining], ["System suggestion", item.quantity], ["Units in this draft", row.quantity]
     ], controls);
   }
@@ -393,7 +394,7 @@ async function initReorder() {
     const action = item.expiry_status === "expired" ? "Remove the expired batch from sale." :
       order?.quantity > 0 ? "Suggested order: " + format(order.quantity) + " units." :
       order ? "No reorder suggested right now." : "Review the stock before ordering.";
-    const reason = order ? purchaseReason(order) : item.suggested_action || season?.message;
+    const reason = order ? purchaseReason(order, false, false) : item.suggested_action || season?.message;
     byId("decision-explanation").textContent = action + (reason ? " " + reason : "");
     const nextStockAction = item.low_stock_action ? " " + item.low_stock_action : "";
     byId("decision-expiry").textContent = (item.expiry_action || "") + nextStockAction;
