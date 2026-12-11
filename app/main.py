@@ -9,14 +9,14 @@ import re
 import secrets
 from time import monotonic
 from threading import Lock
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal, ROUND_HALF_UP
 from hashlib import sha256
 from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import Depends, FastAPI, Form, HTTPException, Request, UploadFile
+from fastapi import Query, Depends, FastAPI, Form, HTTPException, Request, UploadFile
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -157,6 +157,7 @@ async def invalid_request(_request: Request, exc: RequestValidationError) -> JSO
 def load_ai_model() -> None:
     with engine.begin() as connection:
         account_admin.migrate(connection)
+        connection.execute(text("CREATE TABLE IF NOT EXISTS daily_sales_target (store_id INTEGER NOT NULL, sale_day DATE NOT NULL, target_cents BIGINT NOT NULL, PRIMARY KEY (store_id, sale_day))"))
         connection.execute(text("""
             CREATE TABLE IF NOT EXISTS checkout_details (
                 transaction_id INTEGER PRIMARY KEY,
@@ -1502,6 +1503,38 @@ def public_config() -> dict:
         "registration_new_store_only": PUBLIC_DEMO_SIGNUP,
         "sales_performance_enabled": True,
     }
+
+
+PHILIPPINE_TIME = timezone(timedelta(hours=8))
+
+
+def philippine_day():
+    return datetime.now(PHILIPPINE_TIME).replace(hour=0, minute=0, second=0, microsecond=0)
+
+
+@app.get("/api/store/daily-sales-target")
+def daily_sales_progress(request: Request, db: Session = Depends(get_db)) -> dict:
+    user = current_user(request, db)
+    today = philippine_day()
+    # Checkout stores naive server-local timestamps.
+    start = today.astimezone().replace(tzinfo=None)
+    end = (today + timedelta(days=1)).astimezone().replace(tzinfo=None)
+    params = {"store": user["store_id"], "day": today.date(), "start": start, "end": end}
+    target = db.execute(text("SELECT target_cents FROM daily_sales_target WHERE store_id=:store AND sale_day=:day"), params).scalar()
+    summary = db.execute(text("SELECT COUNT(*) AS checkouts, COALESCE(SUM(total_amount),0) AS total FROM sale_transaction WHERE store_id=:store AND created_at>=:start AND created_at<:end"), params).mappings().one()
+    return {"day": today.date(), "target_cents": target, "checkouts": summary["checkouts"], "total": float(summary["total"]), "can_edit": user["users_role"] == "owner"}
+
+
+@app.put("/api/store/daily-sales-target")
+def save_daily_sales_target(request: Request, target_cents: int = Query(ge=0, le=1000000000000), db: Session = Depends(get_db)) -> dict:
+    require_csrf(request)
+    user = current_user(request, db)
+    require_owner(user)
+    params = {"store": user["store_id"], "day": philippine_day().date(), "target": target_cents}
+    upsert = " ON DUPLICATE KEY UPDATE target_cents=VALUES(target_cents)" if db.bind.dialect.name in {"mysql", "mariadb"} else " ON CONFLICT (store_id, sale_day) DO UPDATE SET target_cents=excluded.target_cents"
+    db.execute(text("INSERT INTO daily_sales_target(store_id, sale_day, target_cents) VALUES (:store,:day,:target)" + upsert), params)
+    commit_or_rollback(db)
+    return {"saved": True}
 
 
 @app.get("/api/dashboard/summary")
