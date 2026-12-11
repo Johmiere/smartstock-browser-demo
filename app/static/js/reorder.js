@@ -238,7 +238,7 @@ async function initReorder() {
     const controls = [];
     if (row.status === "pending") {
       const approve = low
-        ? button("Review manually", "orders-why", () => openEvidence(item, true, row), "Review draft manually: " + row.id)
+        ? button("Review recommendation", "orders-why", () => openEvidence(item, true, row), "Review draft manually: " + row.id)
         : button("Approve", "btn-primary", () => beginReview(row, "approve"), "Approve draft " + row.id);
       controls.push(
         approve,
@@ -246,9 +246,11 @@ async function initReorder() {
         button("Reject", "orders-reject", () => beginReview(row, "reject"), "Reject draft " + row.id)
       );
     }
-    controls.push(button("Why order this?", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
-    return itemCard(item.name, item.sku + " · Draft #" + row.id + " · " + reorderDateLabel(row.created_day), row.status, [
-      ["Stock may last (days)", item.days_remaining], ["Suggested qty", item.quantity], ["Draft qty", row.quantity]
+    if (!(row.status === "pending" && low)) {
+      controls.push(button("See purchase details", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
+    }
+    return itemCard(item.name, purchaseReason(item, true), row.status, [
+      ["Days of stock left", item.days_remaining], ["System suggestion", item.quantity], ["Units in this draft", row.quantity]
     ], controls);
   }
 
