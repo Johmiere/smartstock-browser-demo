@@ -25,6 +25,10 @@
   }
 
   document.addEventListener('smart-stock:ready', () => {
+    const importAction = document.getElementById('dashboard-sales-import');
+    if (importAction && typeof currentUser !== 'undefined' && currentUser?.role === 'owner') {
+      importAction.hidden = false;
+    }
     const heading = document.getElementById('dashboard-welcome');
     if (heading && typeof currentUser !== 'undefined' && currentUser?.first_name) {
       heading.textContent = 'Welcome, ' + currentUser.first_name;
