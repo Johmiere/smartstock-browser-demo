@@ -25,7 +25,7 @@
     const nav = element("nav", "mobile-tabbar");
     nav.setAttribute("aria-label", "Store navigation");
     const tabs = [
-      ["Home", "⌂", "/daily-digest.html", page === "dashboard" || page === "daily-digest"],
+      ["Home", "⌂", "/dashboard.html", page === "dashboard"],
       ["Items", "▦", "/products.html", page === "products"],
       ["POS", "+", "/sales.html", page === "sales", "mobile-sale-tab"],
     ];
@@ -44,7 +44,7 @@
     more.setAttribute("aria-haspopup", "dialog");
     more.setAttribute("aria-controls", "mobile-more-dialog");
     if (!tabs.some((tab) => tab[3])) more.dataset.current = "true";
-    const moreIcon = element("span", "mobile-tab-icon", "···");
+    const moreIcon = element("span", "mobile-tab-icon", "☰");
     moreIcon.setAttribute("aria-hidden", "true");
     more.append(moreIcon, element("span", "", "More"));
     nav.append(more);
