@@ -45,6 +45,15 @@
     <main class="main-content" id="main-content" tabindex="-1">
 <header class="topbar"><div><h2>Daily Digest</h2><p id="digest-meta">Today’s inventory and sales</p></div></header>
 <p id="page-message" class="notice" role="status"></p>
+<section class="panel-card" aria-labelledby="daily-target-heading">
+  <h3 id="daily-target-heading">Today's sales goal</h3>
+  <p id="daily-target-summary" role="status"></p>
+  <button type="button" class="btn btn-secondary" id="daily-target-refresh" hidden>Retry</button>
+  <form id="daily-target-form" class="filter-row" hidden>
+    <div><label for="daily-target-amount">Today's target (₱)</label><input id="daily-target-amount" type="number" min="0" max="10000000000" step="0.01" required></div>
+    <button type="submit" class="btn btn-primary">Save target</button>
+  </form>
+</section>
 <section class="panel-card digest-priorities" aria-labelledby="digest-priority-title">
   <div class="panel-header"><div><h3 id="digest-priority-title">What needs attention today?</h3><p id="digest-priority-status" class="muted-text" role="status">Checking inventory priorities…</p></div><div id="digest-priority-control"></div></div>
   <ul id="digest-priority-preview" class="digest-priority-preview" aria-label="Top inventory priorities"></ul>
@@ -75,4 +84,4 @@
 <p id="simulation-data" class="muted-text"></p>
 <details><summary>Show per-SKU results</summary><div id="simulation-skus" class="table-responsive"></div></details>
 </section>
-</main></div><script src="/assets/js/defense-trial.js?v=report-feedback"></script><script src="/assets/js/app.js?v=mono-bell-1"></script></body></html>
+</main></div><script src="/assets/js/defense-trial.js?v=report-feedback"></script><script src="/assets/js/app.js?v=daily-target-1"></script></body></html>
