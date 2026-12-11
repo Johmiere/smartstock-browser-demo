@@ -140,6 +140,7 @@ async function initReorder() {
   let period = 7;
   let chartPoints = [];
   let recommendations = [];
+  let bestSellers = new Map();
 
   function node(tag, className, text) {
     const element = document.createElement(tag);
@@ -214,11 +215,21 @@ async function initReorder() {
     return card;
   }
 
+  function purchaseReason(row) {
+    if (!(row.quantity > 0)) return "Hold for now. No additional units are recommended.";
+    const seller = bestSellers.get(row.product_id);
+    const stock = format(row.stock) + " sellable units left";
+    const evidence = seller ? "Top seller #" + seller.rank + " · " + format(seller.sold_last_30_days) + " sold in 30 days. " : "";
+    const timing = Number.isFinite(row.days_remaining) && Number.isFinite(row.lead)
+      ? " Estimated stock cover: " + format(row.days_remaining) + " days. Supplier delivery: " + format(row.lead) + " days." : "";
+    return evidence + stock + ". Suggested order: " + format(row.quantity) + " units." + timing;
+  }
+
   function recommendationCard(row) {
     const status = row.quantity ? row.supplier ? "suggested" : "supplier" : "hold";
-    return itemCard(row.name, row.sku, status, [
+    return itemCard(row.name, purchaseReason(row) + " · " + (row.supplier || "No supplier assigned"), status, [
       ["Sellable stock", row.stock], ["Days left", row.days_remaining], ["Suggested qty", row.quantity]
-    ], [button("Why?", "orders-why", () => openEvidence(row), "Why? Forecast evidence for " + row.name)],
+    ], [button(row.quantity > 0 ? "Why order this?" : "Why hold?", "orders-why", () => openEvidence(row), "Purchase reasoning for " + row.name)],
     confidence?.forRecommendation(row));
   }
 
@@ -248,14 +259,14 @@ async function initReorder() {
     const rows = recommendations.filter((row) => !query ||
       [row.name, row.sku, row.supplier].some((value) => value?.toLocaleLowerCase().includes(query)));
     const target = byId("reorder-products");
-    groupedCards(target, rows, (row) => row.supplier, recommendationCard,
-      query ? ["No matching items", "Try a different item name, SKU, or supplier."] :
-        ["No forecasts yet", "Add products in Product Maintenance to get started."]);
-    paginateRecords(target, Array.from(target.querySelectorAll(".orders-card")), () => {
-      target.querySelectorAll(".orders-group").forEach(group => {
-        group.hidden = !group.querySelector(".orders-card:not(.record-off-page)");
-      });
-    });
+    const priority = row => row.quantity > 0 ? (bestSellers.get(row.product_id)?.rank ?? 11) : 12;
+    const grid = node("div", "orders-grid");
+    rows.sort((a, b) => priority(a) - priority(b) || a.name.localeCompare(b.name));
+    grid.append(...rows.map(recommendationCard));
+    target.replaceChildren(rows.length ? grid : emptyState(...(query
+      ? ["No matching products", "Try a different name, SKU, or supplier."]
+      : ["No suggestions yet", "Add products to get started."])));
+    paginateRecords(target, Array.from(grid.children));
   }
 
   function renderForecast(row) {
@@ -294,7 +305,8 @@ async function initReorder() {
   function showEvidence(row, saved, draft) {
     selected = { row, saved };
     byId("reorder-detail-name").textContent = row.name + " · " + row.sku;
-    byId("reorder-explanation").textContent = row.reason + " Forecast: " + row.method +
+    byId("reorder-explanation").textContent = purchaseReason(row);
+    byId("reorder-model-notes").textContent = row.reason + " Forecast: " + row.method +
       ". Safety stock: " + row.buffer_method + " (" + row.sample_blocks + " historical blocks).";
     byId("reorder-supplier").hidden = saved;
     byId("supplier-name").value = row.supplier || "";
@@ -344,7 +356,11 @@ async function initReorder() {
   }
 
   async function load() {
-    const data = await api("/api/reorder");
+    const [data, sellers] = await Promise.all([
+      api("/api/reorder"),
+      api("/api/sales/best-sellers", {timeoutMs: 5000}).catch(() => [])
+    ]);
+    bestSellers = new Map(sellers.map((seller, index) => [seller.product_id, {...seller, rank: index + 1}]));
     if (confidence) await confidence.load(api, data);
     byId("reorder-workspace").hidden = false;
     byId("reorder-branch").textContent = (data.store_name || "Store " + data.store_id) +
