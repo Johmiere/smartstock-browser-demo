@@ -66,50 +66,6 @@
     showPrompts();
   }));
   showPrompts();
-  const positionKey = "smartstock-assistant-position";
-  let position;
-  let drag;
-  let skipPointerClick = false;
-  try {
-    const saved = JSON.parse(localStorage.getItem(positionKey));
-    if (saved && ["left", "right"].includes(saved.side) && Number.isFinite(saved.heightRatio)) {
-      position = saved;
-    }
-  } catch {
-    // The launcher works even when browser storage is unavailable.
-  }
-
-  function bounds() {
-    const frame = document.documentElement;
-    const nav = document.querySelector(".mobile-tabbar")?.getBoundingClientRect();
-    const usableBottom = nav?.height ? Math.min(frame.clientHeight, nav.top) : frame.clientHeight;
-    const padding = 12;
-    return {
-      left: padding,
-      right: Math.max(padding, frame.clientWidth - launcher.offsetWidth - padding),
-      top: padding,
-      bottom: Math.max(padding, usableBottom - launcher.offsetHeight - padding),
-    };
-  }
-
-  function place(left, top) {
-    launcher.style.setProperty("--floating-ai-left", left + "px");
-    launcher.style.setProperty("--floating-ai-top", top + "px");
-    launcher.setAttribute("data-positioned", "");
-  }
-
-  function restorePosition() {
-    const side = position?.side || "right";
-    panel.dataset.side = side;
-    if (!position) {
-      launcher.removeAttribute("data-positioned");
-      return;
-    }
-    const limits = bounds();
-    const ratio = Math.min(1, Math.max(0, position.heightRatio));
-    place(limits[side], limits.top + ratio * (limits.bottom - limits.top));
-  }
-
   function toggle(open) {
     if (open) {
       panel.showModal();
@@ -123,57 +79,7 @@
     launcher.focus({preventScroll: true});
   });
 
-  launcher.addEventListener("pointerdown", event => {
-    if (!event.isPrimary || event.button !== 0 || drag) return;
-    const rect = launcher.getBoundingClientRect();
-    skipPointerClick = false;
-    drag = {id: event.pointerId, x: event.clientX, y: event.clientY, left: rect.left, top: rect.top};
-    launcher.setPointerCapture(event.pointerId);
-  });
-
-  launcher.addEventListener("pointermove", event => {
-    if (drag?.id !== event.pointerId) return;
-    const dx = event.clientX - drag.x;
-    const dy = event.clientY - drag.y;
-    if (!drag.moved && Math.hypot(dx, dy) < 6) return;
-    drag.moved = true;
-    launcher.setAttribute("data-dragging", "");
-    const limits = bounds();
-    place(
-      Math.min(limits.right, Math.max(limits.left, drag.left + dx)),
-      Math.min(limits.bottom, Math.max(limits.top, drag.top + dy)),
-    );
-  });
-
-  function finishDrag(event) {
-    if (drag?.id !== event.pointerId) return;
-    const moved = drag.moved;
-    drag = null;
-    launcher.removeAttribute("data-dragging");
-    if (!moved) return;
-    skipPointerClick = true;
-    if (event.type === "pointerup") {
-      const rect = launcher.getBoundingClientRect();
-      const limits = bounds();
-      position = {
-        side: rect.left < (limits.left + limits.right) / 2 ? "left" : "right",
-        heightRatio: (rect.top - limits.top) / Math.max(1, limits.bottom - limits.top),
-      };
-      try { localStorage.setItem(positionKey, JSON.stringify(position)); } catch {}
-    }
-    restorePosition();
-  }
-
-  launcher.addEventListener("pointerup", finishDrag);
-  launcher.addEventListener("pointercancel", finishDrag);
-  launcher.addEventListener("lostpointercapture", finishDrag);
-  launcher.addEventListener("click", event => {
-    if (skipPointerClick && event.detail !== 0) {
-      skipPointerClick = false;
-      return;
-    }
-    toggle(!panel.open);
-  });
+  launcher.addEventListener("click", () => toggle(!panel.open));
   panel.querySelector("header button").addEventListener("click", () => toggle(false));
   panel.querySelector("form").addEventListener("submit", async event => {
     event.preventDefault();
@@ -216,9 +122,4 @@
     }
   });
   document.body.append(launcher, panel);
-  // The mobile navigation is sized after its DOMContentLoaded handler runs.
-  document.addEventListener("DOMContentLoaded", () => requestAnimationFrame(restorePosition), { once: true });
-  window.addEventListener("resize", () => {
-    if (!drag) restorePosition();
-  });
 })();
