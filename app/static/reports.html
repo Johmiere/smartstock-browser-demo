@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/css/demo.css">
   <link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1">
   <link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1">
-<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=purchase-decision-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
+<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=sales-only-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
 <body class="admin-body" data-page="reports">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -52,7 +52,7 @@
     </header>
     <main class="main-content" id="main-content" tabindex="-1">
       <header class="topbar">
-        <div><h2>Reports &amp; AI</h2><p>Review profit, sales history, and forecast accuracy.</p></div>
+        <div><h2>Reports &amp; AI</h2><p>Review sales history and forecast accuracy.</p></div>
       </header>
       <p id="page-message" class="notice" role="status"></p>
       <section class="panel-card" aria-labelledby="deadstock-risk-heading">
@@ -72,23 +72,16 @@
       </section>
 <section class="panel-card" id="sales-performance" aria-labelledby="sales-performance-heading" hidden>
         <div class="panel-header">
-          <div><h3 id="sales-performance-heading">Sales &amp; gross profit</h3><p class="muted-text">POS revenue after discounts, compared with the previous 28 days.</p></div>
+          <div><h3 id="sales-performance-heading">Sales report</h3><p class="muted-text">POS revenue after discounts, compared with the previous 28 days.</p></div>
           <span class="section-meta">Rolling 28 days</span>
         </div>
         <p id="sales-performance-message" class="notice" role="status"></p>
         <div id="sales-performance-result" hidden>
           <p id="sales-performance-dates" class="muted-text performance-dates"></p>
           <div id="sales-performance-totals" class="performance-totals"></div>
-          <p id="sales-performance-coverage" class="report-callout" hidden></p>
           <h4 class="report-heading">Weekly trend</h4>
           <div id="sales-performance-weeks" class="performance-weeks"></div>
           <details class="performance-daily"><summary>Show daily figures</summary><div id="sales-performance-days" class="table-responsive"></div></details>
-          <section id="sales-performance-losses" hidden>
-            <h4 class="report-heading">Products sold at a gross loss</h4>
-            <p class="muted-text">Review the selling price, discounts, or supplier cost of these products.</p>
-            <div id="sales-performance-loss-list" class="table-responsive"></div>
-          </section>
-          <p class="small-note performance-note">Gross profit is sales after discounts minus the cost of the units sold, before rent, wages, and other operating expenses.</p>
         </div>
       </section>
 
@@ -159,7 +152,7 @@
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=purchase-decision-1"></script>
+  <script src="/assets/js/reports.js?v=sales-only-1"></script>
   <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body>
 </html>
