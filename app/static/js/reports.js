@@ -218,12 +218,10 @@ async function loadReports() {
   const count = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
   const number = (value) => value == null ? "—" : count.format(value);
   const dates = (start, end) => start ? start + (end && end !== start ? " to " + end : "") : "—";
-  const select = byId("report-product");
   const evaluationProduct = byId("evaluation-product");
   const evaluate = byId("evaluation-run");
   const owner = currentUser.role === "owner";
   const renderTrend = createForecastTrend(byId("evaluation-trend-panel"), number);
-  let selection = 0;
   let evaluationSelection = 0;
   let previewed = null;
 
@@ -237,75 +235,6 @@ async function loadReports() {
       node.append(name, amount);
       return node;
     }));
-  }
-
-  function loadDecision(item) {
-    const season = item.seasonal_evidence;
-    const factsList = [
-      ["Selling status", productSeasonLabels[item.sale_season] || "General product"],
-      ["Sellable units", number(item.sellable_stock ?? item.current_stock)],
-      ["Sold in last 28 days", number(item.sold_last_28_days)],
-      ["Batch expiry", item.nearest_expiry || "Unknown"],
-    ];
-    if (season) {
-      factsList.push(
-        ["Selling window", dates(season.season_start, season.season_end)],
-        ["Order review date", season.order_by || "—"],
-        ["Estimated opening demand", season.opening_units_estimate == null ? "More history needed" : number(season.opening_units_estimate) + " units"],
-        ["Dated stock through opening", number(season.units_usable_through_opening) + " units"],
-      );
-    }
-    facts("decision-facts", factsList);
-    byId("decision-explanation").textContent = (season?.message || item.suggested_action || "") +
-      (season?.message && item.suggested_action && season.message !== item.suggested_action ? " " + item.suggested_action : "");
-    const nextStockAction = item.low_stock_action ? " " + item.low_stock_action : "";
-    byId("decision-expiry").textContent = (item.expiry_action || "") + nextStockAction;
-    byId("decision-result").hidden = false;
-    byId("season-history").hidden = !season;
-    if (!season) return;
-    const state = { recurring: "Recurring demand observed", limited_history: "Limited comparable history",
-      mixed_evidence: "Inconsistent demand across recorded seasons" };
-    byId("season-history-note").textContent = (state[season.state] || "Seasonal evidence") + ". " + (season.data_caveat || "");
-    buildTable(byId("season-history-table"), ["Selling window", "Units in opening", "Total units", "Prior 28 days", "Season lift", "History coverage"],
-      (season.prior_seasons || []).map((row) => [
-        dates(row.season_start, row.season_end), number(row.opening_units), number(row.recorded_units),
-        number(row.prior_28_day_units), row.season_lift_observed ? "Observed" : "—",
-        row.complete_span ? "Window within recorded span" : "Partial record span"
-      ]));
-    const test = season.opening_backtest;
-    byId("season-test").textContent = test
-      ? "Held-out opening " + dates(test.held_out_start, test.held_out_end) + " recorded " + number(test.actual_units) +
-        " units. Same-season estimate " + number(test.same_season_estimate) + " (" +
-        number(test.same_season_absolute_error) + " units off). Recent 28-day estimate " +
-        number(test.recent_28_day_estimate) + " (" + number(test.recent_28_day_absolute_error) + " units off)."
-      : "A held-out annual comparison appears once there are enough comparable seasons.";
-  }
-
-  async function showDecision(event) {
-    if (event) event.preventDefault();
-    const id = select.value;
-    if (!id) return;
-    const requested = selection;
-    const btn = byId("decision-button");
-    btn.disabled = true;
-    showMessage(byId("decision-message"), "Reading sales and batch evidence…");
-    try {
-      const item = await api("/api/ai/items/" + encodeURIComponent(id));
-      if (selection !== requested) return;
-      loadDecision(item);
-      showMessage(byId("decision-message"), "");
-    } catch (error) {
-      if (selection === requested) showMessage(byId("decision-message"), error.message, "error");
-    } finally {
-      if (selection === requested) btn.disabled = false;
-    }
-  }
-
-  function changeSelection() {
-    selection += 1;
-    byId("decision-button").disabled = !select.value;
-    byId("decision-result").hidden = true;
-    showMessage(byId("decision-message"), "");
   }
 
   function changeEvaluationSelection() {
@@ -506,8 +435,6 @@ async function loadReports() {
     }
   }
 
-  byId("decision-form").addEventListener("submit", showDecision);
-  select.addEventListener("change", changeSelection);
   evaluationProduct.addEventListener("change", changeEvaluationSelection);
   evaluate.addEventListener("click", runEvaluation);
   byId("groq-test").addEventListener("click", async () => {
@@ -572,17 +499,13 @@ async function loadReports() {
     evaluationProduct.options[0].text = items.length ? "Select a product" : "No products available";
     for (const item of items) {
       const label = item.product_name + " · " + item.product_barcode;
-      select.append(new Option(label, item.product_id));
       evaluationProduct.append(new Option(label, item.product_id));
     }
     evaluationProduct.disabled = !owner || !items.length;
     const initial = new URLSearchParams(location.search).get("product_id");
-    if (initial && items.some((item) => String(item.product_id) === initial)) select.value = initial;
-    evaluationProduct.value = select.value;
-    changeSelection();
+    if (initial && items.some((item) => String(item.product_id) === initial)) evaluationProduct.value = initial;
     changeEvaluationSelection();
     if (owner && !items.length) showMessage(byId("evaluation-message"), "Add a product with sales history to run an evaluation.");
-    if (select.value) void showDecision();
   }).catch((error) => {
     evaluationProduct.options[0].text = "Products unavailable";
     showMessage(byId("evaluation-message"), "Could not load products. Refresh the page to retry.", "error");
