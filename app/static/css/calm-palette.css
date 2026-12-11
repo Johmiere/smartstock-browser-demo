@@ -143,7 +143,7 @@ body.auth-workspace { --auth-halo: #5277b112; }
   --auth-panel-text: #f6f9ff;
   --auth-panel-muted: #dee9fa;
   --auth-ring: #a4c4f230;
-  background: linear-gradient(145deg, #21352B, #193d54);
+  background: linear-gradient(145deg, #183a2a, #2e684a);
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-body .compact-task, .admin-body .menu-item { transition: none; }
@@ -225,19 +225,19 @@ body:is(.admin-body, .auth-workspace) .btn-primary:not(:disabled):hover {
 /* Shared workspace finish. Keep visual effects outside the controls and content. */
 body.admin-body {
   --workspace-glow: #0b9ddc22;
-  --workspace-wave: #2194ca32;
-  --workspace-edge: #5cb7df70;
+  --workspace-wave: #43855d35;
+  --workspace-edge: #4e806080;
   --workspace-shadow: 0 10px 26px #29496a12;
-  --workspace-header-start: #f9fdff;
-  --workspace-header-end: #e0f2fc;
+  --workspace-header-start: #faf6eb;
+  --workspace-header-end: #d7e8d9;
 }
 [data-theme="dark"] body.admin-body {
-  --workspace-glow: #159feb32;
-  --workspace-wave: #65c7ff55;
-  --workspace-edge: #70cfff70;
+  --workspace-glow: #76b08726;
+  --workspace-wave: #b8dbc64d;
+  --workspace-edge: #a4cbb380;
   --workspace-shadow: 0 10px 28px #0006;
-  --workspace-header-start: #101e2e;
-  --workspace-header-end: #18394f;
+  --workspace-header-start: #172c23;
+  --workspace-header-end: #28513d;
 }
 .admin-body .topbar {
   position: relative;
@@ -342,3 +342,27 @@ body.admin-body {
 .admin-body .performance-series meter { --series: #E6B840; }
 .admin-body .performance-cost meter { --series: #C35D4E; }
 .admin-body .performance-gross_profit meter { --series: #489267; }
+
+/* Main surfaces follow the active theme. Status colors are reserved for alerts. */
+body.admin-body, body.auth-workspace { --canvas: #f2eee3; --surface: #faf6ec; --field: #fffaf0; --ink: #191f1b; }
+[data-theme="dark"] body:is(.admin-body, .auth-workspace) {
+  --canvas: #13271e; --surface: #213e30; --field: #193226; --ink: #fffdf6;
+  --field-line: #8aae98; --warning-ink: #ffe2a0; --warning-surface: #453820;
+  --alert-ink: #ffd0d3; --alert-surface: #512d31; --info-surface: #1c3448;
+}
+.admin-body .topbar { border-color: var(--field-line); }
+.admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product:not(:disabled)) {
+  border: 1px solid var(--field-line); cursor: pointer;
+}
+.admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product:not(:disabled)):hover {
+  box-shadow: 0 0 0 1px var(--focus); border-color: var(--focus);
+}
+.admin-body :is(.compact-task, .priority-grid > a, .mobile-pos-product):focus-visible {
+  outline: 2px solid var(--focus); outline-offset: 3px;
+}
+.admin-body .priority-label { display: flex; align-items: center; gap: .45rem; }
+.admin-body .priority-symbol {
+  display: inline-grid; place-items: center; flex: 0 0 1.65rem; min-height: 1.65rem;
+  border: 1px solid currentColor; border-radius: .4rem; font-weight: 800; line-height: 1;
+}
+[data-theme="dark"] .admin-body .priority-grid > a:nth-child(3)::after { background: var(--info-surface); color: var(--ink); }
