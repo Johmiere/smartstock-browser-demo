@@ -1551,3 +1551,39 @@ document.addEventListener("DOMContentLoaded", function () {
     showMessage(document.getElementById("auth-message"), error.message, "error");
   });
 });
+
+if (document.getElementById("daily-target-form")) {
+(() => {
+  const form = document.getElementById('daily-target-form');
+  const status = document.getElementById('daily-target-summary');
+  const input = document.getElementById('daily-target-amount');
+  const retry = document.getElementById('daily-target-refresh');
+  const money = new Intl.NumberFormat('en-PH', {style: 'currency', currency: 'PHP'});
+  async function load() {
+    retry.hidden = true;
+    status.textContent = 'Loading today’s sales…';
+    try {
+      const data = await api('/api/store/daily-sales-target', {timeoutMs: 10000});
+      form.hidden = !data.can_edit;
+      input.value = data.target_cents == null ? '' : (data.target_cents / 100).toFixed(2);
+      const target = data.target_cents == null ? 'No target set' : money.format(data.target_cents / 100) + ' target';
+      status.textContent = money.format(data.total) + ' sold · ' + target + ' · ' + data.checkouts + ' completed checkouts (customer visits)';
+    } catch (error) {
+      status.textContent = error.message;
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', load);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const button = form.querySelector('button');
+    button.disabled = true;
+    try {
+      await api('/api/store/daily-sales-target?target_cents=' + Math.round(input.valueAsNumber * 100), {method: 'PUT', timeoutMs: 10000});
+      await load();
+    } catch (error) { status.textContent = error.message; }
+    finally { button.disabled = false; }
+  });
+  load();
+})();
+}
