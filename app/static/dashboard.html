@@ -80,9 +80,9 @@
       <section class="panel-card priority-panel" aria-labelledby="priority-title">
         <div class="panel-header"><div><h3 id="priority-title">Needs attention</h3><p id="priority-status" class="muted-text" role="status">Checking store alerts…</p></div><a class="btn btn-primary" href="/sales.html">Open checkout</a></div>
         <div class="priority-grid">
-          <a href="/low-stock.html?alert=stockout"><span>Out of stock</span><strong id="priority-stockout">—</strong></a>
-          <a href="/low-stock.html?alert=expiry"><span>Expiry alerts</span><strong id="priority-expiry">—</strong></a>
-          <a href="/low-stock.html?alert=reorder"><span>Reorder review</span><strong id="priority-reorder">—</strong></a>
+          <a href="/low-stock.html?alert=stockout"><span class="priority-label"><span class="priority-symbol" aria-hidden="true">!</span>Out of stock</span><strong id="priority-stockout">—</strong></a>
+          <a href="/low-stock.html?alert=expiry"><span class="priority-label"><span class="priority-symbol" aria-hidden="true">◷</span>Expiry alerts</span><strong id="priority-expiry">—</strong></a>
+          <a href="/low-stock.html?alert=reorder"><span class="priority-label"><span class="priority-symbol" aria-hidden="true">↻</span>Reorder review</span><strong id="priority-reorder">—</strong></a>
         </div>
         <details id="daily-priorities"><summary>Today's priority items</summary><p id="daily-priorities-status" role="status"></p><ul id="daily-priorities-list"></ul></details>
       </section>
