@@ -16,7 +16,7 @@ router = APIRouter()
 def mount_assets(markup):
     assets = ('<link rel="stylesheet" href="/assets/css/expiry-view.css?v=centered-1">'
               '<script defer src="/assets/js/expiry-dates.js?v=english-1"></script>'
-              '<script defer src="/assets/js/expiry-view.js?v=actions-2"></script>')
+              '<script defer src="/assets/js/expiry-view.js?v=near-expiry-1"></script>')
     return markup.replace("</head>", assets + "</head>", 1)
 
 
