@@ -81,8 +81,7 @@ function addCell(row, value) {
   return cell;
 }
 
-function paginateRecords(container, rows, onPageChange) {
-  const pageSize = 10;
+function paginateRecords(container, rows, onPageChange, pageSize = 10) {
   container.querySelector(".record-pagination")?.remove();
   rows.forEach(row => row.classList.remove("record-off-page"));
   const pages = Math.ceil(rows.length / pageSize);
@@ -568,7 +567,7 @@ function paginateProductCatalog() {
   const container = document.getElementById("products-table");
   const rows = Array.from(container.querySelectorAll("[data-catalog-search]"));
   rows.forEach(row => row.classList.remove("record-off-page"));
-  paginateRecords(container, rows.filter(row => !row.hidden && !row.hasAttribute("data-status-mismatch")));
+  paginateRecords(container, rows.filter(row => !row.hidden && !row.hasAttribute("data-status-mismatch")), undefined, 6);
 }
 
 async function loadProducts() {
@@ -1250,6 +1249,20 @@ function readHistoryFilters() {
   return filters;
 }
 
+const disposalMovementMethods = new Set([
+  "Discarded", "Consumed by staff or owner", "Donated", "Returned to supplier", "Other disposal",
+]);
+
+function stockMovementLabel(movement) {
+  if (movement.movement_type === "reduce") {
+    const notes = movement.notes || "";
+    if (/^Completed sale #\d+$/.test(notes)) return "Sale";
+    const method = notes.split(" · ", 1)[0];
+    return disposalMovementMethods.has(method) ? "Disposal · " + method : "Stock adjustment";
+  }
+  return {add: "Stock added", return: "Return", bulk_import: "Bulk import received"}[movement.movement_type] || movement.movement_type;
+}
+
 async function loadHistory(page = 1, filters = historyFilters) {
   const request = ++historyRequest;
   const params = new URLSearchParams(filters);
@@ -1277,7 +1290,7 @@ async function loadHistory(page = 1, filters = historyFilters) {
       ? first + "–" + last + " of " + movements.total : "";
     buildTable(table, ["Product", "Change", "Date & time", "Qty", "Before", "After", "Recorded by", "Notes"],
       movements.items.map(function (m) {
-        return [m.product_name, m.movement_type === "bulk_import" ? "Bulk Import Received" : m.movement_type, m.movement_date, m.quantity, m.previous_quantity, m.new_quantity,
+        return [m.product_name, stockMovementLabel(m), m.movement_date, m.quantity, m.previous_quantity, m.new_quantity,
           ((m.users_fname || "") + " " + (m.users_lname || "")).trim(), m.notes];
       }), {paginate: false});
     previous.disabled = historyPage <= 1;
