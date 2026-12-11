@@ -422,3 +422,97 @@ html[data-theme] dialog.ss-settings[open] p {
 }
 
 html[data-theme] dialog.ss-settings[open] a { color: var(--link); }
+
+/* Shared workspace surfaces */
+body:is(.admin-body, .auth-workspace) {
+  --canvas: #f7f9f8;
+  --surface: #fff;
+  --field: #fff;
+  --ink: #172820;
+  --muted: #4d6258;
+  --line: #dce5e0;
+  --field-line: #a2b5ab;
+  --accent: #216649;
+  --accent-hover: #184c37;
+  --accent-soft: #e9f3ee;
+  --nav-active-ink: #17462f;
+  --link: #216649;
+  --focus: #287653;
+}
+
+[data-theme="dark"] body:is(.admin-body, .auth-workspace) {
+  --canvas: #14221b;
+  --surface: #1d2e26;
+  --field: #192922;
+  --ink: #f2f7f3;
+  --muted: #b5c8be;
+  --line: #394e43;
+  --field-line: #6f897a;
+  --accent: #246449;
+  --accent-hover: #2a7355;
+  --accent-soft: #2b483a;
+  --nav-active-ink: #e3f4e9;
+  --link: #acd9bd;
+  --focus: #8acaa4;
+}
+
+body.admin-body, body.auth-workspace { background: var(--canvas); color: var(--ink); }
+.admin-body .workspace-header { background: var(--surface); border-bottom: 1px solid var(--line); }
+.admin-body .workspace-brand { min-block-size: 3.85rem; }
+.admin-body .workspace-brand a { width: clamp(7.5rem, 11vw, 9.5rem); }
+.admin-body .workspace-account .profile-card { border-radius: 8px; }
+.admin-body .workspace-header .workspace-toolbar { padding-block-end: .45rem; }
+
+.admin-body .main-content .topbar {
+  padding: .65rem 0 .85rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.admin-body .main-content .topbar::before,
+.admin-body .main-content .topbar::after { content: none; }
+.admin-body .main-content .topbar h2 {
+  color: var(--ink);
+  font-size: clamp(1.45rem, 1.1rem + .9vw, 1.9rem);
+  line-height: 1.2;
+  text-shadow: none;
+}
+
+.admin-body .main-content :is(.panel-card, .metric-card, .orders-card, .compact-task) {
+  border-color: var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: none;
+}
+
+.admin-body .main-content .compact-task:hover { background: var(--accent-soft); }
+.admin-body .main-content .purchase-dashboard-link { border-radius: 10px; }
+.admin-body .product-table thead th { background: var(--accent-soft); color: var(--ink); }
+.admin-body .product-table :is(th, td) { border-color: var(--line); }
+.admin-body .product-table tbody tr:hover { background: var(--accent-soft); }
+.admin-body :is(input:not([type="range"]), select, textarea) { border-radius: 8px; }
+.admin-body .btn { border-radius: 8px; }
+.admin-body dialog[open], html[data-theme] dialog.ss-settings[open] {
+  border-color: var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme] body.admin-body dialog[open] :is(header > button, [data-orders-close], [data-review-close]) {
+  background: var(--accent-soft);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+@media (min-width: 761px) {
+  .admin-body .workspace-header .workspace-toolbar .workspace-navigation {
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    padding-block: .2rem;
+  }
+}
