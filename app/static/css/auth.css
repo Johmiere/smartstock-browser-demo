@@ -364,7 +364,6 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
   width: min(13rem, 100%);
   aspect-ratio: 2.45;
   margin: 0;
-  border-radius: 8px;
   background: url('/assets/icons/smartstock-brand-light.png') 47% 50% / 216% auto no-repeat;
 }
 
@@ -380,3 +379,7 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Match the solid canvas of each supplied brand image to its panel. */
+.auth-workspace .auth-panel { background: #fff; }
+[data-theme="dark"] .auth-workspace .auth-panel { background: #1d2e26; }
