@@ -250,3 +250,14 @@
 @media (prefers-reduced-motion: reduce) {
   .orders-skeleton > div { animation: none; }
 }
+
+.orders-intro > .orders-primary-actions {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem;
+}
+
+#pending-orders-heading, #forecast-orders-heading { scroll-margin-top: 1rem; }
+#reorder-products + #decision { margin-top: 1rem; }
