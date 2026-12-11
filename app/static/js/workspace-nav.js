@@ -18,64 +18,70 @@
     window.addEventListener("pagehide", () => { profile.open = false; });
   }
 
-  const help = {
-    dashboard: [
-      ["Sales summary", "See how many units sold in the last 7 days and how much stock is available.", "Buod ng benta", "Tingnan kung ilang piraso ang nabenta sa huling 7 araw at kung ilan ang stock na puwedeng ibenta."],
-      ["Product decisions", "Check items that need attention. The suggested action explains why.", "Mga dapat bantayan", "Tingnan kung aling items ang kailangan mong bantayan at basahin ang dahilan."]
-    ],
-    "daily-digest": [
-      ["Daily actions", "Start with the tasks at the top, such as checking an expired batch or reviewing a restock.", "Mga dapat unahin", "Unahin ang nasa itaas, tulad ng pag-check ng expired na batch o pag-review kung kailangan nang umorder."],
-    ],
-    products: [
-      ["Add product", "Register the barcode, name, and price once. Later scans can find that product in checkout.", "Magdagdag ng produkto", "Irehistro ang barcode, pangalan, at presyo. Pag na-scan ulit, makikilala na ng checkout ang produkto."],
-      ["Adjust stock", "Add received stock or subtract units with a reason. Enter an expiry date for batches that have one.", "Magdagdag o magbawas ng stock", "Ilagay ang dami ng dumating o nabawas at ang dahilan. Ilagay din ang expiry date kung meron."]
-    ],
-    sales: [
-      ["Barcode checkout", "Scan or type a registered barcode and press Enter. Review the cart before choosing Complete sale.", "Mag-checkout", "I-scan o i-type ang registered barcode at pindutin ang Enter. I-check ang cart bago piliin ang Complete sale."],
-      ["Sales history", "Use the date and sale-type filters to find past records.", "Mga nakaraang benta", "Gamitin ang date at sale-type filters para hanapin ang past records."]
-    ],
-    "stock-history": [
-      ["Stock movements", "Check what added or deducted stock, when it happened, and who recorded it.", "Galaw ng stock", "Tingnan kung bakit nadagdagan o nabawasan ang stock, kailan nangyari, at sino ang nag-record."]
-    ],
-    "low-stock": [
-      ["Stock alerts", "Check which items are running low, out of stock, or nearing expiry. A seasonal item can be slow outside its selling season.", "Mga babala sa stock", "Tingnan kung alin ang kaunti, ubos, o malapit ma-expire. Normal na bumagal ang benta ng seasonal item sa labas ng season."]
-    ],
-    reorder: [
-      ["Create suggested drafts", "Create proposed purchase orders. Open Why? to see the basis, then review or edit the quantity before approving.", "Mga mungkahing order", "Gumawa ng draft na order. Buksan ang Why? para makita ang dahilan, tapos i-check o baguhin ang dami bago mag-approve."],
-      ["Approve a draft", "Approval records your decision. Add the delivered units in Product Maintenance when they arrive.", "I-approve ang draft", "Nire-record ng approval ang desisyon mo. Kapag dumating ang delivery, i-add ang stock sa Product Maintenance."]
-    ],
-    reports: [
-      ["Sales and gross profit", "Compare the last 28 days with the previous 28. Gross profit is sales after discounts minus the cost of items sold.", "Benta at gross profit", "Ikumpara ang huling 28 araw sa nakaraang 28. Gross profit ang benta matapos ibawas ang discount at puhunan ng nabentang produkto."],
-      ["Forecast evaluation", "Compare estimates with past sales. Use the forecast as a guide when planning orders.", "Pagsuri sa forecast", "Ikumpara ang tantiya sa nakaraang benta. Gamitin ang forecast bilang gabay sa pag-order."],
-      ["Grocery data", "Preview a CSV of past sales by barcode before importing it. Test data is preview-only.", "Dating sales records", "I-preview muna ang CSV ng past sales per barcode. Preview lang ang Test data."]
-    ],
-    users: [
-      ["Store accounts", "As owner, check which accounts and roles belong to your store.", "Accounts ng store", "Bilang owner, tingnan kung aling accounts at roles ang kabilang sa store mo."]
-    ]
-  };
-
-  const entries = help[document.body?.dataset.page];
-  const header = document.querySelector("main .topbar");
-  if (!entries || !header) return;
-
-  const widget = document.createElement("details");
-  widget.className = "workspace-help";
-  const toggle = document.createElement("summary");
-  toggle.textContent = "ⓘ Help";
-  const content = document.createElement("dl");
-
-  function render() {
-    content.replaceChildren();
-    for (const entry of entries) {
-      const term = document.createElement("dt");
-      const definition = document.createElement("dd");
-      term.textContent = entry[0];
-      definition.textContent = entry[1];
-      content.append(term, definition);
-    }
+  for (const brand of document.querySelectorAll('.workspace-brand a, .sidebar a.brand-home')) {
+    brand.href = '/dashboard.html';
+    brand.setAttribute('aria-label', 'Smart Stock AI, Dashboard');
   }
 
-  widget.append(toggle, content);
-  header.after(widget);
-  render();
+  document.addEventListener('smart-stock:ready', () => {
+    const heading = document.getElementById('dashboard-welcome');
+    if (heading && typeof currentUser !== 'undefined' && currentUser?.first_name) {
+      heading.textContent = 'Welcome, ' + currentUser.first_name;
+    }
+  }, {once: true});
+  const menu = document.querySelector('.workspace-navigation');
+  if (!menu) return;
+  const drawer = document.createElement('dialog');
+  drawer.className = 'workspace-drawer';
+  drawer.id = 'workspace-drawer';
+  drawer.setAttribute('aria-label', 'Main navigation');
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.className = 'btn btn-secondary workspace-menu-toggle';
+  trigger.setAttribute('aria-haspopup', 'dialog');
+  trigger.setAttribute('aria-controls', drawer.id);
+  trigger.innerHTML = '<span aria-hidden="true">☰</span> Menu';
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'btn btn-secondary';
+  close.textContent = 'Close menu';
+  close.addEventListener('click', () => drawer.close());
+  const groups = [
+    ['Overview', ['/dashboard.html', '/daily-digest.html']],
+    ['POS', ['/sales.html', '/stock-history.html']],
+    ['Inventory', ['/products.html', '/low-stock.html', '/reorder.html']],
+    ['Reports & AI', ['/reports.html']],
+    ['Manage store', ['/users.html']]
+  ];
+  const links = [...menu.querySelectorAll('a[href]')];
+  if (!links.some(link => link.pathname === '/daily-digest.html')) {
+    const digest = document.createElement('a');
+    digest.className = 'menu-item';
+    digest.href = '/daily-digest.html';
+    digest.textContent = 'Daily Digest';
+    if (document.body.dataset.page === 'daily-digest') digest.setAttribute('aria-current', 'page');
+    links.push(digest);
+  }
+  const settings = menu.querySelector('[data-workspace-settings]');
+  for (const [label, paths] of groups) {
+    const group = document.createElement('div');
+    group.className = 'workspace-drawer-group';
+    const heading = document.createElement('p');
+    heading.textContent = label;
+    group.append(heading);
+    for (const path of paths) {
+      const link = links.find(item => item.pathname === path);
+      if (link) group.append(link);
+    }
+    if (label === 'Manage store' && settings) group.append(settings);
+    menu.append(group);
+  }
+  menu.before(trigger);
+  drawer.append(close, menu);
+  document.body.append(drawer);
+  trigger.addEventListener('click', () => drawer.showModal());
+  drawer.addEventListener('close', () => trigger.focus());
+  matchMedia('(max-width: 760px)').addEventListener('change', event => {
+    if (event.matches && drawer.open) drawer.close();
+  });
 })();
