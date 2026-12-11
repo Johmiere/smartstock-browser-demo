@@ -591,3 +591,24 @@ async function initReorder() {
     byId("reorder-skeleton").hidden = true;
   }
 }
+
+  (() => {
+    function showOrderList(hash) {
+      const target = hash === '#decision' ? 'decision' : hash.slice(1);
+      const dialog = document.getElementById(target)?.closest('#recommended-orders-dialog, #pending-orders-dialog');
+      if (!dialog || dialog.open || dialog.closest('[hidden]')) return;
+      dialog.showModal();
+    }
+    document.querySelectorAll('[data-order-list]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        showOrderList(link.hash);
+      });
+    });
+    const openLinkedList = () => showOrderList(location.hash);
+    window.addEventListener('hashchange', openLinkedList);
+    document.addEventListener('smart-stock:ready', openLinkedList);
+    const workspace = document.getElementById('reorder-workspace');
+    new MutationObserver(openLinkedList).observe(workspace, {attributes: true, attributeFilter: ['hidden']});
+  })();
+
