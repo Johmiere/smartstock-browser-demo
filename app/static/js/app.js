@@ -1587,3 +1587,32 @@ if (document.getElementById("daily-target-form")) {
   load();
 })();
 }
+
+const dashboardPriorities = document.getElementById('daily-priorities');
+if (dashboardPriorities) {
+  let ready = false;
+  dashboardPriorities.addEventListener('toggle', async () => {
+    if (!dashboardPriorities.open || ready) return;
+    ready = true;
+    const status = document.getElementById('daily-priorities-status');
+    const list = document.getElementById('daily-priorities-list');
+    status.textContent = 'Checking inventory priorities…';
+    try {
+      const {actions} = await api('/api/defense/digest', {timeoutMs: 15000});
+      list.replaceChildren(...actions.slice(0, 5).map(item => {
+        const row = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = item.source.href;
+        link.textContent = item.name + ' · ' + item.action;
+        const reason = document.createElement('p');
+        reason.textContent = item.reason;
+        row.append(link, reason);
+        return row;
+      }));
+      status.textContent = actions.length ? '' : 'No urgent inventory tasks today.';
+    } catch (error) {
+      ready = false;
+      status.textContent = 'Could not load priorities. Close and reopen this section to retry.';
+    }
+  });
+}
