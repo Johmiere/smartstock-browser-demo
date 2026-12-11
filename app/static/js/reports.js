@@ -8,12 +8,8 @@ async function loadSalesPerformance() {
   const status = byId("-message");
   showMessage(status, "Loading recorded POS sales…");
   try {
-    const { current, previous, weeks, days, loss_products } = await api("/api/sales/performance");
-    const metrics = [
-      ["revenue", "Sales after discounts"],
-      ["cost", "Cost of units sold"],
-      ["gross_profit", "Gross profit"]
-    ];
+    const { current, previous, weeks, days } = await api("/api/sales/performance");
+    const metrics = [["revenue", "Sales after discounts"]];
     const dateFormat = new Intl.DateTimeFormat("en-PH", { month: "short", day: "numeric", timeZone: "UTC" });
     const dateLabel = (date) => dateFormat.format(new Date(date + "T00:00:00Z"));
     const range = ({ start, end }) => dateLabel(start) + " – " + dateLabel(end);
@@ -38,13 +34,6 @@ async function loadSalesPerformance() {
       return card;
     }));
 
-    const coverage = byId("-coverage");
-    coverage.hidden = current.missing_cost_lines === 0 && previous.missing_cost_lines === 0;
-    if (!coverage.hidden) {
-      coverage.textContent = current.missing_cost_lines + " sale lines in the current period and " +
-        previous.missing_cost_lines + " in the previous period have no recorded unit cost. " +
-        "Enter purchase costs in Product Maintenance to include future checkouts in gross profit.";
-    }
     const max = Math.max(1, ...weeks.flatMap((week) => metrics.map(([key]) => Math.abs(Number(week[key])))));
     byId("-weeks").replaceChildren(...weeks.map((week) => {
       const card = element("section", "", "performance-week");
@@ -65,11 +54,6 @@ async function loadSalesPerformance() {
     }));
     buildTable(byId("-days"), ["Date", "Units sold", ...metrics.map(([, label]) => label)],
       days.map((day) => [day.date, day.units_sold, ...metrics.map(([key]) => amount(day[key]))]));
-    byId("-losses").hidden = loss_products.length === 0;
-    if (loss_products.length) {
-      buildTable(byId("-loss-list"), ["Product", "Barcode", "Units sold", "Gross profit"],
-        loss_products.map((item) => [item.name, item.barcode, item.units_sold, amount(item.gross_profit)]));
-    }
     byId("-result").hidden = false;
     showMessage(status, current.sale_lines ? "" : "No POS checkout sales were recorded in this period.");
   } catch (error) {
