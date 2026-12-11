@@ -982,3 +982,5 @@ body.admin-body {
     color: var(--nav-active-ink);
   }
 }
+
+.admin-body #products-table tr:is([hidden], [data-status-mismatch], .record-off-page) { display: none !important; }
