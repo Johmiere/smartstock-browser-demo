@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=purchase-reasons-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=purchase-decision-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
 <body class="admin-body" data-page="reorder">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -61,10 +61,31 @@
   </section>
   <section class="orders-section" aria-labelledby="forecast-orders-heading">
     <div class="orders-section-header orders-browse-header">
-      <div><h3 id="forecast-orders-heading">What to order</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p><a href="/reports.html#decision">Review product decisions</a></div>
+      <div><h3 id="forecast-orders-heading">What to order</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
       <div class="orders-search"><label for="reorder-search">Find an item</label><input id="reorder-search" type="search" placeholder="Item, SKU, or supplier"></div>
     </div>
-    <div id="reorder-products"></div>
+    <details id="decision" class="orders-detail-table"><summary>Check any product before ordering</summary>
+      <div>
+        <div class="panel-header"><div><h3>Product decision</h3><p class="muted-text">Check recent sales, expiry, and selling season.</p></div></div>
+        <form id="decision-form" class="report-form">
+          <div class="field"><label for="report-product">Product</label><select id="report-product" required><option value="">Select a product</option></select></div>
+          <button type="submit" class="btn btn-primary" id="decision-button">Check product</button>
+        </form>
+        <p id="decision-message" class="notice" aria-live="polite"></p>
+        <div id="decision-result" hidden>
+          <div class="fact-grid" id="decision-facts"></div>
+          <div class="report-callout" id="decision-explanation"></div>
+          <p id="decision-expiry" class="muted-text report-line"></p>
+          <div id="season-history" hidden>
+            <h4 class="report-heading">Comparable selling seasons</h4>
+            <p id="season-history-note" class="muted-text report-line"></p>
+            <div id="season-history-table" class="table-responsive"></div>
+            <p id="season-test" class="report-line"></p>
+          </div>
+        </div>
+      </div>
+</details>
+<div id="reorder-products"></div>
   </section>
   <details class="panel-card orders-history">
     <summary>Reviewed drafts <span id="reorder-review-count" class="orders-count"></span></summary>
@@ -86,8 +107,10 @@
       <button type="button" class="btn btn-secondary" data-orders-close aria-label="Close forecast evidence">Close</button>
     </header>
     <p id="reorder-explanation" class="orders-reason"></p>
-    <details class="orders-detail-table"><summary>Forecast calculation details</summary><p id="reorder-model-notes"></p></details>
+    <p id="reorder-review-advice" class="muted-text" hidden></p>
+    <div id="reorder-detail-actions" class="orders-card-actions"></div>
     <p id="reorder-detail-message" class="notice" role="status"></p>
+    <details id="purchase-forecast-details" class="orders-detail-table"><summary>See forecast details</summary><p id="reorder-model-notes"></p>
     <section aria-labelledby="reorder-chart-heading">
       <div class="orders-section-header">
         <div><h4 id="reorder-chart-heading">Demand forecast</h4><p id="reorder-forecast-note" class="muted-text"></p></div>
@@ -102,6 +125,7 @@
       </figure>
       <details class="orders-detail-table"><summary>Daily forecast data</summary><div id="reorder-band" class="table-responsive"></div></details>
     </section>
+    </details>
     <form id="reorder-supplier" class="orders-supplier">
       <h4>Supplier settings</h4>
       <div><label for="supplier-name">Supplier name</label><input id="supplier-name" maxlength="100" required></div>
@@ -123,6 +147,6 @@
   </div>
 </dialog>
 </main></div>
-<script src="/assets/js/reorder.js?v=purchase-reasons-1"></script>
+<script src="/assets/js/reorder.js?v=plain-purchase-1"></script>
 <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body></html>
