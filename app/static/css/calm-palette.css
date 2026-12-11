@@ -366,3 +366,59 @@ body.admin-body, body.auth-workspace { --canvas: #f2eee3; --surface: #faf6ec; --
   border: 1px solid currentColor; border-radius: .4rem; font-weight: 800; line-height: 1;
 }
 [data-theme="dark"] .admin-body .priority-grid > a:nth-child(3)::after { background: var(--info-surface); color: var(--ink); }
+
+html[data-theme] dialog.ss-settings[open] {
+  box-sizing: border-box;
+  width: min(22rem, calc(100% - 1.5rem));
+  max-width: 22rem;
+  max-height: calc(100dvh - 1.5rem);
+  padding: 1rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme] dialog.ss-settings::backdrop { background: #14261db3; }
+
+html[data-theme] dialog.ss-settings[open] header {
+  margin: 0 0 .65rem;
+  padding: 0 0 .5rem;
+  border-bottom: 1px solid var(--line);
+}
+
+html[data-theme] dialog.ss-settings[open] h2 { font-size: 1.125rem; }
+
+html[data-theme] dialog.ss-settings[open] header > button {
+  min-height: 44px;
+  padding: .35rem .75rem;
+  border-color: var(--line);
+  background: var(--accent-soft);
+  color: var(--ink);
+  font-size: .875rem;
+}
+
+html[data-theme] dialog.ss-settings[open] header > button:hover {
+  border-color: var(--link);
+}
+
+html[data-theme] dialog.ss-settings[open] label {
+  gap: .25rem;
+  margin: .55rem 0;
+  font-size: .875rem;
+}
+
+html[data-theme] dialog.ss-settings[open] :is(select, option) {
+  border-color: var(--line);
+  background: var(--field);
+  color: var(--ink);
+}
+
+html[data-theme] dialog.ss-settings[open] p {
+  margin: .35rem 0 0;
+  color: var(--muted);
+  font-size: .875rem;
+}
+
+html[data-theme] dialog.ss-settings[open] a { color: var(--link); }
