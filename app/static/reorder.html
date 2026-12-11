@@ -54,9 +54,9 @@
       <p class="muted-text">Review days of stock left and suggested quantities before ordering from suppliers.</p>
     </div>
     <div class="orders-primary-actions">
-      <a class="btn btn-primary" data-order-list href="#forecast-orders-heading" aria-haspopup="dialog">What to order</a>
-      <button id="reorder-generate" type="button" class="btn btn-primary">Create suggested drafts</button>
-      <div id="reorder-review-bar" hidden><a id="reorder-jump" class="btn btn-secondary" data-order-list href="#pending-orders-heading" aria-haspopup="dialog">Review drafts (<span id="reorder-review-bar-count"></span>)</a></div>
+      <button type="button" class="btn btn-primary" commandfor="recommended-orders-dialog" command="show-modal" data-order-list="#forecast-orders-heading" aria-haspopup="dialog">What to order</button>
+      <button id="reorder-generate" type="button" class="btn btn-primary">Check for new drafts</button>
+      <div id="reorder-review-bar" hidden><button type="button" id="reorder-jump" class="btn btn-secondary" commandfor="pending-orders-dialog" command="show-modal" data-order-list="#pending-orders-heading" aria-haspopup="dialog">Review drafts (<span id="reorder-review-bar-count"></span>)</button></div>
     </div>
   </section>
   <dialog id="recommended-orders-dialog" class="orders-sheet" aria-labelledby="forecast-orders-heading">
@@ -157,6 +157,6 @@
   </div>
 </dialog>
 </main></div>
-<script src="/assets/js/reorder.js?v=purchase-list-modals-1"></script>
+<script src="/assets/js/reorder.js?v=purchase-actions-2"></script>
 <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body></html>
