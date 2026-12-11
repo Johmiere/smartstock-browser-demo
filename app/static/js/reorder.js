@@ -387,8 +387,12 @@ async function initReorder() {
       );
     }
     facts("decision-facts", factsList);
-    byId("decision-explanation").textContent = (season?.message || item.suggested_action || "") +
-      (season?.message && item.suggested_action && season.message !== item.suggested_action ? " " + item.suggested_action : "");
+    const order = recommendations.find(row => Number(row.product_id) === Number(item.product_id));
+    const action = item.expiry_status === "expired" ? "Remove the expired batch from sale." :
+      order?.quantity > 0 ? "Suggested order: " + format(order.quantity) + " units." :
+      order ? "No reorder suggested right now." : "Review the stock before ordering.";
+    const reason = order ? purchaseReason(order) : item.suggested_action || season?.message;
+    byId("decision-explanation").textContent = action + (reason ? " " + reason : "");
     const nextStockAction = item.low_stock_action ? " " + item.low_stock_action : "";
     byId("decision-expiry").textContent = (item.expiry_action || "") + nextStockAction;
     byId("decision-result").hidden = false;
