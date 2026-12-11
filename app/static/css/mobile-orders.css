@@ -261,3 +261,28 @@
 
 #pending-orders-heading, #forecast-orders-heading { scroll-margin-top: 1rem; }
 #reorder-products + #decision { margin-top: 1rem; }
+
+.admin-body[data-page="reorder"] dialog.orders-sheet[open] {
+  box-sizing: border-box;
+  width: min(34rem, calc(100% - 1.5rem));
+  max-width: 34rem;
+  max-height: min(85dvh, 42rem);
+  padding: 0;
+  overflow: auto;
+}
+
+.admin-body[data-page="reorder"] .orders-sheet-inner {
+  gap: .65rem;
+  padding: .875rem;
+}
+
+.admin-body[data-page="reorder"] .orders-sheet-header { padding-block: .25rem .5rem; }
+.admin-body[data-page="reorder"] .orders-sheet .orders-reason { padding: .65rem; }
+
+@media (max-width: 760px) {
+  .admin-body[data-page="reorder"] dialog.orders-sheet[open] {
+    inset: auto 0 .5rem;
+    margin-inline: auto;
+    margin-block: 0;
+  }
+}
