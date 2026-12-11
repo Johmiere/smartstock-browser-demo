@@ -430,6 +430,11 @@ def check_database(db: Session) -> None:
 
 
 def adaptive_navigation_page(markup: str) -> HTMLResponse:
+    markup = re.sub(
+        r'(/assets/(?:js/(?:workspace-nav|workspace-settings|mobile-shell|floating-assistant)|css/(?:workspace|mobile-pos-items|floating-assistant))\.(?:js|css))(?:\?[^"\s]*)?',
+        r'\1?v=consultation-sidebar-2',
+        markup,
+    )
     markup = markup.replace('<html lang="en">', '<html lang="en" data-adaptive-navigation>', 1)
     styles = '<link rel="stylesheet" href="/assets/css/adaptive-navigation.css">'
     return HTMLResponse(markup.replace("</head>", f"{styles}</head>", 1))
