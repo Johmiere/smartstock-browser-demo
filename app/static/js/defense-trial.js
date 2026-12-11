@@ -90,8 +90,6 @@ async function initDefenseTrial() {
     if (results.status === "fulfilled" && results.value) {
       document.querySelectorAll(".digest-owner-stat").forEach((card) => { card.hidden = false; });
       get("digest-net-sales").textContent = amount(results.value.current.revenue);
-      const profit = results.value.current.gross_profit;
-      get("digest-gross-profit").textContent = profit == null ? "Costs needed" : amount(profit);
     }
   });
 
