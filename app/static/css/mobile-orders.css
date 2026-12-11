@@ -286,3 +286,11 @@
     margin-block: 0;
   }
 }
+
+.admin-body[data-page="reorder"] dialog:is(#recommended-orders-dialog, #pending-orders-dialog)[open] {
+  width: min(52rem, calc(100% - 1.5rem));
+  max-width: 52rem;
+  max-height: 88dvh;
+}
+
+.admin-body[data-page="reorder"] dialog:is(#recommended-orders-dialog, #pending-orders-dialog) .orders-section { margin: .3rem 0 0; }
