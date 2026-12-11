@@ -524,6 +524,11 @@ async function initReorder() {
     return result.created ? "Created " + result.created + " purchase drafts." : "No new eligible drafts for today.";
   }));
   byId("reorder-search").addEventListener("input", renderRecommendations);
+  function openProductDecision() {
+    if (location.hash === "#decision") byId("decision").open = true;
+  }
+  window.addEventListener("hashchange", openProductDecision);
+  openProductDecision();
   byId("reorder-supplier").addEventListener("submit", (event) => {
     event.preventDefault();
     if (!selected || selected.saved) return;
