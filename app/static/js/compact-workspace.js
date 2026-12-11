@@ -12,10 +12,6 @@ const compactTasks = {
     ["#best-sellers", "Best sellers", "Most units sold over the last 30 days"],
     ["#sales-ai-table", "Product monitoring", "Check forecasts and stock by product"],
   ],
-  reorder: [
-    ["#pending-orders-heading", "Pending drafts", "Review or approve draft orders"],
-    ["#forecast-orders-heading", "What to order", "See which products need stock and why"],
-  ],
   reports: [
     ["#sales-performance", "Sales report", "Compare 28-day periods"],
     ["#evaluation", "Forecast evaluation", "Compare model accuracy"],
