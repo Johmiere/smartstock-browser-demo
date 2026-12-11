@@ -528,7 +528,10 @@ async function initReorder() {
   const generate = byId("reorder-generate");
   generate.addEventListener("click", () => submit(generate, message, async () => {
     const result = await api("/api/reorder/drafts", { method: "POST" });
-    return result.created ? "Created " + result.created + " purchase drafts." : "No new eligible drafts for today.";
+    return result.created ? "Created " + result.created + " purchase drafts." : "No additional drafts were needed. You can review any drafts already waiting.";
+  }, () => {
+    const drafts = byId("pending-orders-dialog");
+    if (!byId("reorder-review-bar").hidden && !drafts.open) drafts.showModal();
   }));
   byId("reorder-search").addEventListener("input", renderRecommendations);
   function openProductDecision() {
@@ -606,10 +609,10 @@ async function initReorder() {
       if (!dialog || dialog.open || dialog.closest('[hidden]')) return;
       dialog.showModal();
     }
-    document.querySelectorAll('[data-order-list]').forEach(link => {
-      link.addEventListener('click', event => {
+    document.querySelectorAll('[data-order-list]').forEach(button => {
+      button.addEventListener('click', event => {
         event.preventDefault();
-        showOrderList(link.hash);
+        showOrderList(button.dataset.orderList || button.hash);
       });
     });
     const openLinkedList = () => showOrderList(location.hash);
