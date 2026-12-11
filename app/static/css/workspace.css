@@ -236,54 +236,26 @@ body.admin-body {
 }
 
 .workspace-brand a {
-  display: grid;
-  gap: 2px;
-  padding: 5px 14px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: var(--ink);
-  text-decoration: none;
+  position: relative;
+  display: block;
+  width: clamp(8.5rem, 13vw, 11.5rem);
+  aspect-ratio: 2.45;
+  border-radius: 7px;
+  background: url('/assets/icons/smartstock-brand-light.png') 47% 50% / 216% auto no-repeat;
 }
 
-.workspace-brand a {
-  grid-template-columns: auto auto;
-  column-gap: 10px;
+[data-theme="dark"] .workspace-brand a {
+  background-image: url('/assets/icons/smartstock-brand-dark.png');
 }
 
-.workspace-brand a::before {
-  content: "";
-  grid-row: 1 / span 2;
-  align-self: center;
-  width: clamp(44px, 5vw, 60px);
-  aspect-ratio: 641 / 452;
-  border-radius: 5px;
-  background: url("/assets/icons/smartstock-logo.png") center / contain no-repeat;
-}
-
-.workspace-brand a:is(:hover, :focus-visible) {
-  border-color: var(--field-line);
-  background: var(--accent-soft);
-}
-
-.workspace-brand a:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-.workspace-brand h1 {
-  margin: 0;
-  font-size: clamp(1.375rem, 1.1rem + 1.05vw, 1.875rem);
-  font-weight: 750;
-  letter-spacing: -.025em;
-  line-height: 1.2;
-}
-
-.workspace-brand p {
-  margin: 0;
-  color: var(--muted);
-  font-size: .875rem;
-  font-weight: 500;
-  line-height: 1.35;
+.workspace-brand a :is(h1, p) {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .admin-body .workspace-navigation {
@@ -935,11 +907,18 @@ body.admin-body {
 .inventory-overview .panel-header { flex-wrap: wrap; gap: 8px; }
 .inventory-overview .watch-stats dd { margin-inline-start: auto; }
 
-.workspace-menu-toggle { grid-column: 1; grid-row: 1; justify-self: start; }
-.admin-body dialog.workspace-drawer[open] { position: fixed; inset: 0 auto 0 0; margin: 0; width: min(19rem, calc(100% - 2rem)); max-width: 19rem; height: 100dvh; max-height: 100dvh; padding: 1rem; border-radius: 0 1rem 1rem 0; overflow: auto; }
-.admin-body .workspace-drawer .workspace-navigation { display: grid; gap: .65rem; margin-block: .85rem; }
-.workspace-drawer-group { display: grid; gap: .2rem; }
-.workspace-drawer-group > p { margin: .15rem .65rem; font-size: .78rem; font-weight: 700; color: var(--muted); }
-@media (max-width: 760px) { .workspace-menu-toggle { display: none; } }
+@media (max-width: 760px) {
+  .admin-body .workspace-header .workspace-navigation { display: none; }
+  .workspace-brand { justify-items: start; }
+}
+
+.admin-body .floating-ai-launch .floating-ai-launch__mark {
+  display: block;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: url('/assets/icons/assistant-bot.jpg') center / 175% auto no-repeat;
+  font-size: 0;
+}
 
 .admin-body[data-page="users"] .table-responsive td:last-child button { min-height: 40px; margin: .2rem; padding: .45rem .65rem; }
