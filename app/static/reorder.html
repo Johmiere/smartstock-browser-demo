@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=purchase-decision-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=visible-purchases-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
 <body class="admin-body" data-page="reorder">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -50,20 +50,20 @@
   <section class="panel-card orders-intro">
     <div>
       <span class="orders-ai-mark"><span aria-hidden="true">✦</span> AI reorder</span>
-      <h3>Plan your reorders</h3>
+      <h3>What should I order today?</h3>
       <p class="muted-text">Review days of stock left and suggested quantities before ordering from suppliers.</p>
     </div>
-    <button id="reorder-generate" type="button" class="btn btn-primary">Create suggested drafts</button>
+    <div class="orders-primary-actions">
+      <button id="reorder-generate" type="button" class="btn btn-primary">Create suggested drafts</button>
+      <div id="reorder-review-bar" hidden><a id="reorder-jump" class="btn btn-secondary" href="#pending-orders-heading">Review drafts (<span id="reorder-review-bar-count"></span>)</a></div>
+    </div>
   </section>
-  <section class="orders-section" aria-labelledby="pending-orders-heading">
-    <div class="orders-section-header"><div><h3 id="pending-orders-heading" tabindex="-1">Pending drafts</h3><p class="muted-text">Review and approve drafts individually.</p></div><span id="reorder-pending-count" class="orders-count" aria-label="Pending drafts"></span></div>
-    <div id="reorder-drafts"></div>
-  </section>
-  <section class="orders-section" aria-labelledby="forecast-orders-heading">
+  <section class="orders-section" aria-labelledby="forecast-orders-heading" tabindex="-1">
     <div class="orders-section-header orders-browse-header">
-      <div><h3 id="forecast-orders-heading">What to order</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
+      <div><h3 id="forecast-orders-heading">Recommended items</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
       <div class="orders-search"><label for="reorder-search">Find an item</label><input id="reorder-search" type="search" placeholder="Item, SKU, or supplier"></div>
     </div>
+    <div id="reorder-products"></div>
     <details id="decision" class="orders-detail-table"><summary>Check any product before ordering</summary>
       <div>
         <div class="panel-header"><div><h3>Product decision</h3><p class="muted-text">Check recent sales, expiry, and selling season.</p></div></div>
@@ -84,8 +84,11 @@
           </div>
         </div>
       </div>
-</details>
-<div id="reorder-products"></div>
+    </details>
+  </section>
+  <section class="orders-section" aria-labelledby="pending-orders-heading">
+    <div class="orders-section-header"><div><h3 id="pending-orders-heading" tabindex="-1">Pending drafts</h3><p class="muted-text">Review and approve drafts individually.</p></div><span id="reorder-pending-count" class="orders-count" aria-label="Pending drafts"></span></div>
+    <div id="reorder-drafts"></div>
   </section>
   <details class="panel-card orders-history">
     <summary>Reviewed drafts <span id="reorder-review-count" class="orders-count"></span></summary>
@@ -95,10 +98,6 @@
     <summary>Decision history</summary>
     <div id="reorder-audit" class="table-responsive"></div>
   </details>
-  <div id="reorder-review-bar" class="orders-review-bar" hidden>
-    <p><strong id="reorder-review-bar-count"></strong><span>Ready for review</span></p>
-    <button id="reorder-jump" type="button" class="btn btn-primary">Review drafts</button>
-  </div>
 </div>
 <dialog id="reorder-detail" class="orders-sheet" aria-labelledby="reorder-detail-name">
   <div class="orders-sheet-inner">
@@ -147,6 +146,6 @@
   </div>
 </dialog>
 </main></div>
-<script src="/assets/js/reorder.js?v=plain-purchase-1"></script>
+<script src="/assets/js/reorder.js?v=visible-purchases-1"></script>
 <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body></html>
