@@ -18,7 +18,6 @@ const compactTasks = {
   ],
   reports: [
     ["#sales-performance", "Sales & gross profit", "Compare 28-day periods"],
-    ["#decision", "Product decision", "Review stock and seasonal evidence"],
     ["#evaluation", "Forecast evaluation", "Compare model accuracy"],
     ["#sources", "Grocery data", "Import and review historical sales"],
     ["#providers", "AI services", "See the active forecast and assistant providers"],
@@ -92,6 +91,10 @@ function mountCompactTasks(tasks) {
 
   function showDeepLink() {
     if (!location.hash) return;
+    if (location.pathname === "/reports.html" && location.hash === "#decision") {
+      location.replace("/reorder.html" + location.search + "#decision");
+      return;
+    }
     let target;
     try { target = document.getElementById(decodeURIComponent(location.hash.slice(1))); }
     catch { return; }
