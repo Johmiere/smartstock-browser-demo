@@ -240,11 +240,12 @@ body.admin-body {
   display: block;
   width: clamp(8.5rem, 13vw, 11.5rem);
   aspect-ratio: 2.45;
-  border-radius: 7px;
+  mix-blend-mode: multiply;
   background: url('/assets/icons/smartstock-brand-light.png') 47% 50% / 216% auto no-repeat;
 }
 
 [data-theme="dark"] .workspace-brand a {
+  mix-blend-mode: normal;
   background-image: url('/assets/icons/smartstock-brand-dark.png');
 }
 
@@ -922,3 +923,22 @@ body.admin-body {
 }
 
 .admin-body[data-page="users"] .table-responsive td:last-child button { min-height: 40px; margin: .2rem; padding: .45rem .65rem; }
+
+.purchase-dashboard-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem;
+  margin-block: 1rem;
+  padding: .9rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--link);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.purchase-dashboard-link small { display: block; margin-top: .2rem; color: var(--muted); }
+.purchase-dashboard-link:hover { border-color: var(--link); }
+.purchase-dashboard-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
