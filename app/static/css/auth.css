@@ -355,3 +355,6 @@ html[data-theme="dark"] body.auth-workspace .auth-intro {
   .auth-workspace .auth-intro::before { inset: -9.5rem auto auto -6.5rem; }
   .auth-workspace .auth-intro::after { inset: auto -2.8rem -4.75rem auto; }
 }
+.auth-workspace #register-form .form-section { margin-block: 14px; padding: 12px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); }
+.auth-workspace #register-form .form-section > .form-group { margin-bottom: 0; }
+.auth-workspace #register-form :is(#store-select, #new-store-name) { background: var(--field); color: var(--ink); border-color: var(--field-line, var(--line)); }
