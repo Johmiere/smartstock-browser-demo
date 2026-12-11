@@ -54,10 +54,14 @@
       <p class="muted-text">Review days of stock left and suggested quantities before ordering from suppliers.</p>
     </div>
     <div class="orders-primary-actions">
+      <a class="btn btn-primary" data-order-list href="#forecast-orders-heading" aria-haspopup="dialog">What to order</a>
       <button id="reorder-generate" type="button" class="btn btn-primary">Create suggested drafts</button>
-      <div id="reorder-review-bar" hidden><a id="reorder-jump" class="btn btn-secondary" href="#pending-orders-heading">Review drafts (<span id="reorder-review-bar-count"></span>)</a></div>
+      <div id="reorder-review-bar" hidden><a id="reorder-jump" class="btn btn-secondary" data-order-list href="#pending-orders-heading" aria-haspopup="dialog">Review drafts (<span id="reorder-review-bar-count"></span>)</a></div>
     </div>
   </section>
+  <dialog id="recommended-orders-dialog" class="orders-sheet" aria-labelledby="forecast-orders-heading">
+    <div class="orders-sheet-inner">
+      <form method="dialog" class="orders-sheet-header"><button class="btn btn-secondary">Close</button></form>
   <section class="orders-section" aria-labelledby="forecast-orders-heading" tabindex="-1">
     <div class="orders-section-header orders-browse-header">
       <div><h3 id="forecast-orders-heading">Recommended items</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
@@ -86,10 +90,17 @@
       </div>
     </details>
   </section>
+    </div>
+  </dialog>
+  <dialog id="pending-orders-dialog" class="orders-sheet" aria-labelledby="pending-orders-heading">
+    <div class="orders-sheet-inner">
+      <form method="dialog" class="orders-sheet-header"><button class="btn btn-secondary">Close</button></form>
   <section class="orders-section" aria-labelledby="pending-orders-heading">
     <div class="orders-section-header"><div><h3 id="pending-orders-heading" tabindex="-1">Pending drafts</h3><p class="muted-text">Review and approve drafts individually.</p></div><span id="reorder-pending-count" class="orders-count" aria-label="Pending drafts"></span></div>
     <div id="reorder-drafts"></div>
   </section>
+    </div>
+  </dialog>
   <details class="panel-card orders-history">
     <summary>Reviewed drafts <span id="reorder-review-count" class="orders-count"></span></summary>
     <div id="reorder-reviewed"></div>
@@ -146,6 +157,27 @@
   </div>
 </dialog>
 </main></div>
+<script>
+  (() => {
+    function showOrderList(hash) {
+      const target = hash === '#decision' ? 'decision' : hash.slice(1);
+      const dialog = document.getElementById(target)?.closest('#recommended-orders-dialog, #pending-orders-dialog');
+      if (!dialog || dialog.open || dialog.closest('[hidden]')) return;
+      dialog.showModal();
+    }
+    document.querySelectorAll('[data-order-list]').forEach(link => {
+      link.addEventListener('click', event => {
+        event.preventDefault();
+        showOrderList(link.hash);
+      });
+    });
+    const openLinkedList = () => showOrderList(location.hash);
+    window.addEventListener('hashchange', openLinkedList);
+    document.addEventListener('smart-stock:ready', openLinkedList);
+    const workspace = document.getElementById('reorder-workspace');
+    new MutationObserver(openLinkedList).observe(workspace, {attributes: true, attributeFilter: ['hidden']});
+  })();
+</script>
 <script src="/assets/js/reorder.js?v=visible-purchases-1"></script>
 <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body></html>
