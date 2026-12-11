@@ -82,7 +82,7 @@
       <p class="muted-text" id="product-barcode-source" hidden>Product details from <a href="https://world.openfoodfacts.org/" target="_blank" rel="noopener noreferrer">Open Food Facts</a>. Pack size describes one package. Enter stock as the number of packages when sold per piece.</p>
       <button class="btn btn-secondary" id="product-barcode-adjust" type="button" hidden>Adjust stock</button>
       <label for="product-name">Product name</label><input id="product-name" maxlength="100" required>
-      <div class="form-row"><div><label for="product-category">Category</label><select id="product-category"><option>Food</option><option>Non-Food</option><option>Beverage</option><option>Other</option></select></div><div><label for="product-unit">Selling unit</label><select id="product-unit"><option>pieces</option><option>grams</option><option>kilograms</option><option>milliliters</option><option>liters</option></select></div></div>
+      <div class="form-row"><div><label for="product-category">Category</label><select id="product-category"><option>Food</option><option>Non-Food</option><option>Beverage</option><option>Bakery</option><option>Fresh Meat</option><option>Frozen Meat</option><option>Other</option></select></div><div><label for="product-unit">Selling unit</label><select id="product-unit"><option>pieces</option><option>grams</option><option>kilograms</option><option>milliliters</option><option>liters</option></select></div></div>
       <p id="product-pack-size" class="muted-text" hidden></p>
       <div class="form-row"><div><label for="product-price">Current selling price</label><input id="product-price" type="number" min="0" max="99999999.99" step="0.01" value="0" required></div><div><label for="product-projected-price">Projected selling price (optional)</label><input id="product-projected-price" name="projected_price" type="number" min="0" max="99999999.99" step="0.01"></div></div>
       <div id="product-cost-field" hidden><label for="product-cost">Purchase cost per unit (optional)</label><input id="product-cost" name="unit_cost" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="product-cost-help" disabled><p class="muted-text" id="product-cost-help">Enter what the store paid per selling unit. Leave blank if unknown.</p></div>
@@ -131,6 +131,7 @@
       <label for="adjust-product">Product</label><select id="adjust-product" required></select>
       <div class="form-row"><div><label for="adjust-action">Action</label><select id="adjust-action"><option value="increase">+ Add stock</option><option value="decrease">− Reduce stock</option></select></div><div><label for="adjust-quantity">Quantity</label><input id="adjust-quantity" type="number" min="1" max="1000000" required></div></div>
       <label for="adjust-expiry">Expiry date for received batch (optional)</label><input id="adjust-expiry" type="date">
+      <div id="adjust-disposal-field" hidden><label for="adjust-disposal">Disposal method (if applicable)</label><select id="adjust-disposal"><option value="">Select a method</option><option>Discarded</option><option>Consumed by staff or owner</option><option>Donated</option><option>Returned to supplier</option><option>Other disposal</option></select></div>
       <label for="adjust-notes">Reason / notes</label><input id="adjust-notes" maxlength="180" placeholder="Supplier delivery, damaged item…">
       <p class="notice" id="adjust-stock-message" role="status"></p>
       <button class="btn btn-primary" type="submit">Apply stock change</button>
@@ -168,7 +169,7 @@
   <div id="product-csv-preview" class="table-responsive"></div>
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
-</main></div><script src="/assets/js/app.js?v=product-camera-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
+</main></div><script src="/assets/js/app.js?v=disposal-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
 <script src="/assets/js/vendor/qrcode.js" defer></script>
 <script src="/assets/js/pos-phone.js" defer></script>
 <script src="/assets/js/product-device-camera.js?v=1" defer></script>
