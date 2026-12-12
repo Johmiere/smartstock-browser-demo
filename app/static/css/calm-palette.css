@@ -589,3 +589,15 @@ html[data-theme] body.admin-body dialog[open] :is(header > button, [data-orders-
     font-weight: 700;
   }
 }
+
+@media (min-width: 761px) {
+  .admin-body .app-shell > .workspace-header {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+  }
+
+  .admin-body .main-content {
+    scroll-margin-block-start: 8rem;
+  }
+}
