@@ -1,0 +1,36 @@
+name: Verify Chronos on CPU
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install CPU forecast dependencies
+        run: |
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+          python -m pip install chronos-forecasting scipy
+      - name: Run the real Chronos model on synthetic history
+        run: |
+          python - <<'PY'
+          from datetime import date
+          from app.services.forecasting import ForecastEngine, evaluate_forecasts
+          engine = ForecastEngine()
+          engine.load(True, 'amazon/chronos-bolt-small', 'cpu')
+          if engine.pipeline is None:
+              raise SystemExit(engine.readiness())
+          history = [float(1 + day % 7 + day // 14) for day in range(56)]
+          assert engine.daily_quantiles(history[:27], 7) is None
+          forecast = engine.forecast(history, 7)
+          assert forecast['method'] == 'chronos-bolt' and forecast['interval_available'], forecast
+          assert forecast['low'] <= forecast['median'] <= forecast['high'], forecast
+          report = evaluate_forecasts(engine, history, date(2026, 1, 1))
+          chronos = next(row for row in report['results'] if row['method'] == 'chronos')
+          assert chronos['status'] == 'evaluated' and chronos['days'] == 28, chronos
+          print('Synthetic verification only:', forecast, chronos, report['chronos_comparison'])
+          PY
