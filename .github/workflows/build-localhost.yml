@@ -29,13 +29,13 @@ jobs:
           @'
           @echo off
           cd /d "%~dp0"
-          set "CHRONOS_MODEL=%~dp0modelschronos-bolt-tiny"
+          set "CHRONOS_MODEL=%~dp0models\chronos-bolt-tiny"
           set "HF_HUB_OFFLINE=1"
           set "ENABLE_ADAPTIVE_NAVIGATION=true"
           set "ENABLE_CONFIDENCE_INDICATOR=true"
           set "ENABLE_MOVERS=true"
           set "ENABLE_EXPIRY_VIEW=true"
-          "%~dp0pythonpython.exe" -m scripts.run_reorder_trial --chronos --port 8005
+          "%~dp0python\python.exe" -m scripts.run_reorder_trial --chronos --port 8005
           '@ | Set-Content bundle/Start-Smart-Stock.cmd -Encoding ascii
       - name: Check packaged Chronos works offline
         working-directory: bundle
@@ -43,7 +43,7 @@ jobs:
         env:
           HF_HUB_OFFLINE: '1'
         run: |
-          .pythonpython.exe -c "from pathlib import Path; from app.services.forecasting import ForecastEngine; e=ForecastEngine(); e.load(True,str(Path('models/chronos-bolt-tiny').resolve()),'cpu'); assert e.forecast([2.,4.]*28,7)['method']=='chronos-bolt', e.readiness()"
+          ./python/python.exe -c "from pathlib import Path; from app.services.forecasting import ForecastEngine; e=ForecastEngine(); e.load(True,str(Path('models/chronos-bolt-tiny').resolve()),'cpu'); assert e.forecast([2.,4.]*28,7)['method']=='chronos-bolt', e.readiness()"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - uses: actions/upload-artifact@v4
         with:
