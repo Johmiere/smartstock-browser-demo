@@ -133,7 +133,7 @@ async function initReorder() {
   };
   const states = {
     pending: ["◷", "Pending"], approved: ["✓", "Approved"], received: ["✓", "Received"], rejected: ["×", "Rejected"],
-    suggested: ["✦", "Suggested"], supplier: ["!", "Set supplier"], hold: ["○", "Review stock"],
+    suggested: ["✦", "Restock priority"], supplier: ["!", "Set supplier"], hold: ["○", "Review stock"],
   };
   let selected;
   let reviewing;
@@ -229,7 +229,7 @@ async function initReorder() {
   function recommendationCard(row) {
     const status = row.quantity ? row.supplier ? "suggested" : "supplier" : "hold";
     return itemCard(row.name, purchaseReason(row) + " · " + (row.supplier || "No supplier assigned"), status, [
-      ["Sellable stock", row.stock], ["Days left", row.days_remaining], ["Suggested qty", row.quantity]
+      ["Sellable stock", row.stock], ["Days left", row.days_remaining], ["Order this many", row.quantity]
     ], [button(row.quantity > 0 ? "Why order this?" : "Why hold?", "orders-why", () => openEvidence(row), "Purchase reasoning for " + row.name)]);
   }
 
@@ -261,16 +261,18 @@ async function initReorder() {
 
   function renderRecommendations() {
     const query = byId("reorder-search").value.trim().toLocaleLowerCase();
-    const rows = recommendations.filter((row) => !query ||
-      [row.name, row.sku, row.supplier].some((value) => value?.toLocaleLowerCase().includes(query)));
+    const rows = recommendations.filter(row => row.quantity > 0 && (!query ||
+      [row.name, row.sku, row.supplier].some(value => value?.toLocaleLowerCase().includes(query))));
     const target = byId("reorder-products");
-    const priority = row => row.quantity > 0 ? (bestSellers.get(row.product_id)?.rank ?? 11) : 12;
+    const rank = row => bestSellers.get(row.product_id)?.rank ?? Infinity;
+    const days = row => Number.isFinite(row.days_remaining) ? row.days_remaining : Infinity;
     const grid = node("div", "orders-grid");
-    rows.sort((a, b) => priority(a) - priority(b) || a.name.localeCompare(b.name));
+    rows.sort((a, b) => Number(!bestSellers.has(a.product_id)) - Number(!bestSellers.has(b.product_id)) ||
+      days(a) - days(b) || rank(a) - rank(b) || a.name.localeCompare(b.name));
     grid.append(...rows.map(recommendationCard));
     target.replaceChildren(rows.length ? grid : emptyState(...(query
       ? ["No matching products", "Try a different name, SKU, or supplier."]
-      : ["No suggestions yet", "Add products to get started."])));
+      : ["No items need restocking", "Check individual products using Product decision."])));
     paginateRecords(target, Array.from(grid.children));
   }
 
