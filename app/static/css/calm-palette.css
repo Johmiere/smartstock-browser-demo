@@ -425,19 +425,21 @@ html[data-theme] dialog.ss-settings[open] a { color: var(--link); }
 
 /* Shared workspace surfaces */
 body:is(.admin-body, .auth-workspace) {
-  --canvas: #f7f9f8;
+  --canvas: #fff;
   --surface: #fff;
   --field: #fff;
-  --ink: #172820;
-  --muted: #4d6258;
-  --line: #dce5e0;
-  --field-line: #a2b5ab;
-  --accent: #216649;
-  --accent-hover: #184c37;
-  --accent-soft: #e9f3ee;
-  --nav-active-ink: #17462f;
-  --link: #216649;
-  --focus: #287653;
+  --ink: #1c2420;
+  --muted: #6b7570;
+  --line: #e6e9e7;
+  --field-line: #9aa8a0;
+  --accent: #1f7a4d;
+  --accent-hover: #185f3c;
+  --accent-soft: #e8f4ec;
+  --nav-active-ink: #185f3c;
+  --link: #1f7a4d;
+  --focus: #1f7a4d;
+  --warning-ink: #9e4b08;
+  --alert-ink: #b42318;
 }
 
 [data-theme="dark"] body:is(.admin-body, .auth-workspace) {
@@ -515,4 +517,40 @@ html[data-theme] body.admin-body dialog[open] :is(header > button, [data-orders-
     background: transparent;
     padding-block: .2rem;
   }
+}
+
+/* Flat navigation and controls */
+.admin-body { font-family: Inter, system-ui, sans-serif; }
+.admin-body .main-content .topbar h2 { font-size: clamp(1.25rem, 1.1rem + .4vw, 1.5rem); }
+.admin-body .main-content .topbar p { font-size: .875rem; color: var(--muted); }
+.admin-body .product-table thead th { background: var(--surface); color: var(--muted); font-size: .75rem; }
+.admin-body .product-table :is(th, td) { border-inline: 0; }
+.admin-body .product-table tbody tr:hover { background: color-mix(in srgb, var(--accent-soft) 55%, var(--surface)); }
+.admin-body :is(.btn-secondary, .profile-card) { background: var(--surface); color: var(--ink); border-color: var(--line); }
+.admin-body .main-content a:not(.btn, .purchase-dashboard-link, .compact-task) { text-underline-offset: .18em; }
+.admin-body .workspace-header .workspace-navigation .menu-item { border-radius: 8px; font-size: .8125rem; }
+.admin-body .workspace-header .workspace-navigation [aria-current="page"] { border-color: transparent; }
+
+@media (min-width: 1150px) {
+  .admin-body .workspace-header {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem;
+    padding-block: .4rem;
+  }
+  .admin-body .workspace-header .workspace-brand { min-block-size: 0; justify-items: start; }
+  .admin-body .workspace-header .workspace-brand a { width: 7.5rem; }
+  .admin-body .workspace-header .workspace-toolbar {
+    width: 100%;
+    max-width: none;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding-block-end: 0;
+  }
+  .admin-body .workspace-header .workspace-toolbar .workspace-navigation {
+    grid-area: 1 / 1;
+    justify-content: start;
+  }
+  .admin-body .workspace-header .workspace-toolbar .workspace-account { grid-area: 1 / 2; }
 }
