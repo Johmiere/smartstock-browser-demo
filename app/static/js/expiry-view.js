@@ -90,6 +90,44 @@
       results.append(node("h4", label), list);
     }
     if (!results.children.length) results.append(node("p", "No expired batches or batches due within 7 days for this selection."));
+    const missing = batches.filter(batch => !batch.expiry_date &&
+      (!category.value || (batch.category || "Other") === category.value));
+    if (!missing.length) return;
+    const details = node("details");
+    const list = node("ul");
+    details.append(node("summary", "Missing expiry dates (" + missing.length + ")"), list);
+    for (const batch of missing) {
+      const row = node("li", batch.product_name + " · Batch #" + batch.batch_id + " · " + batch.quantity + " units");
+      if (currentUser.role === "owner") {
+        const form = node("form", "", "expiry-toolbar");
+        const input = node("input");
+        input.type = "date";
+        input.required = true;
+        if (batch.received_at) input.min = batch.received_at.slice(0, 10);
+        input.setAttribute("aria-label", "Expiry date for " + batch.product_name + " batch " + batch.batch_id);
+        const save = node("button", "Save expiry", "btn btn-secondary");
+        save.type = "submit";
+        form.append(input, save);
+        form.addEventListener("submit", async event => {
+          event.preventDefault();
+          save.disabled = true;
+          try {
+            await api("/api/expiry-tracker/" + batch.batch_id, {
+              method: "PATCH", body: { expiry_date: input.value },
+            });
+            await refresh();
+            status.textContent = "Expiry saved for " + batch.product_name + ".";
+          } catch (error) {
+            status.textContent = error.message;
+          } finally {
+            save.disabled = false;
+          }
+        });
+        row.append(form);
+      }
+      list.append(row);
+    }
+    results.append(details);
   }
 
   async function refresh() {
