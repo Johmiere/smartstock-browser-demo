@@ -29,6 +29,19 @@ $env:ENABLE_EXPIRY_VIEW = "true"
 
 Open [the local trial](http://127.0.0.1:8005/). The synthetic owner email and password are defined in `scripts/run_reorder_trial.py` as `EMAILS` and `PASSWORD`. They are for the loopback-only local trial. The trial creates its own SQLite fixture and uses its own sample stores. The hosted public signup and seeded Bayanihan Mart walkthrough use the separate `serve.py` boot flow.
 
+## Run Chronos-Bolt for the defense
+
+Use the local Python environment above so the hosted demo can stay lightweight. In PowerShell, run:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu torch
+.\.venv\Scripts\python.exe -m pip install chronos-forecasting scipy
+$env:CHRONOS_MODEL = "amazon/chronos-bolt-tiny"
+.\.venv\Scripts\python.exe -m scripts.run_reorder_trial --chronos --port 8005
+```
+
+The first launch downloads the model into the Hugging Face cache. Do that ahead of the defense. For an offline repeat, set CHRONOS_MODEL to a downloaded Chronos-Bolt model directory and restart. Test memory use on the actual defense laptop with Tiny first. Check AI services for a loaded model, then open Forecast evaluation and select a product with at least 35 calendar days of recorded history. The trial data is synthetic. Label those results as synthetic, and evaluate an authorized partner-store export separately before making claims about real-store accuracy.
+
 ## How the system fits together
 
 | Area | What it does |
