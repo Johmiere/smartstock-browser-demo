@@ -69,7 +69,7 @@ def configure(database):
         DATABASE_URL="sqlite:///" + database.as_posix(),
         SESSION_SECRET=session_secret,
         SESSION_HTTPS_ONLY="false", APP_ALLOWED_HOSTS="localhost,127.0.0.1",
-        CHRONOS_ENABLED="true", CHRONOS_MODEL=os.getenv("CHRONOS_MODEL", str(MODEL)),
+        CHRONOS_ENABLED="true", CHRONOS_MODEL=os.getenv("CHRONOS_MODEL", str(MODEL) if MODEL.is_dir() else "amazon/chronos-bolt-small"),
         CHRONOS_DEVICE=os.getenv("CHRONOS_DEVICE", "cpu"),
         LLM_PROVIDER="none", GROQ_API_KEY="", GROQ_INVENTORY_CONTEXT="false",
         HF_HUB_OFFLINE="1", TRANSFORMERS_OFFLINE="1",
