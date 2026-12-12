@@ -57,7 +57,7 @@
       <p id="page-message" class="notice" role="status"></p>
       <section class="panel-card" aria-labelledby="deadstock-risk-heading">
         <div class="panel-header">
-          <div><h3 id="deadstock-risk-heading">Possible deadstock in the next 30 days</h3>
+          <div><h3 id="deadstock-risk-heading">Deadstock and expiry risk</h3>
           <p class="muted-text">Products to review before more stock sits unsold.</p></div>
         </div>
         <p id="deadstock-risk-status" class="notice" role="status">Checking store forecasts…</p>
@@ -67,7 +67,7 @@
           <ul id="deadstock-risk-rest" class="stock-alert-list"></ul>
         </details>
         <details><summary>How does this work?</summary>
-          <p>We flag products forecast to sell 3 units or fewer in the next 30 days with at least 1 sellable unit projected to remain. We need at least 28 days of history and a prior recorded sale. For seasonal products, all 30 days must fall in their selling season. Check stock availability and upcoming promotions before taking action.</p>
+          <p>For the nearest dated batch, we compare the units in that batch with expected sales before expiry. We flag possible deadstock if at least half may remain or there were no recorded sales in the last 28 days. If fewer than half may remain, we show At risk. Review already-expired batches in Stock Alerts.</p>
         </details>
       </section>
 <section class="panel-card" id="sales-performance" aria-labelledby="sales-performance-heading" hidden>
@@ -153,7 +153,7 @@
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=chronos-paired-1"></script>
+  <script src="/assets/js/reports.js?v=expiry-risk-1"></script>
   <script src="/assets/js/app.js?v=mono-bell-1"></script>
 </body>
 </html>
