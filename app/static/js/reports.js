@@ -180,21 +180,12 @@ function createForecastTrend(panel, number) {
   };
 }
 
-function forecastDeadstockCandidates(items, today = new Date()) {
-  const horizonEnd = new Date(today);
-  horizonEnd.setDate(today.getDate() + 30);
-  const lastDay = [horizonEnd.getFullYear(), horizonEnd.getMonth() + 1, horizonEnd.getDate()]
-    .map(value => String(value).padStart(2, "0")).join("-");
-  return items.flatMap(item => {
-    const stock = item.sellable_stock;
-    const forecast = item.forecast_next_30_days;
-    const sellingWindow = item.sale_season === "general" ||
-      (item.sale_season === "in_season" && item.seasonal_evidence?.season_end >= lastDay);
-    if (!sellingWindow || item.data_status !== "Enough data" || item.history_days < 28 ||
-        !Number.isFinite(stock) || !Number.isFinite(forecast) || forecast < 0 ||
-        forecast > 3 || stock - forecast < 1) return [];
-    return [{item, stock, forecast, remaining: stock - forecast}];
-  }).sort((a, b) => b.remaining - a.remaining || a.item.product_name.localeCompare(b.item.product_name));
+function forecastDeadstockCandidates(items) {
+  return items.filter(item => (item.status === "red" || item.status === "yellow") &&
+    item.expiry_status !== "expired" && item.days_to_expiry != null &&
+    item.forecast_until_expiry != null && item.unsold_at_expiry != null)
+    .sort((a, b) => Number(b.status === "red") - Number(a.status === "red") ||
+      a.days_to_expiry - b.days_to_expiry || b.unsold_at_expiry - a.unsold_at_expiry);
 }
 
 async function loadReports() {
@@ -459,13 +450,13 @@ async function loadReports() {
     try {
       const data = await api("/api/ai/items", {timeoutMs: 20000});
       const matches = forecastDeadstockCandidates(data.items);
-      const rows = matches.map(({item, stock, forecast, remaining}) => {
+      const rows = matches.map(item => {
         const row = document.createElement("li");
         const name = document.createElement("strong");
         const evidence = document.createElement("p");
         const method = item.forecast_method === "chronos-bolt" ? "Chronos-Bolt" : "Moving average";
-        name.textContent = item.product_name;
-        evidence.textContent = `${number(remaining)} units may remain · ${number(stock)} sellable now · ${number(forecast)} expected sales · ${method}`;
+        name.textContent = `${item.status === "red" ? "Possible deadstock" : "At risk"} · ${item.product_name}`;
+        evidence.textContent = `About ${number(Math.ceil(item.unsold_at_expiry))} may remain when the next batch expires on ${item.nearest_expiry}. ${item.suggested_action} (${method})`;
         row.append(name, evidence);
         return row;
       });
@@ -474,7 +465,7 @@ async function loadReports() {
       byId("deadstock-risk-more").hidden = rows.length <= 5;
       showMessage(riskStatus, matches.length
         ? `${matches.length} ${matches.length === 1 ? "product" : "products"} to review. Check availability before discounting or reordering.`
-        : "No products with enough history meet the forecast rule today.");
+        : "No dated batches with enough sales history meet the risk rule today.");
     } catch (error) {
       showMessage(riskStatus, "Could not load the risk list. Try again.", "error");
       riskRetry.hidden = false;
