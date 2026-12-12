@@ -75,12 +75,12 @@ def describe(engine, series: list[float], peers: list[list[float]], lead: int, t
     horizon = max(7, min(MAX_FORECAST_DAYS, lead))
     steps = engine.daily_quantiles(series, horizon)
     if steps is not None:
-        method = "Chronos-Bolt (short context)" if len(series) < 28 else "Chronos-Bolt"
+        method = "Chronos-Bolt"
         values = list(steps)
     else:
         peer_rates = [mean(item[-28:]) for item in peers if len(item) >= 14 and any(item[-28:])]
         recent = series[-28:]
-        if len(series) >= 28 and any(series):
+        if len(series) >= 28:
             method, daily_rate = "28-day moving average", mean(recent)
         elif peer_rates:
             method, daily_rate = "Branch category fallback", median(peer_rates)
