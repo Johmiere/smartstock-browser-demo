@@ -36,11 +36,12 @@ Use the local Python environment above so the hosted demo can stay lightweight. 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --index-url https://download.pytorch.org/whl/cpu torch
 .\.venv\Scripts\python.exe -m pip install chronos-forecasting scipy
-$env:CHRONOS_MODEL = "amazon/chronos-bolt-tiny"
+$env:CHRONOS_MODEL = "amazon/chronos-bolt-small"
+# If memory is limited, use "amazon/chronos-bolt-tiny" instead.
 .\.venv\Scripts\python.exe -m scripts.run_reorder_trial --chronos --port 8005
 ```
 
-The first launch downloads the model into the Hugging Face cache. Do that ahead of the defense. For an offline repeat, set CHRONOS_MODEL to a downloaded Chronos-Bolt model directory and restart. Test memory use on the actual defense laptop with Tiny first. Check AI services for a loaded model, then open Forecast evaluation and select a product with at least 35 calendar days of recorded history. The trial data is synthetic. Label those results as synthetic, and evaluate an authorized partner-store export separately before making claims about real-store accuracy.
+The first launch downloads the model into the Hugging Face cache. Do that ahead of the defense. For an offline repeat, set CHRONOS_MODEL to a downloaded Chronos-Bolt model directory and restart. Both item forecasts and purchase recommendations require at least 28 recorded calendar days and sales on at least two days before using Chronos. Test memory use on the actual defense laptop. The displayed P10–P90 band is per-day model output; adding daily endpoints is not a calibrated interval for the total. Check AI services for a loaded model, then open Forecast evaluation and select a product with at least 35 calendar days of recorded history. The trial data is synthetic. Label those results as synthetic, and evaluate an authorized partner-store export separately before making claims about real-store accuracy.
 
 ## How the system fits together
 
