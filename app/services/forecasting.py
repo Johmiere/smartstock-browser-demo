@@ -191,8 +191,8 @@ class ForecastEngine:
             for prediction in quantiles.tolist()
         ]
 
-    def _chronos_steps(self, daily_sales: list[float], horizon: int, *, minimum_days: int = CHRONOS_MIN_HISTORY) -> tuple[tuple[float, float, float], ...] | None:
-        if self.pipeline is None or len(daily_sales) < minimum_days:
+    def _chronos_steps(self, daily_sales: list[float], horizon: int) -> tuple[tuple[float, float, float], ...] | None:
+        if self.pipeline is None or len(daily_sales) < CHRONOS_MIN_HISTORY:
             return None
         try:
             # Bolt produces a native 64-step block in one pass. Reuse the first
@@ -206,7 +206,7 @@ class ForecastEngine:
     def daily_quantiles(self, daily_sales: list[float], horizon: int):
         if sum(units > 0 for units in daily_sales) < 2:
             return None
-        return self._chronos_steps(daily_sales, min(MAX_FORECAST_DAYS, max(1, horizon)), minimum_days=7)
+        return self._chronos_steps(daily_sales, min(MAX_FORECAST_DAYS, max(1, horizon)))
 
     def chronos_validation(self, histories: list[list[float]]) -> list[list[float]] | None:
         if self.pipeline is None:
