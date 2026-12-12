@@ -413,7 +413,13 @@ def get_ai_item(db: Session, store_id: int, product_id: int, *, include_regressi
     return result
 
 
+def validate_incoming_expiry(expiry_date: date | None) -> None:
+    if expiry_date is not None and expiry_date < date.today():
+        raise HTTPException(422, "Expiry cannot be before the date stock is received.")
+
+
 def receive_inventory(db, product_id, store_id, user_id, quantity, expiry_date, notes, *, price=None):
+    validate_incoming_expiry(expiry_date)
     product = db.execute(
         text("SELECT product_quantity FROM product WHERE product_id=:id AND store_id=:store" + mysql_for_update(db)),
         {"id": product_id, "store": store_id},
@@ -891,6 +897,7 @@ def create_product(payload: ProductCreate, request: Request, db: Session = Depen
 
 
 def insert_product(payload: ProductCreate, user: dict, db: Session, import_note: str | None = None) -> int:
+    validate_incoming_expiry(payload.expiry_date)
     store_id = int(user["store_id"])
     result = db.execute(
         text(
