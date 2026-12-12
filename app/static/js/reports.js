@@ -241,6 +241,12 @@ async function loadReports() {
       if (requested !== evaluationSelection) return;
       showMessage(byId("evaluation-message"), data.message);
       if (data.status !== "evaluated") return;
+      const paired = data.chronos_comparison;
+      const pairedDetails = byId("evaluation-chronos-comparison");
+      pairedDetails.textContent = paired?.weeks ?
+        `${paired.weeks} matched weeks. Average error: Chronos ${paired.chronos_mae}, moving average ${paired.moving_average_mae}. ` +
+        `Paired t-test p: ${paired.paired_t_p?.toFixed(4) ?? "—"}. Wilcoxon p: ${paired.wilcoxon_p?.toFixed(4) ?? "—"}. ${paired.message}` :
+        paired?.message || "Comparison unavailable.";
       const winner = data.results.find((row) => row.method === data.recommended_method);
       const baseline = data.results.find((row) => row.method === "weekly_naive" && row.status === "evaluated");
       const comparison = byId("evaluation-comparison");
