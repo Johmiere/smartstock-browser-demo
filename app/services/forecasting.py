@@ -257,6 +257,36 @@ class ForecastEngine:
         }
 
 
+def compare_chronos_weekly(series: list[dict]) -> dict:
+    if not series or any(day["chronos"] is None for day in series):
+        return {"status": "unavailable", "message": "Chronos did not complete the held-out weeks."}
+    paired = [
+        (
+            mean(abs(day["actual"] - day["chronos"]) for day in week),
+            mean(abs(day["actual"] - day["moving_average"]) for day in week),
+        )
+        for start in range(0, len(series), VALIDATION_WEEK)
+        for week in [series[start:start + VALIDATION_WEEK]]
+    ]
+    result = {"weeks": len(paired), "chronos_mae": round(mean(a for a, _ in paired), 3),
+              "moving_average_mae": round(mean(b for _, b in paired), 3),
+              "paired_t_p": None, "wilcoxon_p": None}
+    if len(paired) < 2:
+        return {**result, "status": "limited", "message": "At least two matched weeks are needed for paired tests."}
+    try:
+        from scipy.stats import ttest_rel, wilcoxon
+    except ImportError:
+        return {**result, "status": "limited", "message": "Install SciPy in the defense environment to run paired tests."}
+    model, baseline = zip(*paired)
+    differences = [round(a - b, 10) for a, b in paired]
+    if len(set(differences)) > 1:
+        result["paired_t_p"] = float(ttest_rel(model, baseline).pvalue)
+    if any(differences):
+        result["wilcoxon_p"] = float(wilcoxon(differences).pvalue)
+    return {**result, "status": "evaluated",
+            "message": "Paired tests use weekly errors. With only a few weeks, treat the results as exploratory."}
+
+
 def evaluate_forecasts(engine: ForecastEngine, series: list[float], first_date: date) -> dict:
     history_days = len(series)
     data = {
@@ -352,6 +382,7 @@ def evaluate_forecasts(engine: ForecastEngine, series: list[float], first_date: 
         "recommended_method": min(scores, key=scores.__getitem__),
         "results": output,
         "series": daily_predictions,
+        "chronos_comparison": compare_chronos_weekly(daily_predictions),
         "folds": folds,
         "message": (
             "Methods use identical held-out weeks. Each forecast uses earlier recorded sales only. "
