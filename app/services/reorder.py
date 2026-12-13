@@ -11,6 +11,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
+from app.schemas import BatchExpiry
 from app.security import current_user, require_csrf, require_owner
 from app.services.classification import product_season
 from app.services.forecasting import MAX_FORECAST_DAYS
@@ -49,9 +50,8 @@ class Decision(BaseModel):
     quantity: int | None = Field(default=None, ge=1, le=1_000_000)
     note: str = Field(default="", max_length=240)
 
-class DraftReceipt(BaseModel):
+class DraftReceipt(BatchExpiry):
     version: int = Field(ge=1)
-    expiry_date: date | None = None
     note: str = Field(default="", max_length=180)
 
 
@@ -111,7 +111,7 @@ def recommendations(db, store_id, engine, seasonal_item, today):
     products = list(db.execute(text(
         "SELECT p.product_id, p.product_name, p.product_barcode, p.product_category, p.product_date_added, "
         "p.season_start_month, p.season_end_month, p.supplier_lead_time_days, p.reorder_level, "
-        "p.safety_stock_units, p.reorder_supplier, "
+        "p.safety_stock_units, p.reorder_supplier, p.is_perishable, p.default_shelf_life_days, p.reorder_paused, "
         "(SELECT COALESCE(SUM(b.quantity_remaining),0) FROM stock_batch b WHERE b.store_id=p.store_id "
         "AND b.product_id=p.product_id AND b.quantity_remaining>0 "
         "AND (b.expiry_date IS NULL OR b.expiry_date>=:today)) AS sellable "
@@ -147,26 +147,37 @@ def recommendations(db, store_id, engine, seasonal_item, today):
         configured = int(product["safety_stock_units"] or 0)
         safety = max(configured, buffer or 0)
         demand = forecast["lead_demand"]
-        reorder_point = None if demand is None else max(int(product["reorder_level"] or 0), math.ceil(demand + safety))
-        suggested = max(0, reorder_point - stock) if reorder_point is not None else 0
+        configured_reorder = int(product["reorder_level"] or 0)
+        learning = len(series) < 28 or not any(series)
+        if learning or demand is None:
+            reorder_point = configured_reorder
+        else:
+            reorder_point = max(configured_reorder, math.ceil(demand + safety))
+        suggested = max(0, reorder_point - stock)
         supplier = product["reorder_supplier"]
         reason = (
             f"Lead-time demand {demand:.1f} units, safety stock {safety}, sellable stock {stock}."
             if demand is not None else "Set a lead time of 1–60 days and collect sales history to estimate lead-time demand."
         )
-        if buffer is None and demand is not None:
+        if learning or demand is None:
+            reason = f"Using the store's reorder level of {configured_reorder} units while sales history builds."
+        elif buffer is None:
             reason += " Using configured safety stock because there are too few usable lead-time blocks."
         if season == "off_season":
             evidence = seasonal_item(db, store_id, pid).get("seasonal_evidence") or {}
             suggested = int(evidence.get("reorder_units") or 0) if evidence.get("order_due") and 1 <= lead <= MAX_FORECAST_DAYS else 0
             reason = "Off-season. " + (evidence.get("message") or "Waiting for the next order window.")
+        if product["reorder_paused"]:
+            suggested = 0
+            reason = "Suggested orders are paused for this item."
         if not supplier:
             reason += " Assign a supplier before creating a draft."
         daily_rate = forecast["daily_rate"]
         rows.append({
             "product_id": pid, "name": product["product_name"], "sku": product["product_barcode"],
             "supplier": supplier, "stock": stock, "lead": lead, "season": season,
-            "method": forecast["method"], "daily": forecast["daily"], "history_days": len(series),
+            "is_perishable": bool(product["is_perishable"]), "default_shelf_life_days": product["default_shelf_life_days"],
+            "method": forecast["method"], "daily": forecast["daily"], "history_days": len(series), "learning": learning,
             "days_remaining": round(stock / daily_rate, 1) if daily_rate else None,
             "lead_demand": round(demand, 2) if demand is not None else None,
             "buffer_method": "Historical lead-time P90 minus median" if buffer is not None else "Configured safety stock",
@@ -305,6 +316,7 @@ def create_router(engine, seasonal_item, receive_inventory=None):
                     note += " · " + payload.note.strip()
                 before, after = receive_inventory(
                     db, row["product_id"], store, int(user["users_id"]), quantity, payload.expiry_date, note,
+                    no_expiry=payload.no_expiry,
                 )
                 db.execute(decisions.insert().values(
                     draft_id=draft_id, store_id=store, user_id=user["users_id"], action="receive",

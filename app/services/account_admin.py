@@ -6,7 +6,7 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import text
+from sqlalchemy import inspect, text
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -32,9 +32,12 @@ def migrate(connection):
     connection.execute(text("""
         CREATE TABLE IF NOT EXISTS inventory_policy (
             store_id INTEGER PRIMARY KEY, low_threshold INTEGER NOT NULL,
-            slow_days INTEGER NOT NULL, overstock_days INTEGER NOT NULL
+            slow_days INTEGER NOT NULL, overstock_days INTEGER NOT NULL,
+            expiry_alert_days INTEGER NOT NULL DEFAULT 7
         )
     """))
+    if "expiry_alert_days" not in {column["name"] for column in inspect(connection).get_columns("inventory_policy")}:
+        connection.execute(text("ALTER TABLE inventory_policy ADD COLUMN expiry_alert_days INTEGER NOT NULL DEFAULT 7"))
     connection.execute(text("""
         CREATE TABLE IF NOT EXISTS account_control (
             user_id INTEGER PRIMARY KEY, revision INTEGER NOT NULL DEFAULT 0,
@@ -214,26 +217,33 @@ class InventoryPolicy(BaseModel):
     low_threshold: int = Field(ge=0, le=1000000)
     slow_days: int = Field(default=28, ge=1, le=365)
     overstock_days: int = Field(default=90, ge=1, le=3650)
+    expiry_alert_days: int = Field(default=7, ge=1, le=30)
 
 
 def inventory_policy(db, store_id):
     row = db.execute(text("""
-        SELECT low_threshold,slow_days,overstock_days FROM inventory_policy WHERE store_id=:s
+        SELECT low_threshold,slow_days,overstock_days,expiry_alert_days FROM inventory_policy WHERE store_id=:s
     """), {"s":store_id}).mappings().first()
-    return dict(row) if row else {"low_threshold": 0, "slow_days": 28, "overstock_days": 90}
+    return dict(row) if row else {"low_threshold": 0, "slow_days": 28, "overstock_days": 90, "expiry_alert_days": 7}
 
 
 @router.put("/inventory-policy")
 def update_inventory_policy(payload: InventoryPolicy, request: Request, db: Session = Depends(get_db)):
     owner = locked_owner(request, db)
+    policy = payload.model_dump()
+    if "expiry_alert_days" not in payload.model_fields_set:
+        policy["expiry_alert_days"] = inventory_policy(db, owner["store_id"])["expiry_alert_days"]
+    fields = ("low_threshold", "slow_days", "overstock_days", "expiry_alert_days")
+    if db.get_bind().dialect.name in {"mysql", "mariadb"}:
+        updates = " ON DUPLICATE KEY UPDATE " + ", ".join(f"{key}=VALUES({key})" for key in fields)
+    else:
+        updates = " ON CONFLICT(store_id) DO UPDATE SET " + ", ".join(f"{key}=excluded.{key}" for key in fields)
     db.execute(text("""
-        INSERT INTO inventory_policy (store_id,low_threshold,slow_days,overstock_days)
-        VALUES (:s,:low_threshold,:slow_days,:overstock_days)
-        ON CONFLICT(store_id) DO UPDATE SET low_threshold=excluded.low_threshold,
-            slow_days=excluded.slow_days, overstock_days=excluded.overstock_days
-    """), dict(payload.model_dump(), s=owner["store_id"]))
+        INSERT INTO inventory_policy (store_id,low_threshold,slow_days,overstock_days,expiry_alert_days)
+        VALUES (:s,:low_threshold,:slow_days,:overstock_days,:expiry_alert_days)
+    """ + updates), dict(policy, s=owner["store_id"]))
     db.commit()
-    return payload
+    return policy
 
 
 def inventory_actions(db, store_id):
