@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=product-camera-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Items · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=product-camera-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"></head>
 <body class="admin-body" data-page="products">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -88,7 +88,18 @@
       <div id="product-cost-field" hidden><label for="product-cost">Purchase cost per unit (optional)</label><input id="product-cost" name="unit_cost" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="product-cost-help" disabled><p class="muted-text" id="product-cost-help">Enter what the store paid per selling unit. Leave blank if unknown.</p></div>
       <div class="form-row"><div><label for="product-season-start">Season starts</label><select id="product-season-start" name="season_start_month" data-season-month><option value="">No seasonal window</option></select></div><div><label for="product-season-end">Season ends</label><select id="product-season-end" name="season_end_month" data-season-month><option value="">No seasonal window</option></select></div></div>
       <label for="product-quantity">Starting quantity</label><input id="product-quantity" type="number" min="0" max="1000000" value="0">
-      <label for="product-expiry">Initial batch expiry (optional)</label><input id="product-expiry" type="date"><p class="muted-text" id="product-expiry-note" hidden>Expiry read from the batch barcode. Confirm it against the package.</p>
+      <label><input name="is_perishable" type="checkbox"> Perishable</label>
+      <label for="product-default-life">Usual shelf life in days (optional)</label>
+      <input id="product-default-life" name="default_shelf_life_days" type="number" min="1" max="3650" step="1">
+      <label for="product-expiry">Initial batch expiry (optional)</label><input id="product-expiry" type="date">
+      <label><input id="product-no-expiry" type="checkbox"> No expiry</label>
+      <details>
+        <summary>Calculate expiry from manufacturing date</summary>
+        <label for="product-expiry-made">Initial batch manufacturing date</label>
+        <input id="product-expiry-made" type="date">
+        <label for="product-expiry-life">Shelf life in days</label>
+        <input id="product-expiry-life" type="number" min="1" max="3650" step="1">
+      </details><p class="muted-text" id="product-expiry-note" hidden>Expiry read from the batch barcode. Confirm it against the package.</p>
       <div class="form-row"><div><label for="reorder-level">Reorder level</label><input id="reorder-level" type="number" min="0" value="0"></div><div><label for="lead-time">Supplier lead time (days)</label><input id="lead-time" type="number" min="0" value="0"></div></div>
       <label for="safety-stock">Safety stock (units)</label><input id="safety-stock" type="number" min="0" value="0">
       <p class="notice" id="product-form-message" role="status"></p>
@@ -123,6 +134,14 @@
         <p class="muted-text">Leave the price blank to keep the current price.</p>
         <label for="scan-receive-expiry">Expiry of this delivery (optional)</label>
         <input id="scan-receive-expiry" type="date">
+      <label><input id="scan-receive-no-expiry" type="checkbox"> No expiry</label>
+      <details>
+        <summary>Calculate expiry from manufacturing date</summary>
+        <label for="scan-receive-expiry-made">Received batch manufacturing date</label>
+        <input id="scan-receive-expiry-made" type="date">
+        <label for="scan-receive-expiry-life">Shelf life in days</label>
+        <input id="scan-receive-expiry-life" type="number" min="1" max="3650" step="1">
+      </details>
         <p class="notice" id="scan-receive-status" role="status"></p>
         <button type="submit" class="btn btn-primary">Save received stock</button>
       </form>
@@ -131,6 +150,26 @@
       <label for="adjust-product">Product</label><select id="adjust-product" required></select>
       <div class="form-row"><div><label for="adjust-action">Action</label><select id="adjust-action"><option value="increase">+ Add stock</option><option value="decrease">− Reduce stock</option></select></div><div><label for="adjust-quantity">Quantity</label><input id="adjust-quantity" type="number" min="1" max="1000000" required></div></div>
       <label for="adjust-expiry">Expiry date for received batch (optional)</label><input id="adjust-expiry" type="date">
+      <label><input id="adjust-no-expiry" type="checkbox"> No expiry</label>
+      <details>
+        <summary>Calculate expiry from manufacturing date</summary>
+        <label for="adjust-expiry-made">Received batch manufacturing date</label>
+        <input id="adjust-expiry-made" type="date">
+        <label for="adjust-expiry-life">Shelf life in days</label>
+        <input id="adjust-expiry-life" type="number" min="1" max="3650" step="1">
+      </details>
+      <div id="adjust-reason-field" hidden>
+        <label for="adjust-reason">Why are you removing stock?</label>
+        <select id="adjust-reason">
+          <option value="">Choose a reason</option>
+          <option value="sold_outside_pos">Sold outside POS</option>
+          <option value="expired">Expired</option>
+          <option value="damaged">Damaged</option>
+          <option value="spoiled">Spoiled</option>
+          <option value="missing">Missing</option>
+          <option value="count_correction">Count correction</option>
+        </select>
+      </div>
       <div id="adjust-disposal-field" hidden><label for="adjust-disposal">Disposal method (if applicable)</label><select id="adjust-disposal"><option value="">Select a method</option><option>Discarded</option><option>Consumed by staff or owner</option><option>Donated</option><option>Returned to supplier</option><option>Other disposal</option></select></div>
       <label for="adjust-notes">Reason / notes</label><input id="adjust-notes" maxlength="180" placeholder="Supplier delivery, damaged item…">
       <p class="notice" id="adjust-stock-message" role="status"></p>
@@ -149,6 +188,11 @@
       </section>
       <form id="product-maintenance-form" class="panel-form" hidden>
         <div class="form-row"><div><label for="maintenance-price">Current selling price</label><input id="maintenance-price" name="price" type="number" min="0" max="99999999.99" step="0.01" required></div><div><label for="maintenance-projected-price">Projected selling price (optional)</label><input id="maintenance-projected-price" name="projected_price" type="number" min="0" max="99999999.99" step="0.01"></div></div>
+        <label><input name="is_perishable" type="checkbox"> Perishable</label>
+        <label for="maintenance-default-life">Usual shelf life in days (optional)</label>
+        <input id="maintenance-default-life" name="default_shelf_life_days" type="number" min="1" max="3650" step="1">
+        <label for="maintenance-reorder">Reorder level</label>
+        <input id="maintenance-reorder" name="reorder_level" type="number" min="0" max="1000000" step="1" required>
         <div id="maintenance-cost-field" hidden><label for="maintenance-cost">Purchase cost per unit (optional)</label><input id="maintenance-cost" name="unit_cost" type="number" min="0" max="99999999.99" step="0.01" aria-describedby="maintenance-cost-help" disabled><p class="muted-text" id="maintenance-cost-help">Changes apply to future checkouts.</p></div>
         <div class="form-row"><div><label for="maintenance-season-start">Season starts</label><select id="maintenance-season-start" name="season_start_month" data-season-month><option value="">No seasonal window</option></select></div><div><label for="maintenance-season-end">Season ends</label><select id="maintenance-season-end" name="season_end_month" data-season-month><option value="">No seasonal window</option></select></div></div>
         <p class="muted-text">Projected price is for planning. Checkout uses the current selling price.</p>
@@ -169,9 +213,9 @@
   <div id="product-csv-preview" class="table-responsive"></div>
 </section>
 <script src="/assets/js/product-csv.js" defer></script>
-</main></div><script src="/assets/js/app.js?v=disposal-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
+</main></div><script src="/assets/js/app.js?v=product-decisions-1"></script><script src="/assets/js/mobile-pos-items.js?v=catalog-loop-1"></script>
 <script src="/assets/js/vendor/qrcode.js" defer></script>
 <script src="/assets/js/pos-phone.js" defer></script>
 <script src="/assets/js/product-device-camera.js?v=1" defer></script>
 <script src="/assets/js/product-phone-scanner.js?v=1" defer></script>
-<script src="/assets/js/product-barcode-lookup.js?v=product-camera-1" defer></script></body></html>
+<script src="/assets/js/product-barcode-lookup.js?perishable=1&amp;v=product-camera-1" defer></script></body></html>
