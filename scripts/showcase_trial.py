@@ -87,7 +87,7 @@ def main():
         if not db.execute("SELECT 1 FROM stock_movement WHERE store_id=1 AND notes=?",
                           ("Showcase damaged packaging",)).fetchone():
             write("POST", f"/api/products/{ids[13]}/stock-adjustments",
-                  {"action": "decrease", "quantity": 2, "notes": "Showcase damaged packaging"})
+                  {"action": "decrease", "quantity": 2, "removal_reason": "damaged", "notes": "Showcase damaged packaging"})
 
         for index, offset in enumerate(RECEIPT_OFFSETS):
             checkout = str(uuid5(NAMESPACE_URL, f"smart-stock-priority-one-showcase-receipt-{index}"))
@@ -153,8 +153,6 @@ def main():
         export.raise_for_status()
         evaluation = get("/api/ai/evaluation", params={"product_id": 1})
         assert len(evaluation["results"]) >= 3
-        assistant = write("POST", "/api/assistant/ask", {"question": "Why is TRIAL-006 off-season?"})
-        assert assistant["data_used"]["items"] and assistant["answer"]
         assert get("/api/users")
         for page in ("dashboard", "products", "sales", "stock-history", "low-stock", "reports", "reorder", "users"):
             client.get(f"/{page}.html").raise_for_status()
@@ -165,7 +163,7 @@ def main():
               f"{len(forecast['decisions'])} logged decisions.")
         print(f"Current 28 days: sales {performance['current']['revenue']}; gross profit {performance['current']['gross_profit']}.")
         print(f"Previous 28 days: sales {performance['previous']['revenue']}; gross profit {performance['previous']['gross_profit']}.")
-        print(f"Chronos: {detail['forecast_method']}; assistant: {assistant['provider']}; "
+        print(f"Chronos: {detail['forecast_method']}; "
               f"evaluation models: {len(evaluation['results'])}; CSV preview status: {export.status_code}.")
 
 

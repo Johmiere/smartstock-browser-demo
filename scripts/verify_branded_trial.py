@@ -73,13 +73,7 @@ def check(enable_chronos):
                 assert len(get("/api/defense/data-profile")["rows"]) == 24
                 assert len(get("/api/defense/digest")["actions"]) == 5
                 assert get("/api/defense/backtest?promo_pct=50")["promo_pct"] == 50
-                answer = write("POST", "/api/defense/ask", {"question": "Ilan ang stock ng PH-MILO?"})
-                assert answer["tool"] == "stock_by_sku" and answer["sources"]
-                assert not write("POST", "/api/defense/ask", {"question": "Ilan ang stock ng PH-MISSING?"})["sources"]
-                forecast = write("POST", "/api/defense/ask", {"question": "Bakit ganito ang forecast ng PH-MILO?"})
-                assert forecast["tool"] == "forecast_evidence" and forecast["sources"]
-                if enable_chronos:
-                    assert "chronos-bolt" in forecast["answer"]
+                assert client.post("/api/defense/ask").status_code == 404
                 upload = client.post("/api/imports/sales", headers=csrf(),
                     data={"source_type":"test_data","source_label":"Branded fixture CSV","preview_only":"true"},
                     files={"file": ("demo.csv", f"date,barcode,qty_sold,source_line_id\r\n{date.today()},PH-MILO,2,branded-qa-01\r\n", "text/csv")})
