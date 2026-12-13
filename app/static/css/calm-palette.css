@@ -601,3 +601,74 @@ html[data-theme] body.admin-body dialog[open] :is(header > button, [data-orders-
     scroll-margin-block-start: 8rem;
   }
 }
+
+/* Panel release theme. Keep dark colors behind the saved display setting. */
+html:not([data-theme="dark"]) { background: #fff; }
+html:not([data-theme="dark"]) body:is(.admin-body, .auth-workspace) {
+  --canvas: #fff;
+  --surface: #fff;
+  --field: #fff;
+  --page-tint: #fff;
+  --ink: #1c2420;
+  --muted: #6b7570;
+  --line: #e6e9e7;
+  --field-line: #849089;
+  --accent: #1f7a4d;
+  --accent-hover: #17603c;
+  --accent-soft: #e8f4ec;
+  --brand-accent: #1f7a4d;
+  --nav-active-ink: #175937;
+  --checkout-soft: #e8f4ec;
+  --electric: #1f7a4d;
+  --link: #1f7a4d;
+  --focus: #1f7a4d;
+  --warning-ink: #9d4a07;
+  --alert-ink: #b42318;
+}
+
+.admin-body .main-content {
+  max-width: none;
+  padding: 1.5rem clamp(1rem, 3vw, 3rem) 2rem;
+  font-size: 1rem;
+}
+
+.admin-body .main-content :is(.panel-card, .orders-card, .metric-card, .compact-task) {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.admin-body .main-content :is(.btn, button.menu-item, input:not([type="checkbox"], [type="radio"], [type="range"]), select) {
+  min-block-size: 44px;
+}
+
+.admin-body .main-content .panel-card :is(h2, h3) { line-height: 1.3; }
+.admin-body .main-content .topbar h2 { font-size: clamp(1.25rem, 1rem + 0.6vw, 1.5rem); }
+.admin-body .main-content .topbar p { font-size: 1rem; }
+.admin-body .main-content .product-table thead th { font-size: .8125rem; }
+.admin-body .main-content .product-table th,
+.admin-body .main-content .product-table td { border-inline: 0; }
+.admin-body .main-content .table-responsive { overflow-x: auto; }
+
+.admin-body :is(#store-goals, #stock-loss-panel, #stock-upload, #product-sales-review, #bundle-report, #bundle-panel) {
+  margin-block: 1rem;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  scroll-margin-top: 9rem;
+}
+
+.admin-body .workspace-navigation .menu-item { font-size: .875rem; }
+.admin-body .main-content .purchase-dashboard-link {
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--ink);
+  box-shadow: none;
+}
+
+.admin-body #bundle-form { padding: 1rem; }
+.admin-body #bundle-form > :is(label, select, p) { margin-block-end: .5rem; }
+
+@media (max-width: 760px) {
+  .admin-body .main-content { padding: 1rem 1rem 2rem; }
+  .admin-body .main-content .button-row { flex-wrap: wrap; }
+  .admin-body :is(#stock-upload, #bundle-panel) { scroll-margin-top: 1rem; }
+}
