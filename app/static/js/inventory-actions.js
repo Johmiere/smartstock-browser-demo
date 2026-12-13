@@ -21,6 +21,7 @@
       const policy = Object.fromEntries([...new FormData(form)].map(([key,value]) => [key, Number(value)]));
       await api("/api/admin/inventory-policy", {method:"PUT",body:policy});
       status.textContent = "Rules saved.";
+      document.dispatchEvent(new Event("smart-stock:inventory-policy-updated"));
       await load();
     } catch (error) { status.textContent = error.message; }
     finally { event.submitter.disabled = false; }

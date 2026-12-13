@@ -182,13 +182,171 @@ function createForecastTrend(panel, number) {
 
 function forecastDeadstockCandidates(items) {
   return items.filter(item => (item.status === "red" || item.status === "yellow") &&
-    item.expiry_status !== "expired" && item.days_to_expiry != null &&
-    item.forecast_until_expiry != null && item.unsold_at_expiry != null)
+    item.expiry_status !== "expired" && (item.confirmed_no_expiry ||
+    (item.days_to_expiry != null && item.forecast_until_expiry != null && item.unsold_at_expiry != null)))
     .sort((a, b) => Number(b.status === "red") - Number(a.status === "red") ||
-      a.days_to_expiry - b.days_to_expiry || b.unsold_at_expiry - a.unsold_at_expiry);
+      (a.days_to_expiry ?? Number.MAX_SAFE_INTEGER) - (b.days_to_expiry ?? Number.MAX_SAFE_INTEGER) || b.unsold_at_expiry - a.unsold_at_expiry);
+}
+
+async function loadProductSalesReview(getForecasts) {
+  const panel = document.getElementById("product-sales-review");
+  if (!panel || currentUser.role !== "owner") return;
+  const days = document.getElementById("product-sales-days");
+  const category = document.getElementById("product-sales-category");
+  const rank = document.getElementById("product-sales-rank");
+  const status = document.getElementById("product-sales-status");
+  const best = document.getElementById("best-seller-review");
+  const categories = document.getElementById("category-sales-review");
+  const products = document.getElementById("product-sales-table");
+  const peso = new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"});
+  const money = value => value == null ? "Missing records" : peso.format(value);
+  let report;
+  let request = 0;
+  let decisions = new Map();
+  let evidenceFailed = false;
+  panel.hidden = false;
+
+  function render() {
+    if (!report) return;
+    const selected = category.value;
+    const items = report.products.filter(row => !selected || row.category === selected);
+    const leaders = items.filter(row => row.units > 0 && row[rank.value] != null)
+      .sort((a, b) => Number(b[rank.value]) - Number(a[rank.value]) || a.name.localeCompare(b.name))
+      .slice(0, 10);
+    buildTable(best, ["Product", "Category", "Units sold", "Recorded sales", "Trend", "Stock"],
+      leaders.map(row => [
+        row.name, row.category, row.units, money(row.revenue),
+        row.units > row.prior_units ? "Up" : row.units < row.prior_units ? "Down" : "Steady",
+        row.stock,
+      ]), {paginate: false});
+    buildTable(categories, ["Category", "Units sold", "Recorded sales", "Cost", "Gross profit"],
+      report.categories.filter(row => !selected || row.category === selected).map(row => [
+        row.category, row.units, money(row.revenue), money(row.cost), money(row.gross_profit),
+      ]));
+    buildTable(products, ["Product", "Category", "Units sold", "Recorded sales", "Cost", "Gross profit", "Action"],
+      items.map(row => [row.name, row.category, row.units, money(row.revenue), money(row.cost), money(row.gross_profit), ""]));
+    Array.from(products.querySelectorAll("tbody tr")).slice(0, items.length).forEach((tr, index) => {
+      const item = items[index];
+      const decision = decisions.get(Number(item.product_id));
+      const link = document.createElement("a");
+      link.textContent = decision ? productDecisionNames[decision.action] :
+        evidenceFailed ? "Review evidence" : "Checking evidence…";
+      link.href = productDecisionUrl(decision?.action, item.product_id);
+      const cell = tr.lastElementChild;
+      cell.replaceChildren(link);
+      if (decision) {
+        const reason = document.createElement("p");
+        reason.className = "muted-text";
+        reason.textContent = decision.reason;
+        cell.append(reason);
+      }
+    });
+  }
+
+  async function refresh() {
+    const generation = ++request;
+    status.textContent = "Loading sales…";
+    report = null;
+    for (const table of [best, categories, products]) table.replaceChildren();
+    try {
+      const result = await api("/api/sales/product-review?days=" + encodeURIComponent(days.value));
+      if (generation !== request) return;
+      const selected = category.value;
+      report = result;
+      category.replaceChildren(new Option("All categories", ""),
+        ...report.categories.map(row => new Option(row.category, row.category)));
+      if (report.categories.some(row => row.category === selected)) category.value = selected;
+      status.textContent = "Trend compares sales with the previous period of the same length.";
+      render();
+    } catch (error) {
+      if (generation === request) showMessage(status, error.message, "error");
+    }
+  }
+
+  days.addEventListener("change", refresh);
+  category.addEventListener("change", render);
+  rank.addEventListener("change", render);
+  const evidence = getForecasts().then(data => {
+    decisions = new Map(data.items.map(item => [Number(item.product_id), item.product_decision]));
+  }).catch(() => { evidenceFailed = true; }).finally(render);
+  await Promise.all([refresh(), evidence]);
+}
+
+function initStockUpload() {
+  if (currentUser.role !== "owner") return;
+  const byId = id => document.getElementById(id);
+  const panel = byId("stock-upload");
+  if (!panel) return;
+  const form = byId("stock-upload-form");
+  const fileInput = byId("stock-upload-file");
+  const status = byId("stock-upload-status");
+  const preview = byId("stock-upload-preview");
+  const errors = byId("stock-upload-errors");
+  const confirm = byId("stock-upload-confirm");
+  let checkedFile = null;
+  let checksum = null;
+  panel.hidden = false;
+
+  function resetPreview() {
+    checkedFile = null;
+    checksum = null;
+    confirm.hidden = true;
+    preview.replaceChildren();
+    errors.replaceChildren();
+    status.textContent = "";
+  }
+
+  async function submit(save) {
+    if (!form.reportValidity()) return;
+    const file = fileInput.files[0];
+    if (!file || (save && (checkedFile !== file || !checksum))) return;
+    const body = new FormData();
+    body.append("file", file);
+    if (save) body.append("confirmed_checksum", checksum);
+    resetPreview();
+    const controls = Array.from(form.elements);
+    controls.forEach(control => { control.disabled = true; });
+    status.textContent = save ? "Adding batches…" : "Checking stock file…";
+    try {
+      const result = await api("/api/imports/stock", {method: "POST", body});
+      if (save) {
+        form.reset();
+        status.textContent = result.imported_rows + " batches added, " + result.units + " units received.";
+        return;
+      }
+      buildTable(preview, ["Row", "Product", "Barcode", "Units to add", "Expiry"], result.rows.map(row => [
+        row.line, row.name, row.barcode, row.quantity, row.no_expiry ? "No expiry" : row.expiry_date,
+      ]), {paginate: false});
+      errors.replaceChildren(...result.errors.slice(0, 25).map(row => {
+        const entry = document.createElement("li");
+        entry.textContent = "Row " + row.line + " · " + row.error;
+        return entry;
+      }));
+      status.textContent = result.errors.length ? result.errors.length + " rows to fix before adding stock." :
+        result.valid_rows + " batches are ready to add, for " + result.units + " more units on hand.";
+      if (!result.errors.length && result.valid_rows) {
+        checksum = result.checksum;
+        checkedFile = file;
+        confirm.hidden = false;
+      }
+    } catch (error) {
+      showMessage(status, error.message, "error");
+    } finally {
+      controls.forEach(control => { control.disabled = false; });
+    }
+  }
+
+  fileInput.addEventListener("change", resetPreview);
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    void submit(false);
+  });
+  confirm.addEventListener("click", () => void submit(true));
+  if (location.hash === "#stock-upload") panel.scrollIntoView();
 }
 
 async function loadReports() {
+  initStockUpload();
   const byId = (name) => document.getElementById(name);
   const count = new Intl.NumberFormat(undefined, { maximumFractionDigits: 2 });
   const number = (value) => value == null ? "—" : count.format(value);
@@ -311,29 +469,6 @@ async function loadReports() {
     }
   }
 
-  function showGroq(data) {
-    const labels = {
-      online: "Connection verified", missing_key: "Not configured", configured: "Ready to test",
-      invalid_key: "Key rejected", model_unavailable: "Model unavailable", rate_limited: "Rate limited",
-      unreachable: "Network unavailable", provider_error: "Provider error",
-    };
-    byId("groq-status").textContent = labels[data.status] || data.status;
-    byId("groq-status").dataset.ready = String(data.status === "online");
-    byId("groq-model").textContent = data.model;
-    byId("groq-detail").textContent = data.status === "missing_key"
-      ? "The local assistant is available. Groq requires a server API key and administrator setup."
-      : data.message + (data.assistant_enabled ? " Inventory assistant use is enabled." : " Inventory answers use the local assistant.");
-    const proof = byId("groq-proof");
-    const checked = data.checked_at ? new Date(data.checked_at) : null;
-    proof.hidden = !checked;
-    proof.textContent = checked ? [
-      "Checked " + checked.toLocaleString(),
-      data.latency_ms == null ? null : number(data.latency_ms) + " ms",
-      data.probe_reply ? "Test reply: " + data.probe_reply : null,
-    ].filter(Boolean).join(" · ") : "";
-    byId("groq-test").hidden = !owner || !data.can_test;
-  }
-
   async function loadProviders() {
     const button = byId("ai-status-refresh");
     const status = byId("ai-provider-summary");
@@ -347,10 +482,7 @@ async function loadReports() {
       byId("report-model-status").dataset.ready = "true";
       byId("report-model-name").textContent = active ? chronos.model : "Moving average";
       byId("report-model-detail").textContent = chronos.message;
-      showGroq(data.groq);
-      showMessage(status, data.assistant_provider === "local"
-        ? "Ask AI is available using local store records and the system guide."
-        : "Assistant provider: " + data.assistant_provider + ".");
+      showMessage(status, active ? "The demand forecast model is ready." : "Forecasts are using the moving average.");
     } catch (error) {
       showMessage(status, "Could not check AI services. Use Refresh status to retry.", "error");
     } finally {
@@ -382,15 +514,23 @@ async function loadReports() {
     const file = byId("sales-csv").files[0];
     const source = byId("data-source").value;
     const label = byId("data-source-label").value.trim();
-    if (!file || (commit && (!previewed || previewed.file !== file || previewed.source !== source || previewed.label !== label))) return;
+    const dateFormat = byId("sales-date-format").value;
+    const mapping = JSON.stringify(Object.fromEntries(
+      Array.from(form.querySelectorAll("[data-import-column]"))
+        .filter(input => input.value.trim())
+        .map(input => [input.dataset.importColumn, input.value.trim()])
+    ));
+    if (!file || (commit && (!previewed || previewed.file !== file || previewed.source !== source || previewed.label !== label || previewed.dateFormat !== dateFormat || previewed.mapping !== mapping))) return;
     const formData = new FormData();
     formData.append("file", file);
     formData.append("source_type", source);
     formData.append("source_label", label);
     formData.append("preview_only", String(!commit));
+    formData.append("date_format", dateFormat);
+    formData.append("column_mapping", mapping);
     const inputs = [...form.querySelectorAll("input, select, button")];
     inputs.forEach((input) => { input.disabled = true; });
-    showMessage(byId("import-message"), commit ? "Saving validated rows…" : "Validating CSV…");
+    showMessage(byId("import-message"), commit ? "Saving validated rows…" : "Checking sales file…");
     try {
       const result = await api("/api/imports/sales", {method: "POST", body: formData});
       facts("import-facts", [
@@ -398,6 +538,7 @@ async function loadReports() {
         ["Duplicate rows", number(result.duplicate_rows)], ["Rejected rows", number(result.skipped_rows)],
         ["Products matched", number(result.unique_products)], ["Units", number(result.units)],
         ["Sales period", dates(result.period_start, result.period_end)],
+        ["Forecast data coverage", result.forecast_reliability || "—"],
       ]);
       byId("import-errors").replaceChildren(...(result.errors || []).slice(0, 10).map((entry) => {
         const row = document.createElement("li");
@@ -405,9 +546,9 @@ async function loadReports() {
         return row;
       }));
       byId("import-result").hidden = false;
-      previewed = !commit && source === "partner_pos" && result.valid_rows > 0 ? {file, source, label} : null;
+      previewed = !commit && source === "partner_pos" && result.valid_rows > 0 ? {file, source, label, dateFormat, mapping} : null;
       byId("import-confirm").hidden = !previewed;
-      showMessage(byId("import-message"), result.note || "CSV validation completed.", "success");
+      showMessage(byId("import-message"), result.note || "Sales file checked.", "success");
       if (commit) await loadImportHistory();
     } catch (error) {
       showMessage(byId("import-message"), error.message, "error");
@@ -418,15 +559,6 @@ async function loadReports() {
 
   evaluationProduct.addEventListener("change", changeEvaluationSelection);
   evaluate.addEventListener("click", runEvaluation);
-  byId("groq-test").addEventListener("click", async () => {
-    const btn = byId("groq-test");
-    btn.disabled = true;
-    byId("groq-status").textContent = "Waiting for Groq…";
-    try { showGroq(await api("/api/ai/status/groq", {method: "POST"})); }
-    catch (error) { byId("groq-status").textContent = error.message; }
-    finally { btn.disabled = false; }
-  });
-
   if (owner) {
     byId("import-locked").hidden = true;
     byId("import-owner").hidden = false;
@@ -442,13 +574,23 @@ async function loadReports() {
     loadImportHistory().catch((error) => showMessage(byId("import-message"), error.message, "error"));
   }
 
+  let forecastRequest;
+  function getForecasts() {
+    if (!forecastRequest) {
+      forecastRequest = api("/api/ai/items", {timeoutMs: 20000}).catch(error => {
+        forecastRequest = null;
+        throw error;
+      });
+    }
+    return forecastRequest;
+  }
   const riskStatus = byId("deadstock-risk-status");
   const riskRetry = byId("deadstock-risk-retry");
   async function loadDeadstockRisk() {
     riskRetry.hidden = true;
     showMessage(riskStatus, "Checking store forecasts…");
     try {
-      const data = await api("/api/ai/items", {timeoutMs: 20000});
+      const data = await getForecasts();
       const matches = forecastDeadstockCandidates(data.items);
       const rows = matches.map(item => {
         const row = document.createElement("li");
@@ -456,7 +598,7 @@ async function loadReports() {
         const evidence = document.createElement("p");
         const method = item.forecast_method === "chronos-bolt" ? "Chronos-Bolt" : "Moving average";
         name.textContent = `${item.status === "red" ? "Possible deadstock" : "At risk"} · ${item.product_name}`;
-        evidence.textContent = `About ${number(Math.ceil(item.unsold_at_expiry))} may remain when the next batch expires on ${item.nearest_expiry}. ${item.suggested_action} (${method})`;
+        evidence.textContent = item.confirmed_no_expiry ? item.suggested_action : `About ${number(Math.ceil(item.unsold_at_expiry))} may remain when the next batch expires on ${item.nearest_expiry}. ${item.suggested_action} (${method})`;
         row.append(name, evidence);
         return row;
       });
@@ -465,7 +607,7 @@ async function loadReports() {
       byId("deadstock-risk-more").hidden = rows.length <= 5;
       showMessage(riskStatus, matches.length
         ? `${matches.length} ${matches.length === 1 ? "product" : "products"} to review. Check availability before discounting or reordering.`
-        : "No dated batches with enough sales history meet the risk rule today.");
+        : "No products with enough sales history meet the risk rule today.");
     } catch (error) {
       showMessage(riskStatus, "Could not load the risk list. Try again.", "error");
       riskRetry.hidden = false;
@@ -492,5 +634,5 @@ async function loadReports() {
     showMessage(byId("evaluation-message"), "Could not load products. Refresh the page to retry.", "error");
     throw error;
   });
-  await Promise.all([productList, loadProviders(), loadSalesPerformance()]);
+  await Promise.all([productList, loadProviders(), loadSalesPerformance(), loadProductSalesReview(getForecasts)]);
 }

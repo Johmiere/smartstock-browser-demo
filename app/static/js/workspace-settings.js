@@ -210,7 +210,12 @@
       <header><h2 id="ss-settings-title">Settings</h2><button type="button" class="btn btn-secondary">Close</button></header>
       <label>Display and brightness <select id="ss-setting-theme"><option value="light">Light</option><option value="dark">Dark</option></select></label>
       <label>Language <select id="ss-setting-language"><option value="en">English</option><option value="tl">Tagalog</option></select></label>
-      <p>Saved on this browser.</p><p id="ss-settings-account" hidden><a href="/users.html">Manage store accounts</a></p>`;
+      <p>Saved on this browser.</p>
+      <form id="ss-bundle-settings" hidden>
+        <label>Store bundle discount (%) <input type="number" min="1" max="50" required></label>
+        <button class="btn btn-secondary" type="submit">Save discount</button>
+        <span role="status"></span>
+      </form><p id="ss-settings-account" hidden><a href="/users.html">Manage store accounts</a></p>`;
     document.body.append(dialog);
     const trigger = navigationTrigger || document.createElement("button");
     if (!navigationTrigger) {
@@ -225,7 +230,25 @@
     let opener = trigger;
     const theme = dialog.querySelector("#ss-setting-theme");
     const languageField = dialog.querySelector("#ss-setting-language");
+    const form = dialog.querySelector("#ss-bundle-settings");
+    const amount = form.querySelector("input");
+    const note = form.querySelector("span");
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      try {
+        await api("/api/bundles/defaults", {method:"POST", body:{discount:amount.valueAsNumber}});
+        note.textContent = "Saved for new bundles.";
+      } catch (error) { note.textContent = error.message; }
+    });
     function open(button) {
+      form.hidden = typeof currentUser === "undefined" || currentUser?.role !== "owner";
+      if (!form.hidden) {
+        amount.value = "";
+        note.textContent = "";
+        api("/api/bundles/defaults").then(data => {
+          if (!amount.value) amount.value = data.discount;
+        }).catch(error => { note.textContent = error.message; });
+      }
       opener = button;
       theme.value = document.documentElement.dataset.theme || "light";
       languageField.value = language;

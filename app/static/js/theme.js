@@ -2,13 +2,12 @@
   "use strict";
 
   const root = document.documentElement;
-  const preference = window.matchMedia("(prefers-color-scheme: dark)");
   const key = "smart-stock-theme";
   let saved;
   try { saved = localStorage.getItem(key); } catch {}
 
   function syncTheme() {
-    root.dataset.theme = saved === "light" || saved === "dark" ? saved : preference.matches ? "dark" : "light";
+    root.dataset.theme = saved === "dark" ? "dark" : "light";
   }
 
   window.smartStockTheme = {
@@ -21,7 +20,6 @@
   };
 
   syncTheme();
-  preference.addEventListener("change", syncTheme);
   document.addEventListener("DOMContentLoaded", () => {
     const topbar = document.querySelector(".topbar");
     const logout = topbar?.querySelector("[data-logout]");

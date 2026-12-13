@@ -132,7 +132,7 @@ async function initReorder() {
     reject: { title: "Reject draft", button: "Confirm rejection", help: "Give a reason to close this draft and record the decision." },
   };
   const states = {
-    pending: ["◷", "Pending"], approved: ["✓", "Approved"], received: ["✓", "Received"], rejected: ["×", "Rejected"],
+    pending: ["◷", "Pending"], approved: ["✓", "On order"], received: ["✓", "Received"], rejected: ["×", "Rejected"],
     suggested: ["✦", "Restock priority"], supplier: ["!", "Set supplier"], hold: ["○", "Review stock"],
   };
   let selected;
@@ -223,7 +223,8 @@ async function initReorder() {
     const timing = Number(row.stock) > 0 && Number.isFinite(row.days_remaining) && Number.isFinite(row.lead) && row.days_remaining < row.lead
       ? " Stock may run out before delivery." : "";
     const quantity = showQuantity ? " Suggested order: " + format(row.quantity) + " units." : "";
-    return sales + stock + timing + quantity;
+    const learning = row.learning ? "Learning. Using your store's reorder level. " : "";
+    return learning + sales + stock + timing + quantity;
   }
 
   function recommendationCard(row) {
@@ -255,7 +256,7 @@ async function initReorder() {
       controls.push(button("See purchase details", "orders-why", () => openEvidence(item, true, row), "Purchase reasoning for draft " + row.id));
     }
     return itemCard(item.name, purchaseReason(item, false, false), row.status, [
-      ["Days of stock left", item.days_remaining], ["System suggestion", item.quantity], ["Units in this draft", row.quantity]
+      ["Days of stock left", item.days_remaining], ["System suggestion", item.quantity], [row.status === "approved" ? "Units on order" : "Units in this draft", row.quantity]
     ], controls);
   }
 
@@ -357,6 +358,8 @@ async function initReorder() {
     byId("review-quantity").required = action === "edit";
     byId("review-quantity").value = row.quantity;
     byId("review-expiry-field").hidden = action !== "receive";
+    byId("review-no-expiry").disabled = action !== "receive" || row.snapshot.is_perishable === true;
+    byId("review-expiry-life").placeholder = row.snapshot.default_shelf_life_days || "";
     byId("review-note").required = action === "edit" || action === "reject";
     byId("review-note-label").textContent = action === "receive" ? "Delivery note (optional)" :
       action === "approve" ? "Decision note (optional)" : "Reason";
@@ -399,11 +402,33 @@ async function initReorder() {
     }
     facts("decision-facts", factsList);
     const order = recommendations.find(row => Number(row.product_id) === Number(item.product_id));
-    const action = item.expiry_status === "expired" ? "Remove the expired batch from sale." :
-      order?.quantity > 0 ? "Suggested order: " + format(order.quantity) + " units." :
-      order ? "No reorder suggested right now." : "Review the stock before ordering.";
-    const reason = order ? purchaseReason(order, false, false) : item.suggested_action || season?.message;
-    byId("decision-explanation").textContent = action + (reason ? " " + reason : "");
+    const decision = item.product_decision;
+    const explanation = byId("decision-explanation");
+    explanation.textContent = productDecisionNames[decision.action] + " · " + decision.reason;
+    if (decision.action === "restock" && order?.quantity > 0) {
+      explanation.textContent += " Suggested order: " + format(order.quantity) + " units.";
+    }
+    const action = byId("decision-next-action");
+    action.hidden = !["dispose", "discount_or_bundle"].includes(decision.action);
+    action.href = productDecisionUrl(decision.action, item.product_id);
+    action.textContent = decision.action === "dispose" ? "Open stock removal" : "Make a bundle";
+    const pause = byId("decision-pause");
+    pause.hidden = currentUser.role !== "owner";
+    pause.textContent = item.reorder_paused ? "Resume suggested orders" : "Pause suggested orders";
+    pause.onclick = async () => {
+      pause.disabled = true;
+      try {
+        await api("/api/products/" + encodeURIComponent(item.product_id) + "/maintenance", {
+          method: "PATCH", body: {reorder_paused: !item.reorder_paused},
+        });
+        await load();
+        if (String(item.product_id) === select.value) await showDecision();
+      } catch (error) {
+        showMessage(byId("decision-message"), error.message, "error");
+      } finally {
+        pause.disabled = false;
+      }
+    };
     const nextStockAction = item.low_stock_action ? " " + item.low_stock_action : "";
     byId("decision-expiry").textContent = (item.expiry_action || "") + nextStockAction;
     byId("decision-result").hidden = false;
@@ -568,6 +593,10 @@ async function initReorder() {
         const receipt = await api("/api/reorder/drafts/" + row.id + "/receive", {
           method: "POST", body: {
             version: row.version, expiry_date: byId("review-expiry").value || null,
+          no_expiry: document.getElementById("review-no-expiry").checked,
+          manufacturing_date: document.getElementById("review-expiry-made").value || null,
+          shelf_life_days: Number(byId("review-expiry-life").value ||
+              (byId("review-expiry-made").value && row.snapshot.default_shelf_life_days)) || null,
             note: byId("review-note").value,
           },
         });
