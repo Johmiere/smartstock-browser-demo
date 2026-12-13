@@ -54,13 +54,13 @@ The first launch downloads the model into the Hugging Face cache. Do that ahead 
 | Stock Alerts | Review low stock, out-of-stock cases, and off-season items. The Expiry Tracker shows actual batch dates. The Product Movers modal shows sales velocity, trend, category rank, and stock cover evidence. Off-season does not automatically mean dead stock. |
 | Suggested Purchase Orders | Uses sellable stock, forecast lead-time demand, safety stock, supplier, and season evidence. Drafts preserve the inputs for review. Owner chooses what to approve, edit, or reject. Low-confidence suggestions need individual review. Stock increases when the delivery itself is recorded. |
 | Reports and imports | Compare net sales and gross profit across 28-day periods. Preview historical sales CSV, match registered SKUs, and use stable source IDs when files overlap. Imported quantities help forecasts. Revenue and profit come from priced POS records. |
-| Forecasts and Ask AI | Render currently uses moving-average and branch-category forecast methods, plus a local assistant. The assistant looks up allowed store records or workflow help and can link its source. Chronos-Bolt and Groq are optional and were inactive in the live demo verification. |
+| Demand forecasts | Reports shows the active forecast model and evaluation results. Chronos-Bolt is optional. The panel release removes Ask AI and its public routes. |
 
 ## Where to make changes
 
 - Routes and checkout are in `app/main.py`. Database setup is in `app/database.py`, and authentication helpers are in `app/security.py`.
 - Frontend pages, scripts, and styles are under `app/static/`.
-- Forecasts, ordering, movers, expiry, accounts, imports, and assistant logic live in `app/services/`. Confidence thresholds are in `app/config/confidence_indicator.json`.
+- Forecasts, ordering, movers, expiry, accounts, imports, and bundles live in `app/services/`. Confidence thresholds are in `app/config/confidence_indicator.json`.
 - `serve.py` is the Render entry point. The Dockerfile builds from the checked-in app and scripts folders and installs the requirements. `scripts/consultation_demo.py` and the synthetic CSV give the demo store repeatable records.
 - `scripts/` includes the local trial, synthetic generators, calibration, and verification helpers. Use a local clone or extracted copy and a development branch for changes.
 
@@ -83,3 +83,5 @@ At the consultation snapshot on 4 December 2026, Render showed commit `3f72b43` 
 
 
 
+
+See [the panel walkthrough](DEMO.md) for the synthetic product, stock, and sales CSV workflow.
