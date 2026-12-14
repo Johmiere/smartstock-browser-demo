@@ -57,7 +57,7 @@ with engine.begin() as connection:
     account_admin.migrate(connection)
 
 if not initialized:
-    with closing(TestClient(app, base_url=f"https://{host}")) as client:
+    with TestClient(app, base_url=f"https://{host}") as client:
         def csrf():
             token = client.get("/api/auth/csrf").raise_for_status().json()["csrf_token"]
             return {"X-CSRF-Token": token}
