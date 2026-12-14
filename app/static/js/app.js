@@ -157,6 +157,18 @@ function buildTable(container, headers, dataRows, {paginate = true} = {}) {
   if (paginate) paginateRecords(container, Array.from(tbody.rows));
 }
 
+const productDecisionNames = {
+  restock: "Restock", keep: "Keep", discount_or_bundle: "Discount or bundle",
+  stop_ordering: "Stop ordering", dispose: "Dispose",
+};
+
+function productDecisionUrl(action, id) {
+  const query = "?product_id=" + encodeURIComponent(id);
+  if (action === "dispose") return "/products.html" + query + "#dispose";
+  if (action === "discount_or_bundle") return "/low-stock.html" + query + "#bundle-panel";
+  return "/reorder.html" + query + "#decision";
+}
+
 function makeStatus(status) {
   const badge = document.createElement("span");
   badge.className = "status-badge status-" + (status || "unknown");
@@ -345,8 +357,96 @@ async function initAuthPage() {
   });
 }
 
+function initStoreSetup(summary) {
+  if (currentUser.role !== "owner") return;
+  const open = document.getElementById("store-setup-open");
+  const dialog = document.getElementById("store-setup-dialog");
+  if (!open || !dialog) return;
+  const steps = Array.from(dialog.querySelectorAll("[data-setup-step]"));
+  const progress = document.getElementById("store-setup-progress");
+  const back = document.getElementById("store-setup-back");
+  const next = document.getElementById("store-setup-next");
+  let step = 0;
+
+  function showStep() {
+    steps.forEach((section, index) => { section.hidden = index !== step; });
+    progress.textContent = "Step " + (step + 1) + " of " + steps.length;
+    back.disabled = step === 0;
+    next.textContent = step === steps.length - 1 ? "Finish" : "Next";
+  }
+  open.addEventListener("click", () => {
+    step = summary.products_count === 0 ? 0 : summary.stock_units === 0 ? 1 : 2;
+    showStep();
+    dialog.showModal();
+  });
+  back.addEventListener("click", () => {
+    if (step > 0) step--;
+    showStep();
+  });
+  next.addEventListener("click", () => {
+    if (step === steps.length - 1) {
+      dialog.close();
+      return;
+    }
+    step++;
+    showStep();
+  });
+}
+
+async function initDemoReset() {
+  const panel = document.getElementById("demo-reset-panel");
+  if (!panel || currentUser.role !== "owner") return;
+  let ready;
+  try {
+    ready = await api("/api/demo/reset");
+  } catch {
+    return;
+  }
+  if (!ready.enabled) return;
+  panel.hidden = false;
+  const dialog = document.getElementById("demo-reset-dialog");
+  const form = document.getElementById("demo-reset-form");
+  const input = document.getElementById("demo-reset-text");
+  const confirm = document.getElementById("demo-reset-confirm");
+  const status = document.getElementById("demo-reset-status");
+  const result = document.getElementById("demo-reset-result");
+  const resultKey = "smart-stock-demo-reset-result";
+  try {
+    result.textContent = sessionStorage.getItem(resultKey) || "";
+    sessionStorage.removeItem(resultKey);
+  } catch {}
+  document.getElementById("demo-reset-open").addEventListener("click", () => {
+    form.reset();
+    confirm.disabled = true;
+    status.textContent = "";
+    dialog.showModal();
+  });
+  input.addEventListener("input", () => { confirm.disabled = input.value !== "RESET DEMO"; });
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    if (confirm.disabled) return;
+    confirm.disabled = true;
+    input.disabled = true;
+    status.textContent = "Restoring sample data…";
+    try {
+      const data = await api("/api/demo/reset", {method: "POST", body: {confirmation: input.value}});
+      result.textContent = data.products + " demo products, " + data.batches + " stock batches and " +
+        data.sales_rows + " sales rows restored.";
+      dialog.close();
+      try { sessionStorage.setItem(resultKey, result.textContent); } catch {}
+      window.location.reload();
+    } catch (error) {
+      showMessage(dialog.open ? status : result, error.message, "error");
+    } finally {
+      input.disabled = false;
+      confirm.disabled = input.value !== "RESET DEMO";
+    }
+  });
+}
+
 async function loadDashboard() {
   const summary = await api("/api/dashboard/summary");
+  initStoreSetup(summary);
   const count = new Intl.NumberFormat();
   document.getElementById("store-name").textContent = summary.store_name || "Store overview";
   document.getElementById("weekly-sales").textContent = count.format(summary.weekly_sales_quantity);
@@ -476,6 +576,8 @@ function productPlanningValues(form) {
   }
   return {
     projected_price: values.get("projected_price") || null,
+    is_perishable: values.has("is_perishable"),
+    default_shelf_life_days: Number(values.get("default_shelf_life_days")) || null,
     ...(cost === null ? {} : { unit_cost: cost || null }),
     season_start_month: start ? Number(start) : null,
     season_end_month: end ? Number(end) : null
@@ -525,6 +627,9 @@ function showProductDetails(product) {
   panel.dataset.productId = product.product_id;
   document.getElementById("product-detail-name").textContent = product.product_name;
   maintenance.elements.price.value = product.product_price;
+  maintenance.elements.reorder_level.value = product.reorder_level ?? 0;
+  maintenance.elements.is_perishable.checked = Boolean(Number(product.is_perishable));
+  maintenance.elements.default_shelf_life_days.value = product.default_shelf_life_days ?? "";
   maintenance.elements.projected_price.value = product.product_projected_price ?? "";
   if (maintenance.elements.unit_cost) {
     maintenance.elements.unit_cost.value = product.unit_cost ?? "";
@@ -538,7 +643,10 @@ function showProductDetails(product) {
 }
 
 function syncStockExpiry() {
-  document.getElementById("adjust-expiry").disabled = document.getElementById("adjust-action").value === "decrease";
+  const decreasing = document.getElementById("adjust-action").value === "decrease";
+  for (const id of ["adjust-expiry", "adjust-expiry-made", "adjust-expiry-life", "adjust-no-expiry"]) {
+    document.getElementById(id).disabled = decreasing;
+  }
 }
 
 function filterProductCatalog() {
@@ -590,6 +698,7 @@ async function loadProducts() {
     const option = document.createElement("option");
     option.value = product.product_id;
     option.textContent = product.product_name + " (" + product.product_quantity + ")";
+    option.dataset.shelfLife = product.default_shelf_life_days || "";
     select.appendChild(option);
   });
   const wrap = document.getElementById("products-table");
@@ -776,7 +885,7 @@ function initProducts() {
     try {
       await api("/api/products/" + detailPanel.dataset.productId + "/maintenance", {
         method: "PATCH",
-        body: { price: form.elements.price.value, ...productPlanningValues(form) }
+        body: { price: form.elements.price.value, reorder_level: form.elements.reorder_level.valueAsNumber, ...productPlanningValues(form) }
       });
       refreshStockAlerts();
       await loadProducts();
@@ -813,6 +922,11 @@ function initProducts() {
           supplier_lead_time_days: Number(document.getElementById("lead-time").value),
           safety_stock_units: Number(document.getElementById("safety-stock").value),
           expiry_date: document.getElementById("product-expiry").value || null,
+          no_expiry: document.getElementById("product-no-expiry").checked,
+          manufacturing_date: document.getElementById("product-expiry-made").value || null,
+          shelf_life_days: document.getElementById("product-expiry-made").value
+            ? Number(document.getElementById("product-expiry-life").value || productForm.elements.default_shelf_life_days.value) || null
+            : Number(document.getElementById("product-expiry-life").value) || null,
           ...productPlanningValues(productForm)
         }
       });
@@ -838,10 +952,10 @@ function initProducts() {
     const disposal = document.getElementById("adjust-disposal");
     if (disposal && stockAction.value !== "decrease") disposal.value = "";
     if (disposal) document.getElementById("adjust-disposal-field").hidden = stockAction.value !== "decrease";
-    document.getElementById("adjust-notes").required = stockAction.value === "decrease" && !disposal?.value;
-  });
-  document.getElementById("adjust-disposal")?.addEventListener("change", event => {
-    document.getElementById("adjust-notes").required = !event.currentTarget.value;
+    const decreasing = stockAction.value === "decrease";
+    document.getElementById("adjust-reason-field").hidden = !decreasing;
+    document.getElementById("adjust-reason").required = decreasing;
+    if (!decreasing) document.getElementById("adjust-reason").value = "";
   });
   document.getElementById("adjust-action").addEventListener("change", syncStockExpiry);
   document.getElementById("adjust-form").addEventListener("submit", async function (event) {
@@ -857,9 +971,14 @@ function initProducts() {
         body: {
           action: action,
           quantity: Number(document.getElementById("adjust-quantity").value),
+          removal_reason: action === "decrease" ? document.getElementById("adjust-reason").value : null,
           notes: [action === "decrease" && document.getElementById("adjust-disposal")?.value,
             document.getElementById("adjust-notes").value.trim()].filter(Boolean).join(" · ").slice(0, 180),
-          expiry_date: action === "increase" ? document.getElementById("adjust-expiry").value || null : null
+          expiry_date: action === "increase" ? document.getElementById("adjust-expiry").value || null : null,
+          no_expiry: action === "increase" && document.getElementById("adjust-no-expiry").checked,
+          manufacturing_date: action === "increase" ? document.getElementById("adjust-expiry-made").value || null : null,
+          shelf_life_days: action === "increase" ? Number(document.getElementById("adjust-expiry-life").value ||
+            (document.getElementById("adjust-expiry-made").value && document.getElementById("adjust-product").selectedOptions[0]?.dataset.shelfLife)) || null : null,
         }
       });
       showMessage(adjustMessage, "Stock updated.", "success");
@@ -916,7 +1035,7 @@ function paintCart(cart, locked, removeLine) {
     const name = document.createElement("strong");
     const details = document.createElement("small");
     name.textContent = line.product.product_name;
-    details.textContent = line.product.product_barcode + " · " + saleTypeLabel(line.product.sale_type);
+    details.textContent = line.product.product_barcode + " · " + (line.product.is_bundle ? "Bundle" : saleTypeLabel(line.product.sale_type));
     details.className = "muted-text";
     product.append(name, details);
     tr.appendChild(product);
@@ -1009,6 +1128,33 @@ async function loadSalesPage() {
       updateControls();
     });
   }
+
+  const bundleSection = document.getElementById("checkout-bundles");
+  const bundleChoice = document.getElementById("checkout-bundle-choice");
+  const bundleButton = document.getElementById("checkout-bundle-add");
+  const bundleStatus = document.getElementById("checkout-bundle-status");
+  bundleSection?.addEventListener("toggle", async () => {
+    if (!bundleSection.open) return;
+    bundleButton.disabled = true;
+    bundleChoice.disabled = true;
+    try {
+      const available = await api("/api/bundles");
+      bundleChoice.replaceChildren(new Option("Choose a bundle", ""), ...available.map(row =>
+        new Option(row.name + " · " + stockLossCurrency.format(row.price), row.barcode)));
+      bundleStatus.textContent = available.length ? "" : "No bundles currently available.";
+    } catch (error) {
+      showMessage(bundleStatus, error.message, "error");
+    } finally {
+      bundleChoice.disabled = false;
+    }
+  });
+  bundleChoice?.addEventListener("change", () => { bundleButton.disabled = !bundleChoice.value; });
+  bundleButton?.addEventListener("click", async () => {
+    bundleButton.disabled = true;
+    const result = await addBarcodeToCart(bundleChoice.value, 1);
+    if (result) showMessage(bundleStatus, result.message, result.success ? "success" : "error");
+    bundleButton.disabled = !bundleChoice.value;
+  });
 
   async function addBarcodeToCart(value, quantity, isCurrent = function () { return true; }) {
     if (pending || confirmation.open || lookingUp) return null;
@@ -1105,7 +1251,11 @@ async function loadSalesPage() {
     if (!retrying) {
       pending = {
         checkout_id: newCheckoutId(),
-        items: cart.map(function (line) { return { product_id: line.product.product_id, quantity: line.quantity }; }),
+        items: cart.map(function (line) {
+          return line.product.is_bundle
+            ? { barcode: line.product.product_barcode, quantity: line.quantity }
+            : { product_id: line.product.product_id, quantity: line.quantity };
+        }),
         discount_type: discount.value,
         discount_reference: reference.value,
         vat_exempt: vatExempt.checked,
@@ -1253,7 +1403,14 @@ const disposalMovementMethods = new Set([
   "Discarded", "Consumed by staff or owner", "Donated", "Returned to supplier", "Other disposal",
 ]);
 
+const stockRemovalLabels = {
+  sold_outside_pos: "Sold outside POS", expired: "Expired", damaged: "Damaged",
+  spoiled: "Spoiled", missing: "Missing", count_correction: "Count correction",
+};
+const stockLossCurrency = new Intl.NumberFormat("en-PH", {style: "currency", currency: "PHP"});
+
 function stockMovementLabel(movement) {
+  if (movement.removal_reason) return stockRemovalLabels[movement.removal_reason];
   if (movement.movement_type === "reduce") {
     const notes = movement.notes || "";
     if (/^Completed sale #\d+$/.test(notes)) return "Sale";
@@ -1288,10 +1445,12 @@ async function loadHistory(page = 1, filters = historyFilters) {
     pagination.hidden = !movements.items.length;
     document.getElementById("history-page").textContent = movements.items.length
       ? first + "–" + last + " of " + movements.total : "";
-    buildTable(table, ["Product", "Change", "Date & time", "Qty", "Before", "After", "Recorded by", "Notes"],
+    buildTable(table, ["Product", "Change", "Date & time", "Qty", "Before", "After", "Recorded by", "Notes", "Loss"],
       movements.items.map(function (m) {
         return [m.product_name, stockMovementLabel(m), m.movement_date, m.quantity, m.previous_quantity, m.new_quantity,
-          ((m.users_fname || "") + " " + (m.users_lname || "")).trim(), m.notes];
+          ((m.users_fname || "") + " " + (m.users_lname || "")).trim(), m.notes,
+          m.loss_amount != null ? stockLossCurrency.format(m.loss_amount) :
+            currentUser.role === "owner" && ["expired", "damaged", "spoiled", "missing"].includes(m.removal_reason) ? "Cost missing" : "—"];
       }), {paginate: false});
     previous.disabled = historyPage <= 1;
     historyCanGoNext = last < movements.total;
@@ -1513,6 +1672,112 @@ async function loadUsers() {
   }
 }
 
+async function loadStockLosses() {
+  const panel = document.getElementById("stock-loss-panel");
+  if (!panel || currentUser.role !== "owner") return;
+  const status = document.getElementById("stock-loss-status");
+  const month = document.getElementById("stock-loss-month");
+  const breakdown = document.getElementById("stock-loss-breakdown");
+  const ready = document.getElementById("stock-disposal-ready");
+  let request = 0;
+  panel.hidden = false;
+
+  async function refresh() {
+    const generation = ++request;
+    status.textContent = "Checking stock losses…";
+    breakdown?.replaceChildren();
+    ready?.replaceChildren();
+    try {
+      const query = month?.value ? "?month=" + encodeURIComponent(month.value + "-01") : "";
+      const losses = await api("/api/stock/losses" + query);
+      if (generation !== request) return;
+      if (month && !month.value) month.value = losses.month.slice(0, 7);
+      status.textContent = stockLossCurrency.format(losses.amount) + " recorded loss." +
+        (losses.units_missing_cost ? " Cost missing for " + losses.units_missing_cost + " units." : "");
+      if (breakdown && losses.reasons.length) {
+        buildTable(breakdown, ["Reason", "Units", "Recorded loss"], losses.reasons.map(row => [
+          stockRemovalLabels[row.reason], row.units, stockLossCurrency.format(row.amount)
+        ]), {paginate: false});
+      }
+      if (ready && losses.ready.length) {
+        buildTable(ready, ["Product", "Expired units"], losses.ready.map(row => [
+          row.product_name, row.units
+        ]));
+      } else if (ready) {
+        ready.textContent = "No expired stock on hand.";
+      }
+    } catch (error) {
+      if (generation === request) showMessage(status, error.message, "error");
+    }
+  }
+
+  month?.addEventListener("change", refresh);
+  await refresh();
+}
+
+async function loadStoreGoals() {
+  const status = document.getElementById("goal-status");
+  if (!status) return;
+  const form = document.getElementById("period-goal-form");
+  const period = document.getElementById("goal-period");
+  const amount = document.getElementById("goal-amount");
+  const history = document.getElementById("goal-history");
+  const customers = document.getElementById("customer-history");
+  let overview;
+  const labels = {daily: "Daily", weekly: "Weekly", monthly: "Monthly"};
+  const money = value => value == null ? "—" : stockLossCurrency.format(value);
+  const target = cents => cents == null ? "Set a goal" : money(cents / 100);
+
+  function updateAmount() {
+    const saved = overview?.goals.find(goal => goal.period === period.value)?.target_cents;
+    amount.value = saved == null ? "" : saved / 100;
+  }
+
+  async function refresh() {
+    overview = await api("/api/store/goal-overview");
+    form.hidden = !overview.can_edit;
+    if (!overview.can_edit) document.querySelector('#store-goals a[href="/reports.html#store-goals"]')?.remove();
+    updateAmount();
+    buildTable(document.getElementById("goal-summary"), ["Period", "Sales", "Goal", "Status"],
+      overview.goals.map(goal => [labels[goal.period], money(goal.total), target(goal.target_cents), goal.status]),
+      {paginate: false});
+    const today = overview.customers[0];
+    const peak = Math.max(...overview.today_hours);
+    const busiest = overview.today_hours.flatMap((count, hour) =>
+      count === peak ? [String(hour).padStart(2, "0") + ":00"] : []);
+    document.getElementById("customer-today").textContent = today.count
+      ? "Customers today: " + today.count + " · Average spend: " + money(today.average_spend) +
+        " · Items per customer: " + today.items_per_customer + " · Busiest hours: " + busiest.join(", ")
+      : "No customers recorded today.";
+    if (history) buildTable(history, ["Period", "Started", "Goal", "Sales"],
+      overview.history.map(goal => [labels[goal.period], goal.start, target(goal.target_cents), money(goal.total)]));
+    if (customers) buildTable(customers, ["Date", "Customers", "Average spend", "Items per customer"],
+      overview.customers.map(day => [day.day, day.count, money(day.average_spend), day.items_per_customer]));
+  }
+
+  period.addEventListener("change", updateAmount);
+  form.addEventListener("submit", async event => {
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+    button.disabled = true;
+    try {
+      const query = new URLSearchParams({period: period.value, target_cents: Math.round(amount.valueAsNumber * 100)});
+      await api("/api/store/period-sales-target?" + query, {method: "PUT"});
+      await refresh();
+      showMessage(status, "Goal saved.", "success");
+    } catch (error) {
+      showMessage(status, error.message, "error");
+    } finally {
+      button.disabled = false;
+    }
+  });
+  try {
+    await refresh();
+  } catch (error) {
+    showMessage(status, error.message, "error");
+  }
+}
+
 async function initAppPage(page) {
   if (page !== "products") await refreshCsrf();
   try { await loadProfile(); }
@@ -1526,12 +1791,28 @@ async function initAppPage(page) {
     return;
   }
   attachLogout();
+  if (typeof initBundles === "function") initBundles();
   const alerts = page === "products" ? undefined : initStockAlerts(page);
-  if (page === "dashboard") { await loadDashboard(); }
+  if (page === "dashboard") {
+    const shortcuts = document.getElementById("store-setup-shortcuts");
+    if (shortcuts) shortcuts.hidden = currentUser.role !== "owner";
+    await Promise.all([loadDashboard(), loadStockLosses(), loadStoreGoals(), initDemoReset()]);
+  }
   if (page === "products") {
     initProducts();
     document.getElementById("catalog-retry").addEventListener("click", loadProducts);
     await loadProducts();
+    const id = new URLSearchParams(location.search).get("product_id");
+    const stockProduct = document.getElementById("adjust-product");
+    if (location.hash === "#dispose" && id &&
+        Array.from(stockProduct.options).some(option => option.value === id)) {
+      stockProduct.value = id;
+      const action = document.getElementById("adjust-action");
+      action.value = "decrease";
+      action.dispatchEvent(new Event("change"));
+      document.getElementById("adjust-reason").value = "expired";
+      document.getElementById("adjust-stock-panel").showModal();
+    }
     setTimeout(() => initStockAlerts(page), 0);
   }
   if (page === "sales") { await loadSalesPage(); }
@@ -1545,7 +1826,7 @@ async function initAppPage(page) {
     await Promise.all([loadHistory(), loadCurrentStock()]);
   }
   if (page === "low-stock") await alerts;
-  if (page === "reports") await loadReports();
+  if (page === "reports") await Promise.all([loadReports(), loadStockLosses(), loadStoreGoals()]);
   if (page === "users") await loadUsers();
   if (page === "reorder") await initReorder();
   if (page === "daily-digest") await initDefenseTrial();

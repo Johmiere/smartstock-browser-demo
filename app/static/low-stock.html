@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Stock Alerts · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"></head>
 <body class="admin-body" data-page="low-stock">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -93,10 +93,42 @@
     <div><label for="policy-low">Default low-stock threshold</label><input id="policy-low" name="low_threshold" type="number" min="0" max="1000000" required></div>
     <div><label for="policy-slow">Slow movement after days</label><input id="policy-slow" name="slow_days" type="number" min="1" max="365" required></div>
     <div><label for="policy-overstock">Overstock above days of sales</label><input id="policy-overstock" name="overstock_days" type="number" min="1" max="3650" required></div>
+    <div><label for="policy-expiry">Days ahead to show expiry alerts</label><input id="policy-expiry" name="expiry_alert_days" type="number" min="1" max="30" required></div>
     <button class="btn btn-primary" type="submit">Save rules</button>
   </form>
   <p id="inventory-actions-status" role="status"></p>
   <div id="inventory-actions-table" class="table-responsive"></div>
 </dialog>
-<script src="/assets/js/inventory-actions.js?v=stock-review-1" defer></script>
-</main></div><script src="/assets/js/app.js?v=mono-bell-1"></script><script src="/assets/js/mobile-alerts.js?v=consultation-review-1"></script></body></html>
+<script src="/assets/js/inventory-actions.js?v=store-window-1" defer></script>
+<section class="panel-card" id="bundle-panel" hidden>
+  <h2>Bundle suggestions</h2>
+  <p>Pair a slow-selling or at-risk item with one customers buy.</p>
+  <button class="btn btn-primary" type="button" id="bundle-open" aria-haspopup="dialog">Make a bundle</button>
+  <div id="bundle-active-review"></div>
+</section>
+<dialog class="review-dialog" id="bundle-dialog" aria-labelledby="bundle-title">
+  <header class="review-dialog-header"><h3 id="bundle-title">Make a bundle</h3>
+    <form method="dialog"><button type="submit" class="btn btn-secondary">Close</button></form>
+  </header>
+  <form id="bundle-form">
+    <label for="bundle-target">Item to sell sooner</label><select id="bundle-target" required></select>
+    <label for="bundle-partner">Pick a partner</label><select id="bundle-partner" required></select>
+    <strong>Why this pair?</strong>
+    <p id="bundle-reason"></p>
+    <details id="bundle-details" hidden><summary>See details</summary><p></p></details>
+    <div class="form-row" aria-label="Quick discounts">
+      <button type="button" class="btn btn-secondary" data-discount="5">5%</button>
+      <button type="button" class="btn btn-secondary" data-discount="10">10%</button>
+      <button type="button" class="btn btn-secondary" data-discount="15">15%</button>
+    </div>
+    <div class="form-row">
+      <label>Discount (%) <input type="number" id="bundle-discount" value="10" min="1" max="50" required></label>
+      <label>Bundle limit <input type="number" id="bundle-limit" value="20" min="1" max="1000" required></label>
+      <label>Last day to sell <input type="date" id="bundle-end" required></label>
+    </div>
+    <p id="bundle-price" aria-live="polite"></p><div class="card" id="bundle-tag" hidden></div>
+    <button class="btn btn-primary" id="bundle-create" type="submit" disabled>Create bundle</button>
+    <p id="bundle-status" role="status"></p>
+  </form>
+</dialog>
+</main></div><script src="/assets/js/app.js?v=product-decisions-1"></script><script src="/assets/js/mobile-alerts.js?v=consultation-review-1"></script><script src="/assets/js/bundles.js?v=product-decisions-1"></script></body></html>

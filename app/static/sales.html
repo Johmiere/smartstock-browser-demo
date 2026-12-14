@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/pos-phone.css?v=checkout-confirmation-1"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=report-feedback"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=phone-checkout-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sales · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/pos-phone.css?v=checkout-confirmation-1"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-pos-items.css?v=electric-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=report-feedback"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=phone-checkout-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"></head>
 <body class="admin-body" data-page="sales">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -49,6 +49,13 @@
     <fieldset class="mobile-pos-scan">
       <legend>Barcode checkout</legend>
     <div class="panel-form">
+      <details id="checkout-bundles">
+        <summary>Available bundles</summary>
+        <label for="checkout-bundle-choice">Bundle</label>
+        <select id="checkout-bundle-choice"><option value="">Choose a bundle</option></select>
+        <button id="checkout-bundle-add" type="button" class="btn btn-secondary" disabled>Add bundle</button>
+        <p id="checkout-bundle-status" role="status"></p>
+      </details>
       <label for="sale-barcode">Barcode / SKU</label><input id="sale-barcode" autocomplete="off" autocapitalize="off" spellcheck="false">
       <p class="muted-text" id="scan-preview" aria-live="polite">For USB or Bluetooth keyboard-mode scanners, click Barcode / SKU and scan. Set the scanner to send Enter after each scan. You can also type the code and press Enter.</p>
       <div class="form-row"><div><label for="sale-quantity">Quantity</label><input id="sale-quantity" type="number" min="1" max="10000" value="1"></div><div class="align-end"><button id="add-cart-item" class="btn btn-secondary" type="button">Add to cart</button></div></div>
@@ -135,6 +142,6 @@
   </main></div>
   <script src="/assets/js/vendor/qrcode.js"></script>
   <script src="/assets/js/pos-phone.js?v=phone-checkout-1"></script>
-  <script src="/assets/js/app.js?v=checkout-confirmation-1"></script>
+  <script src="/assets/js/app.js?v=bundle-1"></script>
   <script src="/assets/js/mobile-pos-items.js?v=record-pages-2"></script>
 </body></html>

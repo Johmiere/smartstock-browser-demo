@@ -2,10 +2,13 @@ from __future__ import annotations
 
 import csv
 import io
+import json
 import re
 from dataclasses import dataclass
 from datetime import date, datetime
+from decimal import Decimal, InvalidOperation
 from hashlib import sha256
+from zipfile import BadZipFile, ZipFile
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, Response, UploadFile
@@ -32,7 +35,7 @@ BATCH_FIELDS = (
 INSERT_SALE = text(
     "INSERT INTO sales (store_id, product_id, sale_quantity, sale_date, "
     "sale_unit_price, sale_discount_amount, sale_type, import_batch_id, import_line_key) "
-    "VALUES (:store_id, :product_id, :quantity, :sale_time, 0, 0, :sale_type, :batch_id, :line_key)"
+    "VALUES (:store_id, :product_id, :quantity, :sale_time, :unit_price, 0, :sale_type, :batch_id, :line_key)"
 )
 
 
@@ -43,20 +46,29 @@ class SalesRow:
     barcode: str
     quantity: int
     source_line_id: str
+    product_name: str = ""
+    unit_price: Decimal | None = None
 
 
-def parse_row(line: int, row: dict[str, str | None], today: date) -> SalesRow:
+def parse_row(line: int, row: dict[str, str | None], today: date, date_format: str = "iso") -> SalesRow:
     date_text = (row["date"] or "").strip()
     try:
-        sale_time = datetime.fromisoformat(date_text.replace("Z", "+00:00"))
+        try:
+            sale_time = datetime.fromisoformat(date_text.replace("Z", "+00:00"))
+        except ValueError:
+            formats = {"mdy": "%m/%d/%Y", "dmy": "%d/%m/%Y"}
+            if date_format not in formats:
+                raise
+            sale_time = datetime.strptime(date_text, formats[date_format])
         if sale_time.tzinfo is not None:
             sale_time = sale_time.astimezone().replace(tzinfo=None)
     except (ValueError, OverflowError) as exc:
-        raise ValueError("Use YYYY-MM-DD or an ISO 8601 sale timestamp.") from exc
+        raise ValueError("Use YYYY-MM-DD or choose the matching slash-date format.") from exc
     if not date(1970, 1, 2) <= sale_time.date() <= today:
         raise ValueError("Use a historical sale date from 1970-01-02 through today.")
-    barcode = (row["barcode"] or "").strip()
-    if not BARCODE.fullmatch(barcode):
+    barcode = (row.get("barcode") or "").strip()
+    name = (row.get("product_name") or "").strip()
+    if not name and not BARCODE.fullmatch(barcode):
         raise ValueError("Use the barcode text from the product catalog, including leading zeros.")
     quantity = (row["qty_sold"] or "").strip()
     if not quantity.isascii() or not quantity.isdecimal() or len(quantity) > 7 or not 1 <= int(quantity) <= 1_000_000:
@@ -64,34 +76,99 @@ def parse_row(line: int, row: dict[str, str | None], today: date) -> SalesRow:
     source_line_id = (row.get("source_line_id") or "").strip()
     if source_line_id and not SOURCE_ID.fullmatch(source_line_id):
         raise ValueError("Use an anonymous source line ID with letters, numbers, dots, dashes, underscores, or colons.")
-    return SalesRow(line, sale_time.replace(microsecond=0), barcode, int(quantity), source_line_id)
+    price = (row.get("unit_price") or "").strip()
+    unit_price = None
+    if price:
+        try:
+            unit_price = Decimal(price)
+            if not unit_price.is_finite() or not 0 <= unit_price <= Decimal("99999999.99"):
+                raise ValueError
+            if unit_price != unit_price.quantize(Decimal("0.01")):
+                raise ValueError
+        except (ValueError, InvalidOperation) as exc:
+            raise ValueError("Enter a valid unit price with up to two decimal places.") from exc
+    return SalesRow(line, sale_time.replace(microsecond=0), barcode, int(quantity), source_line_id, name, unit_price)
 
 
-def parse_file(raw: bytes) -> tuple[list[SalesRow], list[dict]]:
+HEADER_ALIASES = {
+    "date": {"date", "date sold", "sale date", "petsa"},
+    "barcode": {"barcode", "sku", "item code", "product code"},
+    "product_name": {"product name", "item name", "product", "item", "name"},
+    "qty_sold": {"qty sold", "quantity sold", "qty", "quantity", "bilang"},
+    "source_line_id": {"source line id", "line id"},
+    "unit_price": {"unit price", "price", "presyo"},
+}
+
+
+def sales_columns(headers: list[str], mapping: dict[str, str] | None = None) -> list[str]:
+    mapping = mapping or {}
+    lookup = {header.strip().casefold(): field for field, header in mapping.items()}
+    available = {header.strip().casefold() for header in headers}
+    if len(lookup) != len(mapping) or not lookup.keys() <= available:
+        raise HTTPException(400, "Match each field to a different column name from the file.")
+    fields = []
+    for raw in headers:
+        normalized = re.sub(r"[_-]+", " ", raw.strip().lower())
+        normalized = " ".join(normalized.split())
+        inferred = next((target for target, labels in HEADER_ALIASES.items() if normalized in labels), normalized)
+        fields.append(lookup.get(raw.strip().casefold(), inferred if inferred not in mapping else normalized + " (unmapped)"))
+    if len(set(fields)) != len(fields) or not {"date", "qty_sold"}.issubset(fields) or not (
+        {"barcode", "product_name"} & set(fields)
+    ):
+        raise HTTPException(400, "Use unique columns for sale date, quantity, and barcode or product name.")
+    return fields
+
+
+def excel_rows(raw: bytes):
+    from openpyxl import load_workbook
+    from openpyxl.utils.exceptions import InvalidFileException
+
     try:
-        decoded = raw.decode("utf-8-sig")
+        with ZipFile(io.BytesIO(raw)) as archive:
+            if sum(entry.file_size for entry in archive.infolist()) > 32 * 1024 * 1024:
+                raise HTTPException(413, "The Excel workbook expands beyond 32 MB.")
+        book = load_workbook(io.BytesIO(raw), read_only=True, data_only=True)
+        try:
+            sheet = book.worksheets[0]
+            if sheet.max_column and sheet.max_column > 120:
+                raise HTTPException(400, "Keep the sales worksheet to at most 120 columns.")
+            for values in sheet.iter_rows(max_col=sheet.max_column or 120, values_only=True):
+                yield [value.isoformat() if isinstance(value, (date, datetime)) else
+                       str(value) if value is not None else "" for value in values]
+        finally:
+            book.close()
+    except (BadZipFile, InvalidFileException, KeyError, ValueError, IndexError) as exc:
+        raise HTTPException(400, "Use a readable Excel .xlsx workbook.") from exc
+
+
+def parse_file(raw: bytes, *, excel: bool = False, date_format: str = "iso", mapping: dict[str, str] | None = None) -> tuple[list[SalesRow], list[dict]]:
+    try:
+        data = excel_rows(raw) if excel else csv.reader(io.StringIO(raw.decode("utf-8-sig"), newline=""), strict=True)
     except UnicodeDecodeError as exc:
-        raise HTTPException(400, "Use a UTF-8 CSV file.") from exc
-    reader = csv.DictReader(io.StringIO(decoded, newline=""), strict=True)
-    accepted = []
-    errors = []
+        raise HTTPException(400, "Use a UTF-8 CSV or Excel .xlsx file.") from exc
+    accepted, errors = [], []
     today = date.today()
     try:
-        fields = [name.strip().lower() for name in (reader.fieldnames or [])]
-        if len(set(fields)) != len(fields) or not {"date", "barcode", "qty_sold"}.issubset(fields):
-            raise HTTPException(400, "Use unique headers and include date, barcode, and qty_sold.")
-        reader.fieldnames = fields
-        for record_count, row in enumerate(reader, start=1):
-            if record_count > MAX_ROWS:
+        headers = next(data, [])
+        while headers and not headers[-1].strip():
+            headers.pop()
+        fields = sales_columns(headers, mapping)
+        for line, values in enumerate(data, start=2):
+            if line - 1 > MAX_ROWS:
                 raise HTTPException(413, f"Include at most {MAX_ROWS:,} rows per file.")
+            if not any(value.strip() for value in values):
+                continue
             try:
-                if None in row:
+                if len(values) > len(fields) and any(value.strip() for value in values[len(fields):]):
                     raise ValueError("The row has more values than the header.")
-                accepted.append(parse_row(reader.line_num, row, today))
+                row = dict(zip(fields, values))
+                if not row.get("date") or not row.get("qty_sold"):
+                    raise ValueError("A sale date and quantity are required.")
+                accepted.append(parse_row(line, row, today, date_format))
             except ValueError as exc:
-                errors.append({"line": reader.line_num, "error": str(exc)})
+                errors.append({"line": line, "error": str(exc)})
     except csv.Error as exc:
-        raise HTTPException(400, f"Malformed CSV near line {reader.line_num}.") from exc
+        raise HTTPException(400, "Malformed CSV. Check separators and quotes.") from exc
     return accepted, errors
 
 
@@ -118,6 +195,15 @@ def import_rows(
             {row.barcode.lower() for row in parsed},
         )
     }
+    products_by_name = {}
+    for product in query_keys(
+        db,
+        "SELECT product_name, product_id, season_start_month, season_end_month FROM product "
+        "WHERE store_id=:store_id AND LOWER(TRIM(product_name)) IN :keys",
+        store_id,
+        {row.product_name.lower() for row in parsed if row.product_name},
+    ):
+        products_by_name.setdefault(product["product_name"].strip().lower(), []).append(product)
     existing = {}
     line_keys = {
         row.source_line_id: sha256(f"{source_type}\0{label.casefold()}\0{row.source_line_id}".encode()).hexdigest()
@@ -143,8 +229,12 @@ def import_rows(
     for row in parsed:
         product = products.get(row.barcode.lower())
         if product is None:
-            errors.append({"line": row.line, "error": "The barcode is missing from this store's product catalog."})
-            continue
+            matches = products_by_name.get(row.product_name.lower(), [])
+            if len(matches) != 1:
+                error = "More than one product has this name. Use its barcode." if matches else "No matching barcode or product name in this store."
+                errors.append({"line": row.line, "error": error})
+                continue
+            product = matches[0]
         key = line_keys.get(row.source_line_id)
         record = {
             "line": row.line,
@@ -152,6 +242,7 @@ def import_rows(
             "product_id": int(product["product_id"]),
             "sale_time": row.sale_time,
             "quantity": row.quantity,
+            "unit_price": str(row.unit_price) if row.unit_price is not None else None,
             "sale_type": "seasonal" if is_in_season(
                 product["season_start_month"], product["season_end_month"], row.sale_time.month
             ) else "general",
@@ -207,6 +298,8 @@ def import_sales(
     source_type: Annotated[SourceType, Form()] = "unspecified",
     source_label: Annotated[str, Form(max_length=120)] = "",
     preview_only: Annotated[bool, Form()] = False,
+    date_format: Annotated[Literal["iso", "mdy", "dmy"], Form()] = "iso",
+    column_mapping: Annotated[str, Form(max_length=1500)] = "{}",
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
     require_csrf(request)
@@ -221,7 +314,7 @@ def import_sales(
 
     raw = file.file.read(MAX_FILE_BYTES + 1)
     if len(raw) > MAX_FILE_BYTES:
-        raise HTTPException(413, "Use a CSV file no larger than 5 MB.")
+        raise HTTPException(413, "Use a CSV or Excel file no larger than 5 MB.")
     file_checksum = sha256(raw).hexdigest()
     existing = db.execute(
         text(f"SELECT {BATCH_FIELDS} FROM sales_import_batch WHERE store_id=:store_id AND file_sha256=:checksum"),
@@ -236,7 +329,16 @@ def import_sales(
             "note": "This exact file is already in the store history. No rows were added.",
         }
 
-    parsed, errors = parse_file(raw)
+    try:
+        mapping = json.loads(column_mapping)
+        if not isinstance(mapping, dict) or not mapping.keys() <= HEADER_ALIASES.keys() or not all(
+            isinstance(value, str) and value.strip() for value in mapping.values()
+        ):
+            raise ValueError
+    except ValueError as exc:
+        raise HTTPException(422, "Enter valid column names for the fields you want to match.") from exc
+    parsed, errors = parse_file(raw, excel=(file.filename or "").lower().endswith(".xlsx"),
+                                date_format=date_format, mapping=mapping)
     records, duplicate_count = import_rows(db, store_id, source_type, source_label, parsed, errors)
     errors.sort(key=lambda item: item["line"])
     days = [row["sale_time"].date() for row in records]
@@ -246,6 +348,8 @@ def import_sales(
         "units": sum(row["quantity"] for row in records),
         "skipped_rows": len(errors), "duplicate_rows": duplicate_count,
     }
+    span = (max(days) - min(days)).days + 1 if days else 0
+    summary["forecast_reliability"] = "Good" if span >= 90 else "Fair" if span >= 28 else "Low"
     batch_id = None
     if records and not preview_only:
         try:

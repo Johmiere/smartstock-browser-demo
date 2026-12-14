@@ -35,35 +35,34 @@ def summarize_expiry(
     batches: list[tuple[date | None, int]],
     *,
     upcoming_season: date | None = None,
-    forecast_before_expiry: float | None = None,
+    expiry_alert_days: int = 7,
+    no_expiry_units: int = 0,
 ) -> dict:
     dated = [(expiry, quantity) for expiry, quantity in batches if expiry is not None and quantity > 0]
     live_dated = [(expiry, quantity) for expiry, quantity in dated if expiry >= today]
     expired = sum(quantity for expiry, quantity in dated if expiry < today)
     undated = sum(quantity for expiry, quantity in batches if expiry is None and quantity > 0)
     unbatched = max(0, stock - sum(quantity for _, quantity in batches if quantity > 0))
-    unknown = undated + unbatched
+    unknown = max(0, undated - no_expiry_units) + unbatched
     sellable = min(max(0, stock), undated + sum(quantity for _, quantity in live_dated))
     before_season = sum(quantity for expiry, quantity in live_dated
                         if upcoming_season is not None and expiry < upcoming_season)
     nearest = min((expiry for expiry, _ in live_dated), default=None)
     nearest_quantity = sum(quantity for expiry, quantity in live_dated if expiry == nearest)
-    forecast_risk = (
-        forecast_before_expiry is not None and nearest_quantity > 0
-        and nearest_quantity > forecast_before_expiry
-    )
     if expired:
         status = "expired"
         action = f"{expired} expired units must be removed from sellable stock."
-    elif before_season:
-        status = "watch"
-        action = f"{before_season} units expire before the next selling season. Plan to sell or transfer them in time."
-    elif nearest is not None and ((nearest - today).days <= OPENING_DAYS or forecast_risk):
+    elif nearest is not None and (nearest - today).days <= expiry_alert_days:
         status = "watch"
         action = f"Review the {nearest_quantity} units in the nearest dated batch, expiring {nearest.isoformat()}."
+        if before_season:
+            action += f" {before_season} units expire before the next selling season."
     elif unknown:
         status = "unknown"
         action = f"Verify batch expiry for {unknown} units with missing dates."
+    elif no_expiry_units and not live_dated:
+        status = "none"
+        action = "This stock is marked No expiry."
     elif live_dated:
         status = "clear"
         action = "No dated batch currently meets the expiry alert rules."

@@ -17,15 +17,18 @@
   const status = node("p");
   status.setAttribute("role", "status");
   let batches = [];
+  let alertDays = 7;
   let byId = new Map();
   let byName = new Map();
   let pending;
-  const dateOf = batch => expiryDates.describe(batch.expiry_date);
+  const dateOf = batch => Number(batch.no_expiry)
+    ? {days: null, band: "neutral", text: "No expiry"}
+    : expiryDates.describe(batch.expiry_date);
 
   function chip(target, batch) {
     let mark = target.querySelector(".expiry-date-chip");
     const date = batch && dateOf(batch);
-    if (!date || date.days === null || date.band === "neutral") {
+    if (!date || date.days === null || date.days > alertDays) {
       mark?.remove();
       return;
     }
@@ -53,7 +56,7 @@
     const panel = document.getElementById("product-detail-panel");
     if (!panel || panel.hidden) return;
     const list = byId.get(panel.dataset.productId) || [];
-    const key = JSON.stringify([expiryDates.manilaDay(), list]);
+    const key = JSON.stringify([expiryDates.manilaDay(), new Date().getUTCHours(), list]);
     let detail = panel.querySelector(".expiry-batch-detail");
     if (detail?.dataset.key === key) return;
     detail?.remove();
@@ -61,7 +64,7 @@
     detail.dataset.key = key;
     const rows = node("ul");
     for (const batch of list) {
-      rows.append(node("li", `Batch #${batch.batch_id} · ${dateOf(batch).text} · ${batch.quantity} units`));
+      rows.append(node("li", `${dateOf(batch).text} · ${batch.quantity} units`));
     }
     if (!list.length) rows.append(node("li", "No remaining stock batches."));
     detail.append(node("h4", "Expiry by batch"), rows);
@@ -72,7 +75,7 @@
     results.replaceChildren();
     const groups = [
       ["Expired", days => days < 0],
-      ["Next 7 days", days => days >= 0 && days <= expiryDates.thresholds.week],
+      ["Next " + alertDays + (alertDays === 1 ? " day" : " days"), days => days >= 0 && days <= alertDays],
     ];
     for (const [label, includes] of groups) {
       const matching = batches.filter(batch => batch.expiry_date && includes(dateOf(batch).days) &&
@@ -81,23 +84,24 @@
       const list = node("ul");
       for (const batch of matching) {
         const date = dateOf(batch);
-        const row = node("li", `${batch.product_name} · Batch #${batch.batch_id} · ${batch.quantity} units`);
+        const row = node("li", `${batch.product_name} · ${batch.quantity} units`);
         const label = node("small", date.text, "expiry-date-chip");
         label.dataset.band = date.band;
+        label.dataset.expiryDate = batch.expiry_date;
         row.append(label);
         list.append(row);
       }
       results.append(node("h4", label), list);
     }
-    if (!results.children.length) results.append(node("p", "No expired batches or batches due within 7 days for this selection."));
-    const missing = batches.filter(batch => !batch.expiry_date &&
+    if (!results.children.length) results.append(node("p", "No expired batches or batches within your alert window for this selection."));
+    const missing = batches.filter(batch => !batch.expiry_date && !Number(batch.no_expiry) &&
       (!category.value || (batch.category || "Other") === category.value));
     if (!missing.length) return;
     const details = node("details");
     const list = node("ul");
     details.append(node("summary", "Missing expiry dates (" + missing.length + ")"), list);
     for (const batch of missing) {
-      const row = node("li", batch.product_name + " · Batch #" + batch.batch_id + " · " + batch.quantity + " units");
+      const row = node("li", batch.product_name + " · " + batch.quantity + " units");
       if (currentUser.role === "owner") {
         const form = node("form", "", "expiry-toolbar");
         const input = node("input");
@@ -134,7 +138,12 @@
     if (pending) return pending;
     pending = (async () => {
       try {
-        batches = await api("/api/expiry-tracker", { timeoutMs: 12000 });
+        const [rows, policy] = await Promise.all([
+          api("/api/expiry-tracker", {timeoutMs: 12000}),
+          api("/api/expiry-tracker/policy", {timeoutMs: 12000}),
+        ]);
+        batches = rows;
+        alertDays = Number(policy.expiry_alert_days) || 7;
         byId = new Map();
         byName = new Map();
         const names = new Map();
@@ -179,10 +188,20 @@
       childList: true, subtree: true, attributeFilter: ["hidden", "data-product-id"]
     });
     window.addEventListener("focus", refresh);
+    document.addEventListener("smart-stock:inventory-policy-updated", refresh);
     function nextDay() {
       setTimeout(() => { void refresh(); nextDay(); }, expiryDates.untilMidnight() + 100);
     }
     nextDay();
+    setInterval(() => {
+      if (document.hidden) return;
+      decorate();
+      if (sheet.open) {
+        for (const chip of results.querySelectorAll("[data-expiry-date]")) {
+          chip.textContent = expiryDates.describe(chip.dataset.expiryDate).text;
+        }
+      }
+    }, 60000);
     void refresh();
   }, { once: true });
 })();

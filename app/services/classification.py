@@ -30,7 +30,9 @@ def classify_item(
     lead_time_demand: float,
     safety_stock: int,
     *,
-    expiring_stock: int,
+    has_dated_stock: bool,
+    confirmed_no_expiry: bool = False,
+    no_sales_in_90_days: bool = False,
     expiry_status: str,
     expiry_action: str,
     evaluate_recent_sales: bool,
@@ -38,10 +40,10 @@ def classify_item(
     off_season: bool,
     seasonal_evidence: dict | None,
 ) -> dict:
-    unsold_at_expiry = None if expiry_demand is None else max(0.0, expiring_stock - expiry_demand)
-    red_by_no_sales = stock > 0 and evaluate_recent_sales and sold_last_28_days <= 0
+    unsold_at_expiry = None if expiry_demand is None else max(0.0, stock - expiry_demand)
+    red_by_no_sales = stock > 0 and has_dated_stock and evaluate_recent_sales and sold_last_28_days <= 0
     red_by_unsold = (
-        expiring_stock > 0 and unsold_at_expiry is not None and unsold_at_expiry >= 0.5 * expiring_stock
+        stock > 0 and unsold_at_expiry is not None and unsold_at_expiry >= 0.5 * stock
     )
     if off_season and seasonal_evidence is not None:
         risk = "off_season"
@@ -63,13 +65,16 @@ def classify_item(
     elif expiry_status == "expired":
         risk = "red"
         action = expiry_action
+    elif confirmed_no_expiry and no_sales_in_90_days:
+        risk = "red"
+        action = "No sales in the last 90 days. Review whether to discount or stop ordering."
     elif red_by_no_sales:
         risk = "red"
         action = "No sales were recorded in the last 28 days. Consider a discount, bundle, or repositioning."
     elif red_by_unsold:
         risk = "red"
-        action = "Consider a discount, bundle with a fast-moving item, or reposition the product."
-    elif unsold_at_expiry is not None and 0 < unsold_at_expiry < 0.5 * expiring_stock:
+        action = "At least half the stock could still be on hand at the nearest expiry. Review a discount or bundle."
+    elif unsold_at_expiry is not None and 0 < unsold_at_expiry < 0.5 * stock:
         risk = "yellow"
         action = "Monitor this batch and consider a light promotion."
     elif not evaluate_recent_sales:
@@ -80,7 +85,7 @@ def classify_item(
         action = expiry_action
     else:
         risk = "green"
-        action = "Estimated demand covers the nearest dated batch."
+        action = "Expected sales cover the stock on hand before the nearest expiry."
 
     if off_season and seasonal_evidence is not None:
         estimate = seasonal_evidence["opening_units_estimate"]

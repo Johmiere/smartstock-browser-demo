@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=compact-purchase-dialogs-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Suggested Purchase Orders · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/mobile-orders.css?v=compact-purchase-dialogs-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"></head>
 <body class="admin-body" data-page="reorder">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -43,7 +43,7 @@
       </div>
     </header>
     <main class="main-content" id="main-content" tabindex="-1">
-<header class="topbar"><div><h2>Suggested purchase orders</h2><p id="reorder-branch">Store purchase planning</p></div></header>
+<header class="topbar"><div><h2>Restock priority</h2><p id="reorder-branch">Store purchase planning</p></div></header>
 <p id="page-message" class="notice" role="status"></p>
 <div id="reorder-skeleton" class="orders-grid orders-skeleton" aria-hidden="true"><div></div><div></div><div></div></div>
 <div id="reorder-workspace" hidden>
@@ -54,7 +54,7 @@
       <p class="muted-text">Review days of stock left and suggested quantities before ordering from suppliers.</p>
     </div>
     <div class="orders-primary-actions">
-      <button type="button" class="btn btn-primary" commandfor="recommended-orders-dialog" command="show-modal" data-order-list="#forecast-orders-heading" aria-haspopup="dialog">What to order</button>
+      <button type="button" class="btn btn-primary" commandfor="recommended-orders-dialog" command="show-modal" data-order-list="#forecast-orders-heading" aria-haspopup="dialog">See what to order</button>
       <button id="reorder-generate" type="button" class="btn btn-primary">Check for new drafts</button>
       <div id="reorder-review-bar" hidden><button type="button" id="reorder-jump" class="btn btn-secondary" commandfor="pending-orders-dialog" command="show-modal" data-order-list="#pending-orders-heading" aria-haspopup="dialog">Review drafts (<span id="reorder-review-bar-count"></span>)</button></div>
     </div>
@@ -64,7 +64,7 @@
       <form method="dialog" class="orders-sheet-header"><button class="btn btn-secondary">Close</button></form>
   <section class="orders-section" aria-labelledby="forecast-orders-heading" tabindex="-1">
     <div class="orders-section-header orders-browse-header">
-      <div><h3 id="forecast-orders-heading">Recommended items</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
+      <div><h3 id="forecast-orders-heading">Restock first</h3><p class="muted-text">Top-selling items that need stock come first. Select a reason to see the evidence.</p></div>
       <div class="orders-search"><label for="reorder-search">Find an item</label><input id="reorder-search" type="search" placeholder="Item, SKU, or supplier"></div>
     </div>
     <div id="reorder-products"></div>
@@ -79,6 +79,10 @@
         <div id="decision-result" hidden>
           <div class="fact-grid" id="decision-facts"></div>
           <div class="report-callout" id="decision-explanation"></div>
+          <div class="button-row">
+            <a id="decision-next-action" class="btn btn-secondary" hidden>Open action</a>
+            <button id="decision-pause" class="btn btn-secondary" type="button" hidden>Pause suggested orders</button>
+          </div>
           <p id="decision-expiry" class="muted-text report-line"></p>
           <div id="season-history" hidden>
             <h4 class="report-heading">Comparable selling seasons</h4>
@@ -151,13 +155,21 @@
       <p id="reorder-review-help" class="muted-text"></p>
       <p id="reorder-review-message" class="notice" role="status"></p>
       <div id="review-quantity-field" hidden><label for="review-quantity">New quantity</label><input id="review-quantity" type="number" min="1" max="1000000"></div>
-      <div id="review-expiry-field" hidden><label for="review-expiry">Batch expiry date (optional)</label><input id="review-expiry" type="date"></div>
+      <div id="review-expiry-field" hidden><label for="review-expiry">Batch expiry date (optional)</label><input id="review-expiry" type="date">
+      <label><input id="review-no-expiry" type="checkbox"> No expiry</label>
+      <details>
+        <summary>Calculate expiry from manufacturing date</summary>
+        <label for="review-expiry-made">Delivery manufacturing date</label>
+        <input id="review-expiry-made" type="date">
+        <label for="review-expiry-life">Shelf life in days</label>
+        <input id="review-expiry-life" type="number" min="1" max="3650" step="1">
+      </details></div>
       <div><label for="review-note" id="review-note-label">Decision note</label><textarea id="review-note" maxlength="240" rows="3"></textarea></div>
       <button id="review-submit" class="btn btn-primary" type="submit">Record decision</button>
     </form>
   </div>
 </dialog>
 </main></div>
-<script src="/assets/js/reorder.js?v=draft-receiving-1"></script>
-<script src="/assets/js/app.js?v=mono-bell-1"></script>
+<script src="/assets/js/reorder.js?v=product-decisions-1"></script>
+<script src="/assets/js/app.js?v=product-decisions-1"></script>
 </body></html>

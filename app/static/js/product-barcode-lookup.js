@@ -104,6 +104,8 @@ function initProductCatalogLookup(form) {
     receiveForm.reset();
     receivePrice.placeholder = Number(product.product_price || 0).toFixed(2);
     receiveExpiry.value = expiry.value;
+    document.getElementById("scan-receive-expiry-life").placeholder = product.default_shelf_life_days || "";
+    document.getElementById("scan-receive-no-expiry").disabled = Boolean(Number(product.is_perishable));
     receiveStatus.textContent = "";
     document.getElementById("scan-receive-product").textContent = product.product_name;
     const amount = Number(product.product_price);
@@ -145,6 +147,10 @@ function initProductCatalogLookup(form) {
           quantity: Number(receiveQuantity.value),
           notes: "Received by barcode",
           expiry_date: receiveExpiry.value || null,
+          no_expiry: document.getElementById("scan-receive-no-expiry").checked,
+          manufacturing_date: document.getElementById("scan-receive-expiry-made").value || null,
+          shelf_life_days: Number(document.getElementById("scan-receive-expiry-life").value ||
+            (document.getElementById("scan-receive-expiry-made").value && receivingProduct.default_shelf_life_days)) || null,
           ...(receivePrice.value === "" ? {} : {price: receivePrice.value})
         }
       });

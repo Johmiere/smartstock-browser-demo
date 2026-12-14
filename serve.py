@@ -19,19 +19,14 @@ database = workspace / "demo.sqlite"
 from scripts.run_reorder_trial import configure, seed
 from scripts.consultation_demo import seed_consultation_demo
 
-render_groq_key = os.getenv("GROQ_API_KEY", "").strip()
-enable_render_groq = (
-    os.getenv("LLM_PROVIDER", "").lower().strip() == "groq"
-    and os.getenv("GROQ_INVENTORY_CONTEXT", "").lower().strip() == "true"
-    and bool(render_groq_key)
-)
+render_chronos = os.getenv("CHRONOS_ENABLED", "false")
+render_chronos_model = os.getenv("CHRONOS_MODEL", "amazon/chronos-bolt-tiny")
 configure(database)
-if enable_render_groq:
-    os.environ.update(LLM_PROVIDER="groq", GROQ_API_KEY=render_groq_key, GROQ_INVENTORY_CONTEXT="true")
 os.environ.update(
     SESSION_HTTPS_ONLY="true",
     SESSION_SECRET=os.getenv("SMARTSTOCK_SESSION_SECRET") or secrets.token_urlsafe(48),
-    CHRONOS_ENABLED="false",
+    CHRONOS_ENABLED=render_chronos,
+    CHRONOS_MODEL=render_chronos_model,
     APP_ALLOWED_HOSTS=host,
     ENABLE_PUBLIC_DEMO_SIGNUP="true",
     ENABLE_ADAPTIVE_NAVIGATION="true",
@@ -62,7 +57,7 @@ with engine.begin() as connection:
     account_admin.migrate(connection)
 
 if not initialized:
-    with closing(TestClient(app, base_url=f"https://{host}")) as client:
+    with TestClient(app, base_url=f"https://{host}") as client:
         def csrf():
             token = client.get("/api/auth/csrf").raise_for_status().json()["csrf_token"]
             return {"X-CSRF-Token": token}

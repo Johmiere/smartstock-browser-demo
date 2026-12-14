@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"><script defer src="/assets/js/chart-motion.js?v=1"></script><link rel="stylesheet" href="/assets/css/dashboard-overview.css?v=2"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard · Smart Stock AI</title><link rel="stylesheet" href="/assets/css/style.css"><link rel="stylesheet" href="/assets/css/demo.css"><link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1"><link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/consultation-review.css?v=1"><script defer src="/assets/js/review-dialogs.js?v=1"></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"><script defer src="/assets/js/chart-motion.js?v=1"></script><link rel="stylesheet" href="/assets/css/dashboard-overview.css?v=2"></head>
 <body class="admin-body" data-page="dashboard">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -44,10 +44,10 @@
     </header>
     <main class="main-content" id="main-content" tabindex="-1">
       <header class="topbar"><div><h2 id="dashboard-welcome">Store dashboard</h2><p id="store-name">Store overview</p></div>
-        <div id="dashboard-sales-import" hidden><a class="btn btn-primary" href="/reports.html#sources">Import sales CSV</a></div>
+        <div id="dashboard-sales-import" hidden><a class="btn btn-primary" href="/reports.html#sources">Upload sales data</a></div>
       </header>
       <a class="purchase-dashboard-link" href="/reorder.html">
-        <span><strong>What should I order today?</strong><small>See what needs stock, how much to buy, and why.</small></span>
+        <span><strong>Restock priority</strong><small>See what to order, how many units, and why.</small></span>
         <span aria-hidden="true">›</span>
       </a>
       <p id="page-message" class="notice" role="status"></p>
@@ -103,9 +103,88 @@
           </div>
         </div>
       </dialog>
+      <section class="panel-card" id="store-setup-shortcuts" hidden>
+        <div class="panel-header">
+          <h2>Set up your store</h2>
+          <button class="btn btn-secondary" id="store-setup-open" type="button" aria-haspopup="dialog">Setup guide</button>
+        </div>
+        <div class="button-row">
+          <a class="btn btn-secondary" href="/products.html">Add products and stock</a>
+          <a class="btn btn-primary" href="/reports.html#sources">Upload sales data</a>
+          <a class="btn btn-secondary" href="/reports.html#stock-upload">Upload stock batches</a>
+          <a class="btn btn-secondary" href="/reorder.html">Review restock priority</a>
+        </div>
+      </section>
+      <dialog id="store-setup-dialog" class="panel-card" aria-labelledby="store-setup-title">
+        <div class="panel-header">
+          <h2 id="store-setup-title">Store setup guide</h2>
+          <form method="dialog"><button class="btn btn-secondary" type="submit">Close</button></form>
+        </div>
+        <p id="store-setup-progress" role="status"></p>
+        <section data-setup-step>
+          <h3>Add products</h3>
+          <p>Enter the barcode, selling price, and the quantity you want to keep on hand in Reorder level.</p>
+          <a class="btn btn-primary" href="/products.html">Open Products</a>
+        </section>
+        <section data-setup-step hidden>
+          <h3>Enter stock you already have</h3>
+          <p>For each batch, add the quantity and expiry date. Choose No expiry only for stock that does not expire.</p>
+          <a class="btn btn-primary" href="/reports.html#stock-upload">Upload stock batches</a>
+          <a class="btn btn-secondary" href="/products.html">Enter stock in Products</a>
+        </section>
+        <section data-setup-step hidden>
+          <h3>Bring in sales history if available</h3>
+          <p>You can start selling today. If you have past sales, upload them to help the system learn faster. Until it has enough history, it uses your reorder levels.</p>
+          <a class="btn btn-primary" href="/reports.html#sources">Upload sales data</a>
+          <a class="btn btn-secondary" href="/sales.html">Open Checkout</a>
+        </section>
+        <div class="button-row">
+          <button class="btn btn-secondary" id="store-setup-back" type="button">Back</button>
+          <button class="btn btn-secondary" id="store-setup-next" type="button">Next</button>
+        </div>
+      </dialog>
+      <section class="panel-card" id="demo-reset-panel" hidden>
+        <h2>Demo store</h2>
+        <button class="btn btn-secondary" id="demo-reset-open" type="button" aria-haspopup="dialog">Reset demo store</button>
+        <p id="demo-reset-result" role="status"></p>
+        <dialog id="demo-reset-dialog" class="review-dialog" aria-labelledby="demo-reset-title">
+          <div class="review-dialog-header">
+            <h3 id="demo-reset-title">Reset demo store?</h3>
+            <form method="dialog"><button class="btn btn-secondary" type="submit">Cancel</button></form>
+          </div>
+          <form id="demo-reset-form" class="panel-form">
+            <p>This clears this demo store's products, stock and sales records, then restores the sample dataset. Store accounts stay in place.</p>
+            <label for="demo-reset-text">Type RESET DEMO to confirm</label>
+            <input id="demo-reset-text" type="text" autocomplete="off" required>
+            <button type="submit" class="btn btn-primary" id="demo-reset-confirm" disabled>Reset and restore sample data</button>
+            <p id="demo-reset-status" role="status"></p>
+          </form>
+        </dialog>
+      </section>
+      <section class="panel-card" id="store-goals">
+        <h2>Sales goals and customers</h2>
+        <p id="goal-status" role="status"></p>
+        <div id="goal-summary" class="table-responsive"></div>
+        <form id="period-goal-form" hidden>
+          <div class="form-row">
+            <div><label for="goal-period">Goal to update</label><select id="goal-period">
+              <option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+            </select></div>
+            <div><label for="goal-amount">Amount in pesos</label><input id="goal-amount" type="number" min="0" max="10000000000" step="0.01" required></div>
+            <button class="btn btn-primary" type="submit">Save goal</button>
+          </div>
+        </form>
+        <p id="customer-today"></p>
+        <a href="/reports.html#store-goals">View goal history and customers</a>
+      </section>
+      <section class="panel-card" id="stock-loss-panel" hidden>
+        <h2>Stock losses this month</h2>
+        <p id="stock-loss-status" role="status"></p>
+        <a href="/reports.html#stock-loss-panel">View losses and expired stock</a>
+      </section>
     </main>
   </div>
-  <script src="/assets/js/app.js?v=dashboard-digest-1"></script>
+  <script src="/assets/js/app.js?v=demo-reset-1"></script>
   <script src="/assets/js/daily-sales-donut.js?v=1" defer></script>
 </body>
 </html>

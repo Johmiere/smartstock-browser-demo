@@ -1,24 +1,16 @@
 from collections import defaultdict
 from datetime import date, timedelta
 from statistics import mean, pstdev
-from time import perf_counter
 import re
 
 from fastapi import APIRouter, Depends, Query, Request
-from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from app.database import get_db
-from app.security import current_user, require_csrf, require_owner
+from app.security import current_user, require_owner
 from app.services.classification import product_season
-from app.services.defense_groq import enabled as groq_enabled, select_tool
 from app.services.inventory_backtest import compare
-
-
-class Question(BaseModel):
-    question: str = Field(min_length=2, max_length=400, pattern=r"\S")
-    use_groq: bool = False
 
 
 def stock_records(db, store, today):
@@ -153,7 +145,7 @@ def digest(request: Request, db: Session = Depends(get_db)):
     records = stock_records(db, store, today)
     return {
         "date": today, "store_name": label, "catalog_size": len(records),
-        "actions": daily_actions(records, today), "groq_available": groq_enabled(),
+        "actions": daily_actions(records, today),
     }
 
 
@@ -167,30 +159,3 @@ def data_profile(request: Request, db: Session = Depends(get_db)):
 def backtest(request: Request, promo_pct: int = Query(30, ge=0, le=150), db: Session = Depends(get_db)):
     require_owner(current_user(request, db))
     return compare(promo_pct)
-
-
-@router.post("/ask")
-def ask(payload: Question, request: Request, db: Session = Depends(get_db)):
-    require_csrf(request)
-    started = perf_counter()
-    user = current_user(request, db)
-    today = date.today()
-    tool_hint = select_tool(payload.question) if payload.use_groq else None
-    stock = stock_records(db, user["store_id"], today)
-    query = payload.question.casefold()
-    match = next((row for row in stock if re.search(
-        r"(?<!\w)" + re.escape(row["product_barcode"].casefold()) + r"(?!\w)", query
-    )), None)
-    if ("forecast" in query or tool_hint == "forecast_evidence") and match:
-        from app.main import get_ai_item
-        evidence = get_ai_item(db, user["store_id"], match["product_id"])
-        result = {
-            "tool": "forecast_evidence",
-            "answer": f"{evidence['product_name']}: {evidence['forecast_next_30_days']} estimated units across 30 days "
-                      f"using {evidence['forecast_method']} with {evidence['history_days']} days of sales history. [1]",
-            "sources": [source(match, "sales + product", f"/reports.html?product_id={match['product_id']}#decision")],
-        }
-    else:
-        result = answer_question(payload.question, stock, today, tool_hint)
-    provider = "Groq routing + local tools" if tool_hint else "local structured tools"
-    return {**result, "latency_ms": round((perf_counter() - started) * 1000, 1), "provider": provider}

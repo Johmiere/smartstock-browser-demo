@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="/assets/css/demo.css">
   <link rel="stylesheet" href="/assets/css/workspace.css?v=header-logo-1">
   <link rel="stylesheet" href="/assets/css/mobile-insights.css?v=modern-1">
-<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=gear-only"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/floating-assistant.css?v=consultation-review-1"><script src="/assets/js/floating-assistant.js?v=consultation-review-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=sales-only-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=horizontal-nav-1"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
+<link rel="stylesheet" href="/assets/css/theme-switch.css?v=gear-only"><script src="/assets/js/theme.js?v=light-default-1"></script><script src="/assets/js/workspace-nav.js?v=horizontal-nav-1" defer></script><link rel="stylesheet" href="/assets/css/mobile-shell.css?v=header-logo-1"><script src="/assets/js/mobile-shell.js?v=phone-more-1" defer></script><link rel="stylesheet" href="/assets/css/compact-workspace.css?v=1"><script defer src="/assets/js/compact-workspace.js?v=sales-only-1"></script><link rel="stylesheet" href="/assets/css/visual-hierarchy.css?v=horizontal-nav-1"><script defer src="/assets/js/workspace-settings.js?v=phone-more-1"></script><link rel="stylesheet" href="/assets/css/calm-palette.css?v=panel-white-1"><link rel="stylesheet" href="/assets/css/reports-layout.css?v=1"><script defer src="/assets/js/chart-motion.js?v=1"></script></head>
 <body class="admin-body" data-page="reports">
 <a href="#main-content" class="workspace-skip">Skip to main content</a>
 <div class="app-shell">
@@ -131,11 +131,26 @@
                 <option value="test_data">Test data</option>
               </select></div>
               <div class="field"><label for="data-source-label">Source label</label><input id="data-source-label" maxlength="120" required placeholder="e.g. Partner Store A, 2024–2026"></div>
-              <div class="field"><label for="sales-csv">Sales CSV</label><input id="sales-csv" type="file" accept=".csv,text/csv" required></div>
+              <div class="field"><label for="sales-csv">Sales file</label><input id="sales-csv" type="file" accept=".csv,.xlsx" required></div>
             </div>
+            <div class="field"><label for="sales-date-format">Date format in the file</label>
+              <select id="sales-date-format"><option value="iso">Year-month-day</option><option value="mdy">Month/day/year</option><option value="dmy">Day/month/year</option></select>
+            </div>
+            <details>
+              <summary>Match custom column names</summary>
+              <p>Enter the column names as they appear in your file. Leave the rest blank for automatic matching.</p>
+              <div class="form-row">
+                <label>Sale date <input data-import-column="date" maxlength="100"></label>
+                <label>Quantity <input data-import-column="qty_sold" maxlength="100"></label>
+                <label>Barcode <input data-import-column="barcode" maxlength="100"></label>
+                <label>Product name <input data-import-column="product_name" maxlength="100"></label>
+                <label>Unit price <input data-import-column="unit_price" maxlength="100"></label>
+                <label>Sale-line ID <input data-import-column="source_line_id" maxlength="100"></label>
+              </div>
+            </details>
             <div class="button-row"><button class="btn btn-secondary" type="submit" id="import-preview">Preview file</button><button type="button" class="btn btn-primary" id="import-confirm" hidden>Import validated rows</button></div>
           </form>
-          <p class="small-note">Columns are date, barcode, and qty_sold. Include a stable source_line_id for overlapping exports. Use product-level records with customer details removed.</p>
+          <p class="small-note">Upload CSV or Excel with the sale date, quantity, and barcode or product name. You can include unit prices and a stable sale-line ID. Remove customer details before uploading.</p>
           <p id="import-message" class="notice" role="status"></p>
           <div id="import-result" hidden><div class="fact-grid" id="import-facts"></div><ul id="import-errors" class="report-list"></ul></div>
           <h4 class="report-heading">Import history</h4>
@@ -144,16 +159,85 @@
       </section>
 
       <section class="panel-card mobile-insight-panel" id="providers">
-        <div class="panel-header"><div><h3>AI services</h3><p class="muted-text">See the forecast and assistant available on this deployment.</p></div><button type="button" class="btn btn-secondary" id="ai-status-refresh">Refresh status</button></div>
+        <div class="panel-header"><div><h3>AI services</h3><p class="muted-text">See which model is being used for demand forecasts.</p></div><button type="button" class="btn btn-secondary" id="ai-status-refresh">Refresh status</button></div>
         <p id="ai-provider-summary" class="notice" role="status">Checking available AI features…</p>
         <div class="service-grid">
           <article class="service-card"><h4>Demand forecast</h4><span class="service-status" id="report-model-status">Checking…</span><strong id="report-model-name"></strong><p id="report-model-detail" class="muted-text"></p></article>
-          <article class="service-card"><h4>Cloud assistant · Groq</h4><span class="service-status" id="groq-status">Checking…</span><strong id="groq-model"></strong><p id="groq-detail" class="muted-text"></p><p id="groq-proof" class="service-proof" role="status" hidden></p><button type="button" class="btn btn-secondary" id="groq-test" hidden>Test Groq connection</button></article>
         </div>
+      </section>
+      <section class="panel-card" id="bundle-report" hidden>
+        <h2>Bundles this month</h2>
+        <p id="bundle-report-status" role="status"></p>
+        <a href="/low-stock.html#bundle-panel">Make a bundle</a>
+      </section>
+      <section class="panel-card" id="stock-upload" hidden>
+        <div class="panel-header">
+          <h2>Upload stock batches</h2>
+          <a class="btn btn-secondary" href="/api/imports/stock/template">Download stock template</a>
+        </div>
+        <p>Each row adds a batch to stock on hand. Enter only units that are missing from Smart Stock AI.</p>
+        <form id="stock-upload-form">
+          <label for="stock-upload-file">Stock file</label>
+          <input type="file" id="stock-upload-file" accept=".csv,.xlsx" required>
+          <div class="button-row">
+            <button class="btn btn-secondary" type="submit">Check batches</button>
+            <button class="btn btn-primary" id="stock-upload-confirm" type="button" hidden>Add batches to stock</button>
+          </div>
+        </form>
+        <p id="stock-upload-status" role="status"></p>
+        <div id="stock-upload-preview" class="table-responsive"></div>
+        <ul id="stock-upload-errors"></ul>
+      </section>
+      <section class="panel-card" id="product-sales-review" hidden>
+        <h2>Best sellers and product decisions</h2>
+        <div class="form-row">
+          <div><label for="product-sales-days">Sales period</label>
+          <select id="product-sales-days"><option value="7">7 days</option><option value="30" selected>30 days</option><option value="90">90 days</option></select></div>
+          <div><label for="product-sales-category">Category</label>
+          <select id="product-sales-category"><option value="">All categories</option></select></div>
+          <div><label for="product-sales-rank">Rank by</label>
+          <select id="product-sales-rank"><option value="units">Units sold</option><option value="revenue">Recorded sales in pesos</option></select></div>
+        </div>
+        <p id="product-sales-status" role="status"></p>
+        <h3>Top 10</h3>
+        <div id="best-seller-review" class="table-responsive"></div>
+        <h3>Sales and costs by category</h3>
+        <div id="category-sales-review" class="table-responsive"></div>
+        <h3>What to do with each product</h3>
+        <p>Gross profit uses recorded prices and costs. Missing values are shown where the records are incomplete.</p>
+        <div id="product-sales-table" class="table-responsive"></div>
+      </section>
+      <section class="panel-card" id="store-goals">
+        <h2>Sales goals and customers</h2>
+        <p id="goal-status" role="status"></p>
+        <div id="goal-summary" class="table-responsive"></div>
+        <form id="period-goal-form" hidden>
+          <div class="form-row">
+            <div><label for="goal-period">Goal to update</label><select id="goal-period">
+              <option value="weekly">Weekly</option><option value="monthly">Monthly</option>
+            </select></div>
+            <div><label for="goal-amount">Amount in pesos</label><input id="goal-amount" type="number" min="0" max="10000000000" step="0.01" required></div>
+            <button class="btn btn-primary" type="submit">Save goal</button>
+          </div>
+        </form>
+        <p id="customer-today"></p>
+        <h3>Goal history</h3><div id="goal-history"></div>
+        <h3>Customers per day</h3><div id="customer-history"></div>
+      </section>
+      <section class="panel-card" id="stock-loss-panel" hidden>
+        <h2>Stock losses</h2>
+        <label for="stock-loss-month">Month</label>
+        <input id="stock-loss-month" type="month">
+        <p id="stock-loss-status" role="status"></p>
+        <div id="stock-loss-breakdown"></div>
+        <h3>Ready to dispose</h3>
+        <p>Expired stock still on hand. Go to Products, choose Reduce stock, then select Expired.</p>
+        <div id="stock-disposal-ready"></div>
+        <a href="/products.html">Open Products</a>
       </section>
     </main>
   </div>
-  <script src="/assets/js/reports.js?v=expiry-risk-1"></script>
-  <script src="/assets/js/app.js?v=mono-bell-1"></script>
-</body>
+  <script src="/assets/js/reports.js?v=product-decisions-1"></script>
+  <script src="/assets/js/app.js?v=product-decisions-1"></script>
+<script src="/assets/js/bundles.js?v=product-decisions-1"></script></body>
 </html>
