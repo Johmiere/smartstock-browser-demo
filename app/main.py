@@ -544,9 +544,10 @@ def check_database(db: Session) -> None:
 
 
 def adaptive_navigation_page(markup: str) -> HTMLResponse:
+    version = os.getenv("RENDER_GIT_COMMIT", "")[:12] or "compact-forms-2"
     markup = re.sub(
-        r'(/assets/(?:js/(?:workspace-nav|workspace-settings|mobile-shell|app|reorder)|css/(?:workspace|mobile-pos-items|calm-palette|mobile-orders))\.(?:js|css))(?:\?[^"\s]*)?',
-        r'\1?v=panel-restock-risk-1',
+        r'(/assets/(?:js|css)/[\w.-]+\.(?:js|css))(?:\?[^"\s]*)?',
+        r'\1?v=' + version,
         markup,
     )
     markup = markup.replace('<html lang="en">', '<html lang="en" data-adaptive-navigation>', 1)
