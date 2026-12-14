@@ -672,3 +672,37 @@ html:not([data-theme="dark"]) body:is(.admin-body, .auth-workspace) {
   .admin-body .main-content .button-row { flex-wrap: wrap; }
   .admin-body :is(#stock-upload, #bundle-panel) { scroll-margin-top: 1rem; }
 }
+
+.admin-body[data-page="products"] form label:has(> input[type="checkbox"]) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin: 0;
+  cursor: pointer;
+}
+.admin-body[data-page="products"] form label > input[type="checkbox"] {
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  min-inline-size: 18px;
+  min-block-size: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: #1f7a4d;
+  cursor: pointer;
+}
+
+.admin-body .report-fold > summary {
+  cursor: pointer;
+  padding: 12px 8px;
+  font-weight: 700;
+  color: var(--ink);
+  border-radius: 8px;
+}
+.admin-body .report-fold[open] > summary,
+.admin-body .report-fold > summary:hover {
+  background: rgba(52, 160, 100, .12);
+}
+.admin-body .panel-card:has(> .report-fold) { padding: 8px 12px; }
+.admin-body .report-fold .table-responsive { max-height: 48vh; overflow: auto; }
