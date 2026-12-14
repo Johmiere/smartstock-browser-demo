@@ -636,3 +636,47 @@ async function loadReports() {
   });
   await Promise.all([productList, loadProviders(), loadSalesPerformance(), loadProductSalesReview(getForecasts)]);
 }
+
+// Keep one report open at a time without recreating live forms or tables.
+function compactReports() {
+  const sales = document.getElementById("product-sales-review");
+  if (!sales || sales.querySelector(".report-fold")) return;
+  function fold(parent, title, nodes, group) {
+    const box = document.createElement("details");
+    box.className = "report-fold";
+    box.setAttribute("name", group);
+    const summary = document.createElement("summary");
+    summary.textContent = title;
+    parent.insertBefore(box, nodes[0]);
+    box.append(summary, ...nodes);
+  }
+  for (const heading of [...sales.children].filter(node => node.tagName === "H3")) {
+    const nodes = [];
+    let next = heading.nextElementSibling;
+    while (next && next.tagName !== "H3") {
+      nodes.push(next);
+      next = next.nextElementSibling;
+    }
+    if (nodes.length) {
+      fold(sales, heading.textContent, nodes, "sales-view");
+      heading.remove();
+    }
+  }
+  for (const panel of [document.querySelector('[aria-labelledby="deadstock-risk-heading"]'),
+    document.getElementById("stock-upload"), sales, document.getElementById("store-goals"),
+    document.getElementById("stock-loss-panel")]) {
+    const title = panel?.querySelector("h2,h3");
+    if (!title) continue;
+    title.hidden = true;
+    fold(panel, title.textContent, [...panel.children], "report-view");
+  }
+  function reveal() {
+    const target = document.getElementById(location.hash.slice(1));
+    const box = target?.querySelector(":scope > details.report-fold");
+    if (box) box.open = true;
+  }
+  window.addEventListener("hashchange", reveal);
+  reveal();
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", compactReports);
+else compactReports();
