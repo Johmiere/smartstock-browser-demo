@@ -1,0 +1,46 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'"><title>Restock Priority · Smart Stock PH</title>
+<style>*{box-sizing:border-box}body{margin:auto;max-width:1040px;padding:22px;font:16px/1.5 system-ui;color:#18342a}header,nav,article,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,article,footer{justify-content:space-between}header{border-bottom:1px solid #dae7df;padding:10px 0 18px}strong,a,summary{color:#156342;font-weight:700}button,select,input,textarea{font:inherit;border-radius:9px;padding:11px;border:1px solid #b9d5c6;background:white;color:#154c35;max-width:100%}button,summary,select{cursor:pointer}button:hover{outline:2px solid #66ac88}button:disabled{opacity:.4}#load{color:white;background:#166940;font-weight:700}h1{letter-spacing:-1px;margin-bottom:4px}p,h2{margin:6px 0}h2{font-size:21px}p,small{color:#476154}section,aside{background:#eef7f1;border-radius:13px;padding:19px}section{margin:20px 0}textarea{width:100%;display:block;height:72px;margin:6px 0 16px}article{padding:19px;border:1px solid #dbe6df;border-radius:13px;margin:14px 0}article div{flex:1 1 340px}aside{min-width:185px}small,b{display:block}b{font-size:23px}em{font-style:normal;color:#934109;font-weight:650}details,nav{margin:10px 0}#err{color:#aa291c}</style>
+<header><strong>◈ Smart Stock PH</strong><a href="https://smartstock-browser-demo.onrender.com/reorder.html" target="_blank" rel="noopener">Open Purchase Orders ↗</a></header>
+<h1>Restock Priority</h1><p>Unahin ang mauubos bago dumating ang delivery. Sa original POS pa rin ang approval at pagtanggap ng stock.</p>
+<section><details open id="src"><summary>Use my store data</summary><p>Mag-sign in sa <a href="https://smartstock-browser-demo.onrender.com/" target="_blank" rel="noopener">original POS</a>. Buksan ang bawat link sa ibaba. Sa data page, pindutin ang Ctrl+A at Ctrl+C, tapos i-paste dito. Same store dapat ang dalawa. Huwag maglagay ng password.</p><br>
+<label>1 · <a href="https://smartstock-browser-demo.onrender.com/api/reorder" target="_blank" rel="noopener">Stock and drafts ↗</a><textarea id="stock" spellcheck="false" autocomplete="off" placeholder="Paste stock data"></textarea></label>
+<label>2 · <a href="https://smartstock-browser-demo.onrender.com/api/sales/best-sellers" target="_blank" rel="noopener">Top 10 sales ↗</a> (optional)<textarea id="sales" spellcheck="false" autocomplete="off" placeholder="Paste sales to show bestseller ranks"></textarea></label>
+<nav><button id="load">Show priorities</button><button id="sample">Try sample data</button></nav><small>Read only · Dito lang sa tab binabasa ang data. Ulitin ang pag-copy kapag may bagong order, delivery o benta.</small></details><p id="err" role="alert"></p><strong id="badge" aria-live="polite"></strong></section>
+<main hidden id="view"><nav><select id="filter" aria-label="Show products"><option>Stock gaps</option><option>Urgent</option><option>Top sellers with gaps</option><option>All products</option></select><input id="find" placeholder="Name or barcode" aria-label="Search"><button id="clear">Clear data</button></nav><div id="items"></div><footer><button id="prev">Previous</button><span id="page"></span><button id="next">Next</button></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), valid=n=>Number.isFinite(n)&&n>=0;
+let rows=[],offset=0;
+function node(parent,tag,text){const e=document.createElement(tag);e.textContent=text??'';parent.append(e);return e}
+function draw(){
+const q=$('find').value.trim().toLowerCase(),mode=$('filter').selectedIndex;
+const list=rows.filter(({r,tier,rank})=>(mode===3||r.quantity>0&&(mode===0||mode===1&&tier<2||mode===2&&rank))&&(r.name+' '+r.sku).toLowerCase().includes(q));
+$('items').replaceChildren();
+for(const {r,tier,rank,sold,pending,approved,demand} of list.slice(offset,offset+6)){
+const card=node($('items'),'article'),d=node(card,'div');
+node(d,'strong',(rank?'★ #'+rank+' bestseller · '+sold+' sold in 30 days · ':'')+['Out of stock','May run out before delivery','Below target','Seasonal order','No suggested order'][tier]);
+node(d,'h2',r.name);
+node(d,'p',r.quantity===0?(r.reason||'Check the current plan in the POS.'):tier===3?'Para sa susunod na season. '+(r.reason||''):!r.lead?'Ilagay ang delivery time sa POS.':(r.stock?r.stock+' na lang ang puwedeng ibenta. ':'Ubos na ang stock. ')+(demand!=null?'Mga '+demand+' ang posibleng mabenta sa '+r.lead+' araw habang hinihintay ang delivery.':'Delivery in '+r.lead+' days.'));
+node(d,'small',(r.supplier||'Set supplier in POS')+' · '+r.stock+' available'+(valid(r.days_remaining)?' · About '+r.days_remaining+' days left':''));
+if(pending+approved){const delta=r.quantity-pending-approved;node(d,'em',pending+' pending · '+approved+' approved. '+(delta>0?'Kulang pa ng '+delta+' sa plano. Tingnan ang existing order.':delta<0?'Sobra ng '+(-delta)+' sa estimate. I-check ang order.':'Sakop na ang kailangan. Huwag magdoble.'))}
+if(r.quantity>0&&tier!==3&&valid(r.reorder_point)){const why=node(d,'details');node(why,'summary','Why this quantity?');node(why,'p',(valid(r.safety)?'Extra stock: '+r.safety+'. ':'')+(valid(demand)&&valid(r.safety)&&r.reorder_point>demand+r.safety?'Store minimum raises the target. ':'')+'Target '+r.reorder_point+' − '+r.stock+' available = '+Math.max(0,r.reorder_point-r.stock)+' units short before orders.')}
+const box=node(card,'aside');node(box,'small',pending+approved?'Gap before orders':'Suggested quantity');node(box,'b',r.quantity+' units');
+}
+if(!list.length)node($('items'),'p','No matching items.');$('prev').disabled=!offset;$('next').disabled=offset+6>=list.length;$('page').textContent=list.length?(offset+1)+'–'+Math.min(offset+6,list.length)+' of '+list.length:'0 items'
+}
+function reset(){offset=0;draw()}
+function clearView(){rows=[];$('items').replaceChildren();$('view').hidden=true;$('src').open=true;$('find').value=$('err').textContent=$('badge').textContent='';$('filter').selectedIndex=0}
+function show(data,top,sample){
+clearView();const products=data.recommendations;
+if(!Array.isArray(products)||!data.today||!Array.isArray(data.drafts)||!products.every(r=>typeof r.name==='string'&&valid(r.product_id)&&valid(r.quantity)&&valid(r.stock))||!data.drafts.every(d=>valid(d.quantity))||!Array.isArray(top)||!top.every(s=>valid(s.sold_last_30_days)&&products.some(r=>r.product_id===s.product_id&&(!s.product_name||s.product_name===r.name))))throw Error();
+rows=products.map(r=>{const demand=valid(r.delivery_units)?r.delivery_units:valid(r.lead_demand)?Math.ceil(r.lead_demand):null;
+const tier=!r.quantity?4:r.season==='off_season'?3:!r.stock?0:demand>r.stock?1:2;
+const sum=status=>data.drafts.filter(d=>d.product_id===r.product_id&&d.status===status).reduce((n,d)=>n+d.quantity,0);
+const rank=top.slice(0,10).findIndex(s=>s.product_id===r.product_id&&s.sold_last_30_days>0)+1;
+return {r,tier,demand,rank,sold:rank?top[rank-1].sold_last_30_days:0,pending:sum('pending'),approved:sum('approved')}}).sort((a,b)=>a.tier-b.tier||Number(!a.rank)-Number(!b.rank)||(a.r.days_remaining??Infinity)-(b.r.days_remaining??Infinity)||b.sold-a.sold||a.r.name.localeCompare(b.r.name));
+$('stock').value=$('sales').value='';$('badge').textContent=(sample?'SAMPLE ONLY':'Snapshot · '+(data.store_name||'Store '+data.store_id))+' · '+data.today+' · '+rows.filter(x=>x.tier<2).length+' urgent before orders'+(!top.length?' · No Top 10 loaded':'');$('src').open=false;$('view').hidden=false;reset()
+}
+$('load').onclick=()=>{try{show(JSON.parse($('stock').value),$('sales').value.trim()?JSON.parse($('sales').value):[],false)}catch{clearView();$('err').textContent='Copy the full data for one store. Try stock alone first.'}};
+$('sample').onclick=()=>show({today:'Practice',recommendations:[[1,'Crackers',0,21,10],[2,'Bottled water',2,41,5],[3,'Coffee',50,12,3]].map(([product_id,name,stock,lead_demand,safety])=>({product_id,name,stock,lead_demand,safety,lead:4,supplier:'Sample supplier',reorder_point:lead_demand+safety,quantity:Math.max(0,lead_demand+safety-stock)})),drafts:[{product_id:1,status:'pending',quantity:31}]},[{product_id:2,sold_last_30_days:344},{product_id:1,sold_last_30_days:152}],true);
+$('filter').onchange=$('find').oninput=reset;$('prev').onclick=()=>{offset-=6;draw();$('view').scrollIntoView()};$('next').onclick=()=>{offset+=6;draw();$('view').scrollIntoView()};$('clear').onclick=()=>{clearView();$('stock').value=$('sales').value=''};window.addEventListener('pagehide',$('clear').onclick);
+</script></html>
